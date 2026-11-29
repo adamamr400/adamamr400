@@ -34,6 +34,9 @@ My live personal site — dark premium design, animated typing, skill bars and a
 ### 🎨 [Sticker Maker](https://adamamr400.github.io/adamamr400/sticker-maker/)
 A free web tool that turns any photo into a 512×512 WhatsApp sticker — upload, frame it, add your words, download the PNG. 100% in the browser, nothing uploaded anywhere.
 
+### 🗜️ [Image Compressor](https://adamamr400.github.io/adamamr400/image-compressor/)
+A free web tool that shrinks any photo before you send it — pick quality and size, see exactly how much you saved, download the lighter file. Built for weak connections, 100% in the browser.
+
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.
 
