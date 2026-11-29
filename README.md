@@ -26,13 +26,29 @@
 ![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)
 ![AI](https://img.shields.io/badge/AI_Development-FF6F61?style=for-the-badge&logo=openai&logoColor=white)
 
-## 🚀 Featured Projects
+## 🚀 Projects — Built Different
 
-| Project | Description |
-| ------- | ----------- |
-| 📺 **[IPTV Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)** | Subscriptions website for Lava & Wink — 4K / Full HD — order via WhatsApp |
-| 🎙️ **WhatsApp Channel** | «استيكرات واتس صوت» — stickers & voice content, new every day |
-| 🎬 **Motion Graphics** | Religious & meaningful short videos, built from scratch |
+### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
+Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.
+
+### 🎙️ WhatsApp Channel — «استيكرات واتس صوت»
+A stickers & voice channel with custom gold branding — the funniest stickers and the best voice notes, fresh content daily.
+
+### 🎬 Religious Motion Graphics Series
+A series of 30-second vertical motion graphics with voiceover — patience (الصبر مفتاح الفرج), honoring parents (بر الوالدين), contentment (الرضا بقضاء الله), and «الدنيا ليست دارنا». Built from scratch, frame by frame.
+
+### 🤖 Stickman Meaningful-Content Series
+Short animated stories with a moral — family time matters more than work, honesty always wins. Made to make people think and feel.
+
+### 🎵 Music Video Editing
+Professional song-video edits with animated icons synced to the lyrics — broken hearts, hourglasses and wilted flowers moving with every word.
+
+## ⚡ Why I'm Different
+
+- 🤖 **I build with AI** — ideas become real products in hours, not weeks
+- 🇪🇬 **Arabic-first** — content made for real Egyptian audiences, not translated
+- 📱 **Mobile-first** — everything works on the phone, where people actually live
+- 🔥 **I ship** — no endless talk, finished work people can use today
 
 ## 📊 GitHub Stats
 
