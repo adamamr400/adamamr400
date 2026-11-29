@@ -21,6 +21,7 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **`sticker-maker/`** — Sticker Maker web app: upload a photo, frame it on a 512×512 canvas, add text, download a PNG sticker. Pure HTML/CSS/JS, runs fully in the browser.
 - **`image-compressor/`** — Image Compressor web app: upload or drag a photo, pick quality (10–95%) and max width, compare before/after size, download the compressed JPG/WebP/PNG. Pure HTML/CSS/JS, runs fully in the browser.
 - **`prayer-times/`** — Prayer Times & Azkar web app: live prayer times for Egyptian cities via the free Aladhan API, countdown to the next prayer, Hijri date, and morning & evening azkar with tap-to-count dhikr saved in the browser. Pure HTML/CSS/JS, runs fully in the browser.
+- **`ai-image-studio/`** — AI Image Studio web app: type a description and AI generates the image — 8 art styles, 3 sizes, download, variation button and a history gallery. Free, no account, no API key (Pollinations.ai engine). Pure HTML/CSS/JS, runs fully in the browser.
 
 ## Run it
 
