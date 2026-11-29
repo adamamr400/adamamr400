@@ -11,9 +11,14 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **Hero** — animated typing roles, call-to-action buttons, live stats
 - **About** — who Amr is and what he builds
 - **Skills** — animated skill bars + tech tags
-- **Projects** — IPTV store, WhatsApp channel, motion graphics, stickman stories, music video editing
+- **Projects** — IPTV store, WhatsApp channel, motion graphics, stickman stories, music video editing, and the Sticker Maker web tool
 - **Why I'm Different** — AI-built, Arabic-first, mobile-first, ships fast
 - **Contact** — WhatsApp + GitHub
+
+## Tools in this repo
+
+- **`index.html` / `style.css` / `script.js`** — the portfolio site itself
+- **`sticker-maker/`** — Sticker Maker web app: upload a photo, frame it on a 512×512 canvas, add text, download a PNG sticker. Pure HTML/CSS/JS, runs fully in the browser.
 
 ## Run it
 
