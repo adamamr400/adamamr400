@@ -1,6 +1,7 @@
 /* Voice Stickers (استيكر صوتي) — by Amr Ramadan
  * One voice sticker = one SHORT VIDEO CLIP (animated, with its sound),
- * max 5 seconds — WhatsApp's limit for video-made sound stickers.
+ * max 10 seconds in the app — note: WhatsApp itself keeps only the first
+ * 5 seconds of audio for video-made sound stickers.
  * The video itself IS the sticker (not a static frame).
  * Pure client-side: no server, no API key.
  * Pure functions are exported for Node tests (module.exports guard at the end).
@@ -9,7 +10,7 @@
 
 /* ================= Pure helpers (no DOM) ================= */
 
-const MAX_CLIP_SECONDS = 5;           // WhatsApp: 5s of audio for video-made stickers
+const MAX_CLIP_SECONDS = 10;          // app clip length (WhatsApp keeps 5s of audio for video stickers)
 const MIN_CLIP_SECONDS = 0.5;         // shortest usable clip
 const MAX_STICKERS = 8;               // max voice stickers in one pack
 
@@ -28,7 +29,7 @@ function formatBytes(n) {
 
 /**
  * Clamp a clip window inside [0, duration], keeping at least 0.5s
- * and at most maxWindow seconds (default 5s for WhatsApp video stickers).
+ * and at most maxWindow seconds (default 10s).
  */
 function clampTrim(start, end, duration, maxWindow) {
   if (maxWindow === undefined || maxWindow === null) maxWindow = MAX_CLIP_SECONDS;
@@ -45,12 +46,12 @@ function clampTrim(start, end, duration, maxWindow) {
   return { start: start, end: end };
 }
 
-/** Default clip window: from the start of the video, up to 5 seconds. */
+/** Default clip window: from the start of the video, up to 10 seconds. */
 function defaultClipWindow(duration) {
   return clampTrim(0, MAX_CLIP_SECONDS, duration, MAX_CLIP_SECONDS);
 }
 
-/** Clip window starting at `time`: up to 5 seconds from there. */
+/** Clip window starting at `time`: up to 10 seconds from there. */
 function clipWindowFrom(time, duration) {
   return clampTrim(time, time + MAX_CLIP_SECONDS, duration, MAX_CLIP_SECONDS);
 }
@@ -66,7 +67,7 @@ function autoExtractTimes(duration, interval, max) {
 }
 
 /**
- * Auto-extract plan: for each start time, the clip lasts 5s, or until the
+ * Auto-extract plan: for each start time, the clip lasts 10s, or until the
  * next clip starts, or the end of the video — whichever is shorter.
  * Returns [{start, end}].
  */
@@ -304,7 +305,7 @@ function init() {
     video.currentTime = parseFloat(seek.value) || 0;
   });
 
-  /* ---------- Trim (clip window, max 5s) ---------- */
+  /* ---------- Trim (clip window, max 10s) ---------- */
   function setTrim(start, end) {
     const t = clampTrim(start, end, duration);
     trimStart.value = t.start;
@@ -315,7 +316,7 @@ function init() {
     const t = clampTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0, duration);
     trimStartLabel.textContent = formatTime(t.start);
     trimEndLabel.textContent = formatTime(t.end);
-    trimDuration.textContent = 'مدة المقطع: ' + formatTime(t.end - t.start) + ' (بحد أقصى 5 ثواني)';
+    trimDuration.textContent = 'مدة المقطع: ' + formatTime(t.end - t.start) + ' (بحد أقصى 10 ثواني)';
   }
   trimStart.addEventListener('input', () => setTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0));
   trimEnd.addEventListener('input', () => setTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0));
