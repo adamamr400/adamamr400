@@ -169,6 +169,7 @@ function init() {
   const fallbackDownloadBtn = $('fallback-download-btn');
   const packGrid = $('pack-grid');
   const packEmpty = $('pack-empty');
+  const packStatus = $('pack-status');
   const shareAllBtn = $('share-all-btn');
   const shareNote = $('share-note');
   const shareError = $('share-error');
@@ -181,6 +182,8 @@ function init() {
   // One voice sticker: {id, clipBlob, mime, seconds, start, end, url}
   let pack = [];
   let nextId = 1;
+  // Whether this browser can really share files (probed in updateShareUI).
+  let shareSupported = false;
   // Recording (rendering a clip)
   let mediaRecorder = null;
   let recording = false;
@@ -453,7 +456,7 @@ function init() {
     previewClipBtn.disabled = busy;
   }
 
-  function addClipToPack(rendered, start, end) {
+  function addClipToPack(rendered, start, end, hasAudio, url) {
     const st = {
       id: nextId++,
       clipBlob: rendered.blob,
@@ -461,10 +464,50 @@ function init() {
       seconds: end - start,
       start: start,
       end: end,
-      url: URL.createObjectURL(rendered.blob)
+      hasAudio: hasAudio,
+      url: url || URL.createObjectURL(rendered.blob)
     };
     pack.push(st);
     return st;
+  }
+
+  /**
+   * In-app proof that a recorded clip actually contains sound: load the
+   * clip into a throwaway video element and check for an audio track
+   * (audioTracks, else captureStream tracks, else mozHasAudio).
+   * Returns true / false (false also when the check itself can't run).
+   */
+  function checkClipAudio(blob, url) {
+    return new Promise((resolve) => {
+      const v = document.createElement('video');
+      v.muted = true;
+      v.preload = 'auto';
+      v.src = url;
+      let done = false;
+      const finish = (val) => {
+        if (done) return;
+        done = true;
+        try { v.removeAttribute('src'); v.load(); } catch (e) { /* ignore */ }
+        resolve(val);
+      };
+      v.addEventListener('loadedmetadata', () => {
+        try {
+          if (v.audioTracks && v.audioTracks.length > 0) { finish(true); return; }
+        } catch (e) { /* ignore */ }
+        try {
+          if (typeof v.captureStream === 'function') {
+            const tracks = v.captureStream().getAudioTracks();
+            if (tracks && tracks.length > 0) { finish(true); return; }
+          }
+        } catch (e) { /* ignore */ }
+        try {
+          if (v.mozHasAudio) { finish(true); return; }
+        } catch (e) { /* ignore */ }
+        finish(false);
+      });
+      v.addEventListener('error', () => finish(false));
+      setTimeout(() => finish(false), 5000);
+    });
   }
 
   createBtn.addEventListener('click', async () => {
@@ -481,8 +524,13 @@ function init() {
     showStatus(makeStatus, '🎬 بجهّز المقطع من ' + formatTime(t.start) + ' لـ ' + formatTime(t.end) + '…');
     try {
       const rendered = await renderClip(t.start, t.end);
-      addClipToPack(rendered, t.start, t.end);
-      showStatus(makeStatus, '✅ الاستيكر الصوتي جاهز! دوس عليه في الحزمة عشان يشتغل متحرك بصوت.');
+      const clipUrl = URL.createObjectURL(rendered.blob);
+      const hasAudio = await checkClipAudio(rendered.blob, clipUrl);
+      addClipToPack(rendered, t.start, t.end, hasAudio, clipUrl);
+      fallbackBox.hidden = true;
+      showStatus(makeStatus, hasAudio
+        ? '✅ الاستيكر الصوتي جاهز! دوس عليه في الحزمة عشان يشتغل متحرك بصوت.'
+        : '✅ الاستيكر اتعمل، بس المقطع ده طالع من غير صوت — جرّب فيديو تاني أو اتأكد إن صوت الفيديو الأصلي شغال.');
       renderPack();
     } catch (e) {
       if (e && e.message === 'unsupported') {
@@ -518,7 +566,10 @@ function init() {
       showStatus(makeStatus, 'بعمل الاستيكر ' + (i + 1) + ' من ' + clips.length + '… (مقطع ' + formatTime(seg.end - seg.start) + ')');
       try {
         const rendered = await renderClip(seg.start, seg.end);
-        addClipToPack(rendered, seg.start, seg.end);
+        const clipUrl = URL.createObjectURL(rendered.blob);
+        const hasAudio = await checkClipAudio(rendered.blob, clipUrl);
+        addClipToPack(rendered, seg.start, seg.end, hasAudio, clipUrl);
+        fallbackBox.hidden = true;
         renderPack();
       } catch (e) {
         if (e && e.message === 'unsupported') {
@@ -599,13 +650,22 @@ function init() {
       soundBadge.addEventListener('click', () => togglePlay(st.id, vid));
       const meta = document.createElement('div');
       meta.className = 'voice-meta';
-      meta.textContent = clipMimeLabel(st.mime) + ' · ' + formatBytes(st.clipBlob.size);
+      const audioNote = st.hasAudio === true ? ' · 🔊 فيه صوت ✅' : (st.hasAudio === false ? ' · 🔇 من غير صوت ⚠️' : '');
+      meta.textContent = clipMimeLabel(st.mime) + ' · ' + formatBytes(st.clipBlob.size) + audioNote;
       const actions = document.createElement('div');
       actions.className = 'voice-actions';
       const shareOne = document.createElement('button');
       shareOne.className = 'btn btn-whatsapp btn-small';
-      shareOne.textContent = '📲 واتساب';
-      shareOne.addEventListener('click', () => shareOneSticker(st));
+      if (shareSupported) {
+        shareOne.textContent = '📲 واتساب';
+        shareOne.addEventListener('click', () => shareOneSticker(st));
+      } else {
+        // This browser can't share files at all: a share button would look
+        // dead when tapped. Instead the button downloads the clip and shows
+        // the user exactly how to send it from WhatsApp by hand.
+        shareOne.textContent = '📲 حمّل وابعت واتساب';
+        shareOne.addEventListener('click', () => shareFallbackDownload(st, idx));
+      }
       const dlClip = document.createElement('button');
       dlClip.className = 'btn btn-teal btn-small';
       dlClip.textContent = '⬇ تحميل الفيديو';
@@ -635,6 +695,14 @@ function init() {
 
   function stickerClipFile(st, idx) {
     return new File([st.clipBlob], clipFileName(idx), { type: st.clipBlob.type || 'video/webm' });
+  }
+
+  // Fallback when the browser can't share files: download the clip and tell
+  // the user, right where they are looking, how to send it from WhatsApp.
+  function shareFallbackDownload(st, idx) {
+    hideError(shareError);
+    downloadBlob(st.clipBlob, clipFileName(idx));
+    showStatus(packStatus, '✅ حمّلت الفيديو — افتح واتساب، اختار أي محادثة، دوس 📎 إرفاق ← فيديو، واختار المقطع ده. ومن واتساب تقدر تعمله استيكر صوتي بالخطوات اللي تحت.');
   }
 
   async function shareOneSticker(st) {
@@ -668,6 +736,7 @@ function init() {
         canShareFiles = navigator.canShare({ files: [probe] });
       }
     } catch (e) { canShareFiles = false; }
+    shareSupported = canShareFiles;
     if (canShareFiles) {
       shareNote.textContent = 'زرار المشاركة بيفتح قايمة المشاركة في موبايلك — اختار واتساب وهيتبعت مقاطع الاستيكرات.';
     } else {
