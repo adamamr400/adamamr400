@@ -535,6 +535,22 @@ function init() {
 
   /* ---------- Pack: tap to play (video + sound, looping) ---------- */
 
+  // Update the playing badges/classes in place WITHOUT rebuilding the grid:
+  // rebuilding the grid destroys the <video> element that is currently
+  // playing — and with it, the sound. (That was the no-sound bug: tapping a
+  // sticker showed "playing" while its video element had just been removed.)
+  function updatePlayingUI() {
+    const items = packGrid.querySelectorAll('.voice-item');
+    items.forEach((item, i) => {
+      const st = pack[i];
+      if (!st) return;
+      const isPlaying = st.id === playingId;
+      item.classList.toggle('playing', isPlaying);
+      const badge = item.querySelector('.sound-badge');
+      if (badge) badge.textContent = isPlaying ? '⏸ مشغّل…' : '🔊 ' + formatTime(st.seconds) + ' ▶';
+    });
+  }
+
   function stopPackPlayback() {
     if (playingVideo) {
       try { playingVideo.pause(); } catch (e) { /* ignore */ }
@@ -542,21 +558,22 @@ function init() {
       playingVideo = null;
     }
     playingId = null;
+    updatePlayingUI();
   }
 
   function togglePlay(id, videoEl) {
     if (playingId === id) {
       stopPackPlayback();
-      renderPack();
       return;
     }
     stopPackPlayback();
     playingId = id;
     playingVideo = videoEl;
     videoEl.muted = false;
+    videoEl.volume = 1;
     videoEl.loop = true;
-    videoEl.play().catch(() => { stopPackPlayback(); renderPack(); });
-    renderPack();
+    videoEl.play().catch(() => { stopPackPlayback(); });
+    updatePlayingUI();
   }
 
   function renderPack() {
@@ -625,7 +642,8 @@ function init() {
     const files = [stickerClipFile(st, idx)];
     const shareData = { files: files };
     if (!navigator.share || (navigator.canShare && !navigator.canShare(shareData))) {
-      showError(shareError, 'موبايلك مش بيقبل مشاركة الملفات دي من المتصفح — حمّل الفيديو وابعتها من واتساب بنفسك.');
+      downloadBlob(st.clipBlob, clipFileName(idx));
+      showError(shareError, 'موبايلك مش بيقبل مشاركة الملفات دي من المتصفح — حمّلت الفيديو، ابعته من واتساب بنفسك (واتساب → إرفاق → فيديو).');
       return;
     }
     try {
@@ -640,7 +658,15 @@ function init() {
   /* ---------- Share all / ZIP ---------- */
 
   function updateShareUI() {
-    const canShareFiles = !!(navigator.canShare && navigator.share);
+    // Probe real file-sharing support, not just that the APIs exist:
+    // some browsers have navigator.share but refuse files.
+    let canShareFiles = false;
+    try {
+      if (navigator.share && navigator.canShare) {
+        const probe = new File([new Blob(['x'], { type: 'video/webm' })], 'probe.webm', { type: 'video/webm' });
+        canShareFiles = navigator.canShare({ files: [probe] });
+      }
+    } catch (e) { canShareFiles = false; }
     if (canShareFiles) {
       shareNote.textContent = 'زرار المشاركة بيفتح قايمة المشاركة في موبايلك — اختار واتساب وهيتبعت مقاطع الاستيكرات.';
     } else {
