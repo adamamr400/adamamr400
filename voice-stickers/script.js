@@ -1,6 +1,7 @@
 /* Voice Stickers (استيكر صوتي) — by Amr Ramadan
- * One voice sticker = one STATIC 512x512 WebP image + one short sound clip
- * (up to 10 seconds, matching WhatsApp Sound Stickers for static stickers).
+ * One voice sticker = one SHORT VIDEO CLIP (animated, with its sound),
+ * max 5 seconds — WhatsApp's limit for video-made sound stickers.
+ * The video itself IS the sticker (not a static frame).
  * Pure client-side: no server, no API key.
  * Pure functions are exported for Node tests (module.exports guard at the end).
  */
@@ -8,12 +9,9 @@
 
 /* ================= Pure helpers (no DOM) ================= */
 
-const STICKER_SIZE = 512;
-const STICKER_MAX_BYTES = 100 * 1024; // WhatsApp stickers should stay under ~100 KB
-const WEBP_QUALITIES = [0.85, 0.7, 0.5, 0.35];
+const MAX_CLIP_SECONDS = 5;           // WhatsApp: 5s of audio for video-made stickers
+const MIN_CLIP_SECONDS = 0.5;         // shortest usable clip
 const MAX_STICKERS = 8;               // max voice stickers in one pack
-const MAX_SOUND_SECONDS = 10;         // WhatsApp: 10s audio for static stickers
-const AUTO_SOUND_SECONDS = 5;         // auto-extract: 5s of audio per sticker
 
 function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) sec = 0;
@@ -29,16 +27,16 @@ function formatBytes(n) {
 }
 
 /**
- * Clamp a trim window inside [0, duration], keeping at least 0.5s
- * and at most maxWindow seconds (default 10s for WhatsApp Sound Stickers).
+ * Clamp a clip window inside [0, duration], keeping at least 0.5s
+ * and at most maxWindow seconds (default 5s for WhatsApp video stickers).
  */
 function clampTrim(start, end, duration, maxWindow) {
-  if (maxWindow === undefined || maxWindow === null) maxWindow = MAX_SOUND_SECONDS;
+  if (maxWindow === undefined || maxWindow === null) maxWindow = MAX_CLIP_SECONDS;
   start = Math.max(0, Math.min(start, duration));
   end = Math.max(0, Math.min(end, duration));
-  if (end - start < 0.5) {
-    if (start + 0.5 <= duration) end = start + 0.5;
-    else start = Math.max(0, end - 0.5);
+  if (end - start < MIN_CLIP_SECONDS) {
+    if (start + MIN_CLIP_SECONDS <= duration) end = start + MIN_CLIP_SECONDS;
+    else start = Math.max(0, end - MIN_CLIP_SECONDS);
   }
   if (end - start > maxWindow) {
     end = Math.min(start + maxWindow, duration);
@@ -47,28 +45,17 @@ function clampTrim(start, end, duration, maxWindow) {
   return { start: start, end: end };
 }
 
-/** Default sound window around a picked frame: 2s before, 3s after, max 10s. */
-function autoSoundWindow(frameTime, duration) {
-  return clampTrim(frameTime - 2, frameTime + 3, duration, MAX_SOUND_SECONDS);
+/** Default clip window: from the start of the video, up to 5 seconds. */
+function defaultClipWindow(duration) {
+  return clampTrim(0, MAX_CLIP_SECONDS, duration, MAX_CLIP_SECONDS);
 }
 
-/** Source rect for cover-fit (crop) of src into a square of `dst`. */
-function computeCoverRect(srcW, srcH, dst) {
-  const scale = Math.max(dst / srcW, dst / srcH);
-  const sw = dst / scale;
-  const sh = dst / scale;
-  return { sx: (srcW - sw) / 2, sy: (srcH - sh) / 2, sw: sw, sh: sh };
+/** Clip window starting at `time`: up to 5 seconds from there. */
+function clipWindowFrom(time, duration) {
+  return clampTrim(time, time + MAX_CLIP_SECONDS, duration, MAX_CLIP_SECONDS);
 }
 
-/** Destination rect for contain-fit (letterbox) of src into a square of `dst`. */
-function computeContainRect(srcW, srcH, dst) {
-  const scale = Math.min(dst / srcW, dst / srcH);
-  const dw = srcW * scale;
-  const dh = srcH * scale;
-  return { dx: (dst - dw) / 2, dy: (dst - dh) / 2, dw: dw, dh: dh };
-}
-
-/** Frame times for auto-extract: every `interval` seconds, starting near the beginning. */
+/** Start times for auto-extract: every `interval` seconds, starting near the beginning. */
 function autoExtractTimes(duration, interval, max) {
   const times = [];
   const start = Math.min(0.5, duration / 2);
@@ -79,54 +66,31 @@ function autoExtractTimes(duration, interval, max) {
 }
 
 /**
- * Auto-extract plan: for each frame time, the audio segment starts at that
- * frame and lasts 5s, or until the next frame, whichever is shorter.
- * Returns [{frameTime, audioStart, audioEnd}].
+ * Auto-extract plan: for each start time, the clip lasts 5s, or until the
+ * next clip starts, or the end of the video — whichever is shorter.
+ * Returns [{start, end}].
  */
-function autoExtractSegments(duration, interval, max) {
+function autoExtractClips(duration, interval, max) {
   const times = autoExtractTimes(duration, interval, max);
   return times.map((t, i) => {
     const nextT = (i + 1 < times.length) ? times[i + 1] : duration;
-    const audioEnd = Math.min(t + AUTO_SOUND_SECONDS, nextT, duration);
-    return { frameTime: t, audioStart: t, audioEnd: Math.max(audioEnd, t + 0.5) };
+    const end = Math.min(t + MAX_CLIP_SECONDS, nextT, duration);
+    const safeEnd = Math.max(end, t + MIN_CLIP_SECONDS);
+    return clampTrim(t, safeEnd, duration, MAX_CLIP_SECONDS);
   });
 }
 
-/** File names for one voice sticker pair: image + audio share the same base. */
-function pairFileNames(index, audioExt) {
-  const base = 'voice-sticker-' + String(index + 1).padStart(2, '0');
-  return { image: base + '.webp', audio: base + '.' + (audioExt || 'ogg') };
+/** File name for one video-clip voice sticker. */
+function clipFileName(index) {
+  return 'voice-sticker-' + String(index + 1).padStart(2, '0') + '.webm';
 }
 
-/** Honest voice file naming: .ogg only for real Opus/OGG, else .webm. */
-function voiceFileName(mimeType) {
-  const m = (mimeType || '').toLowerCase();
-  if (m.indexOf('ogg') !== -1 && m.indexOf('opus') !== -1) {
-    return { name: 'voice.ogg', ext: 'ogg', label: 'Opus OGG — نفس صيغة الصوت اللي واتساب بيستخدمها' };
-  }
-  if (m.indexOf('webm') !== -1 && m.indexOf('opus') !== -1) {
-    return { name: 'voice.webm', ext: 'webm', label: 'WebM Opus — متصفحك مش بيدعم OGG، فالصوت اتحفظ WebM بصوت Opus' };
-  }
-  if (m.indexOf('webm') !== -1) {
-    return { name: 'voice.webm', ext: 'webm', label: 'WebM — متصفحك مش بيدعم Opus، فالصوت اتحفظ بصيغة WebM' };
-  }
-  return { name: 'voice.webm', ext: 'webm', label: 'صيغة المتصفح الافتراضية (WebM)' };
-}
-
-/** Next WebP quality to try when the blob is still over the size cap. */
-function nextWebpQuality(currentQuality) {
-  const i = WEBP_QUALITIES.indexOf(currentQuality);
-  if (i === -1 || i === WEBP_QUALITIES.length - 1) return null;
-  return WEBP_QUALITIES[i + 1];
-}
-
-/** Pick the best MediaRecorder mime type the browser supports. */
-function pickRecorderMime(isTypeSupported) {
+/** Pick the best MediaRecorder mime type for a video clip (video + audio). */
+function pickClipMime(isTypeSupported) {
   const candidates = [
-    'audio/ogg; codecs=opus',
-    'audio/webm; codecs=opus',
-    'audio/webm',
-    'audio/ogg',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
     ''
   ];
   for (const c of candidates) {
@@ -137,45 +101,30 @@ function pickRecorderMime(isTypeSupported) {
   return '';
 }
 
-/** Wrap text into lines that fit maxWidth, using ctx.measureText. */
-function wrapText(ctx, text, maxWidth) {
-  const words = String(text).split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = '';
-  for (const word of words) {
-    const test = line ? line + ' ' + word : word;
-    if (ctx.measureText(test).width <= maxWidth || !line) {
-      line = test;
-    } else {
-      lines.push(line);
-      line = word;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
+/** Honest human label for the recorded clip's mime type. */
+function clipMimeLabel(mimeType) {
+  const m = (mimeType || '').toLowerCase();
+  if (m.indexOf('vp9') !== -1) return 'WebM (VP9 + Opus) — فيديو متحرك بصوت';
+  if (m.indexOf('vp8') !== -1) return 'WebM (VP8 + Opus) — فيديو متحرك بصوت';
+  if (m.indexOf('webm') !== -1) return 'WebM — فيديو متحرك بصوت (صيغة المتصفح)';
+  return 'فيديو متحرك بصوت (صيغة المتصفح الافتراضية)';
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    STICKER_SIZE: STICKER_SIZE,
-    STICKER_MAX_BYTES: STICKER_MAX_BYTES,
-    WEBP_QUALITIES: WEBP_QUALITIES,
+    MAX_CLIP_SECONDS: MAX_CLIP_SECONDS,
+    MIN_CLIP_SECONDS: MIN_CLIP_SECONDS,
     MAX_STICKERS: MAX_STICKERS,
-    MAX_SOUND_SECONDS: MAX_SOUND_SECONDS,
-    AUTO_SOUND_SECONDS: AUTO_SOUND_SECONDS,
     formatTime: formatTime,
     formatBytes: formatBytes,
     clampTrim: clampTrim,
-    autoSoundWindow: autoSoundWindow,
-    computeCoverRect: computeCoverRect,
-    computeContainRect: computeContainRect,
+    defaultClipWindow: defaultClipWindow,
+    clipWindowFrom: clipWindowFrom,
     autoExtractTimes: autoExtractTimes,
-    autoExtractSegments: autoExtractSegments,
-    pairFileNames: pairFileNames,
-    voiceFileName: voiceFileName,
-    nextWebpQuality: nextWebpQuality,
-    pickRecorderMime: pickRecorderMime,
-    wrapText: wrapText
+    autoExtractClips: autoExtractClips,
+    clipFileName: clipFileName,
+    pickClipMime: pickClipMime,
+    clipMimeLabel: clipMimeLabel
   };
 }
 
@@ -200,22 +149,12 @@ function init() {
   const seek = $('seek');
   const seekTime = $('seek-time');
   const playPause = $('play-pause');
-  const captureBtn = $('capture-btn');
-  const previewSegmentBtn = $('preview-segment-btn');
+  const previewClipBtn = $('preview-clip-btn');
   const trimStart = $('trim-start');
   const trimEnd = $('trim-end');
   const trimStartLabel = $('trim-start-label');
   const trimEndLabel = $('trim-end-label');
   const trimDuration = $('trim-duration');
-  const fitMode = $('fit-mode');
-  const bgColor = $('bg-color');
-  const textTop = $('text-top');
-  const textBottom = $('text-bottom');
-  const textSize = $('text-size');
-  const textSizeVal = $('text-size-val');
-  const pendingPreview = $('pending-preview');
-  const pendingImg = $('pending-img');
-  const pendingMeta = $('pending-meta');
   const createBtn = $('create-btn');
   const autoBtn = $('auto-btn');
   const intervalSel = $('interval');
@@ -224,6 +163,9 @@ function init() {
   const recordStatus = $('record-status');
   const makeStatus = $('make-status');
   const makeError = $('make-error');
+  const fallbackBox = $('fallback-box');
+  const fallbackTimes = $('fallback-times');
+  const fallbackDownloadBtn = $('fallback-download-btn');
   const packGrid = $('pack-grid');
   const packEmpty = $('pack-empty');
   const shareAllBtn = $('share-all-btn');
@@ -235,16 +177,10 @@ function init() {
   let videoFile = null;
   let videoURL = null;
   let duration = 0;
-  // One voice sticker: {id, frame(canvas 512 raw), top, bottom, size, fit, bg,
-  //   audioBlob, audioMime, audioInfo, audioSeconds, frameTime}
+  // One voice sticker: {id, clipBlob, mime, seconds, start, end, url}
   let pack = [];
   let nextId = 1;
-  let pendingFrame = null;   // canvas 512 raw
-  let pendingTime = 0;
-  // Audio graph
-  let audioCtx = null;
-  let mediaSource = null;
-  let streamDest = null;
+  // Recording (rendering a clip)
   let mediaRecorder = null;
   let recording = false;
   let recordChunks = [];
@@ -252,13 +188,13 @@ function init() {
   let recordReject = null;
   let recordStart = 0;
   let recordEnd = 0;
-  // Playback (tap-to-play in the app)
-  let playingId = null;
-  let playingAudio = null;
-  let playingURL = null;
-  // Segment preview
+  // Clip preview (loop the chosen segment with sound)
   let previewing = false;
+  let previewStart = 0;
   let previewEnd = 0;
+  // Pack playback (tap a sticker to play it with sound)
+  let playingId = null;
+  let playingVideo = null;
 
   function showError(el, msg) {
     el.textContent = msg;
@@ -305,11 +241,13 @@ function init() {
   function loadVideoFile(file) {
     hideError(uploadError);
     hideError(makeError);
+    fallbackBox.hidden = true;
     if (!file.type || file.type.indexOf('video/') !== 0) {
       showError(uploadError, 'الملف ده مش فيديو — اختار ملف MP4 أو WebM أو MOV.');
       return;
     }
-    stopPlayback();
+    stopPackPlayback();
+    stopPreview();
     if (videoURL) URL.revokeObjectURL(videoURL);
     videoFile = file;
     videoURL = URL.createObjectURL(file);
@@ -319,10 +257,9 @@ function init() {
     videoName.textContent = file.name;
     videoSize.textContent = formatBytes(file.size);
     videoDuration.textContent = '…';
+    pack.forEach((st) => { if (st.url) URL.revokeObjectURL(st.url); });
     pack = [];
     nextId = 1;
-    pendingFrame = null;
-    pendingPreview.hidden = true;
     renderPack();
   }
 
@@ -332,9 +269,9 @@ function init() {
     seek.max = duration;
     trimStart.max = duration;
     trimEnd.max = duration;
-    setTrim(0, Math.min(MAX_SOUND_SECONDS, duration));
-    captureBtn.disabled = false;
-    previewSegmentBtn.disabled = false;
+    const w = defaultClipWindow(duration);
+    setTrim(w.start, w.end);
+    previewClipBtn.disabled = false;
     createBtn.disabled = false;
     autoBtn.disabled = false;
   });
@@ -343,14 +280,10 @@ function init() {
     if (recording) {
       const p = Math.min(100, ((video.currentTime - recordStart) / Math.max(0.01, recordEnd - recordStart)) * 100);
       recordBar.style.width = p + '%';
-      recordStatus.textContent = 'جارٍ تسجيل الصوت… ' + formatTime(video.currentTime - recordStart) + ' / ' + formatTime(recordEnd - recordStart);
+      recordStatus.textContent = 'جارٍ تجهيز المقطع… ' + formatTime(video.currentTime - recordStart) + ' / ' + formatTime(recordEnd - recordStart);
       if (video.currentTime >= recordEnd) finishRecordingStop();
     } else if (previewing) {
-      if (video.currentTime >= previewEnd) {
-        previewing = false;
-        video.pause();
-        previewSegmentBtn.textContent = '▶ اسمع مقطع الصوت';
-      }
+      if (video.currentTime >= previewEnd) video.currentTime = previewStart; // loop the segment
     } else {
       seek.value = video.currentTime;
       seekTime.textContent = formatTime(video.currentTime) + ' / ' + formatTime(duration);
@@ -367,12 +300,11 @@ function init() {
     else video.pause();
   });
   seek.addEventListener('input', () => {
+    stopPreview();
     video.currentTime = parseFloat(seek.value) || 0;
   });
 
-  textSize.addEventListener('input', () => { textSizeVal.textContent = textSize.value; });
-
-  /* ---------- Trim (sound window, max 10s) ---------- */
+  /* ---------- Trim (clip window, max 5s) ---------- */
   function setTrim(start, end) {
     const t = clampTrim(start, end, duration);
     trimStart.value = t.start;
@@ -383,156 +315,32 @@ function init() {
     const t = clampTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0, duration);
     trimStartLabel.textContent = formatTime(t.start);
     trimEndLabel.textContent = formatTime(t.end);
-    trimDuration.textContent = 'مدة المقطع: ' + formatTime(t.end - t.start) + ' (بحد أقصى 10 ثواني)';
+    trimDuration.textContent = 'مدة المقطع: ' + formatTime(t.end - t.start) + ' (بحد أقصى 5 ثواني)';
   }
   trimStart.addEventListener('input', () => setTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0));
   trimEnd.addEventListener('input', () => setTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0));
 
-  previewSegmentBtn.addEventListener('click', () => {
+  function stopPreview() {
+    if (!previewing) return;
+    previewing = false;
+    video.pause();
+    previewClipBtn.textContent = '▶ معاينة المقطع (متحرك بصوت)';
+  }
+
+  previewClipBtn.addEventListener('click', () => {
     if (!duration) return;
-    if (previewing) {
-      previewing = false;
-      video.pause();
-      previewSegmentBtn.textContent = '▶ اسمع مقطع الصوت';
-      return;
-    }
+    if (previewing) { stopPreview(); return; }
     const t = clampTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0, duration);
+    previewStart = t.start;
     previewEnd = t.end;
     previewing = true;
     video.muted = false;
     video.currentTime = t.start;
     video.play().catch(() => { previewing = false; });
-    previewSegmentBtn.textContent = '⏸ إيقاف المعاينة';
+    previewClipBtn.textContent = '⏸ إيقاف المعاينة';
   });
 
-  /* ---------- Sticker image ---------- */
-
-  function drawFrameCanvas(fit, bg) {
-    const c = document.createElement('canvas');
-    c.width = STICKER_SIZE;
-    c.height = STICKER_SIZE;
-    const ctx = c.getContext('2d');
-    if (fit === 'contain') {
-      ctx.fillStyle = bg || '#0d1117';
-      ctx.fillRect(0, 0, STICKER_SIZE, STICKER_SIZE);
-      const r = computeContainRect(video.videoWidth, video.videoHeight, STICKER_SIZE);
-      ctx.drawImage(video, r.dx, r.dy, r.dw, r.dh);
-    } else {
-      const r = computeCoverRect(video.videoWidth, video.videoHeight, STICKER_SIZE);
-      ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, STICKER_SIZE, STICKER_SIZE);
-    }
-    return c;
-  }
-
-  function renderStickerCanvas(st) {
-    const c = document.createElement('canvas');
-    c.width = STICKER_SIZE;
-    c.height = STICKER_SIZE;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(st.frame, 0, 0);
-    drawStickerText(ctx, st.top, st.bottom, st.size);
-    return c;
-  }
-
-  function drawStickerText(ctx, top, bottom, size) {
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    const font = (px) => '700 ' + px + 'px "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif';
-    const maxW = STICKER_SIZE - 24;
-    if (top) {
-      ctx.font = font(size);
-      const lines = wrapText(ctx, top, maxW);
-      lines.forEach((line, i) => {
-        const y = 14 + i * (size + 6);
-        ctx.lineWidth = Math.max(4, size / 7);
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-        ctx.strokeText(line, STICKER_SIZE / 2, y);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(line, STICKER_SIZE / 2, y);
-      });
-    }
-    if (bottom) {
-      ctx.font = font(size);
-      const lines = wrapText(ctx, bottom, maxW);
-      ctx.textBaseline = 'bottom';
-      lines.slice().reverse().forEach((line, i) => {
-        const y = STICKER_SIZE - 16 - i * (size + 6);
-        ctx.lineWidth = Math.max(4, size / 7);
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-        ctx.strokeText(line, STICKER_SIZE / 2, y);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(line, STICKER_SIZE / 2, y);
-      });
-    }
-  }
-
-  function canvasToBlob(canvas, type, quality) {
-    return new Promise((resolve) => canvas.toBlob((b) => resolve(b), type, quality));
-  }
-
-  async function exportWebpUnderCap(canvas) {
-    let quality = WEBP_QUALITIES[0];
-    let blob = await canvasToBlob(canvas, 'image/webp', quality);
-    while (blob && blob.size > STICKER_MAX_BYTES) {
-      const next = nextWebpQuality(quality);
-      if (next === null) break;
-      quality = next;
-      blob = await canvasToBlob(canvas, 'image/webp', quality);
-    }
-    return { blob: blob, quality: quality };
-  }
-
-  /* ---------- Capture frame ---------- */
-
-  captureBtn.addEventListener('click', () => {
-    if (!duration) return;
-    video.pause();
-    previewing = false;
-    previewSegmentBtn.textContent = '▶ اسمع مقطع الصوت';
-    pendingTime = video.currentTime;
-    pendingFrame = drawFrameCanvas(fitMode.value, bgColor.value);
-    // Default sound window: a few seconds around the picked frame (max 10s).
-    const w = autoSoundWindow(pendingTime, duration);
-    setTrim(w.start, w.end);
-    updatePendingPreview();
-  });
-
-  function currentStickerDraft() {
-    return {
-      frame: pendingFrame,
-      top: textTop.value.trim(),
-      bottom: textBottom.value.trim(),
-      size: parseInt(textSize.value, 10) || 44,
-      fit: fitMode.value,
-      bg: bgColor.value
-    };
-  }
-
-  function updatePendingPreview() {
-    if (!pendingFrame) { pendingPreview.hidden = true; return; }
-    const canvas = renderStickerCanvas(currentStickerDraft());
-    pendingImg.src = canvas.toDataURL('image/webp', 0.85);
-    const t = clampTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0, duration);
-    pendingMeta.textContent = 'اللقطة من ' + formatTime(pendingTime) + ' · الصوت من ' + formatTime(t.start) + ' لـ ' + formatTime(t.end) + ' (' + formatTime(t.end - t.start) + ')';
-    pendingPreview.hidden = false;
-  }
-  [textTop, textBottom, textSize, fitMode, bgColor].forEach((el) => {
-    el.addEventListener('input', () => { if (pendingFrame) updatePendingPreview(); });
-  });
-
-  /* ---------- Audio recording ---------- */
-
-  function ensureAudioGraph() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      mediaSource = audioCtx.createMediaElementSource(video);
-      streamDest = audioCtx.createMediaStreamDestination();
-      mediaSource.connect(streamDest);
-      mediaSource.connect(audioCtx.destination);
-    }
-    if (audioCtx.state === 'suspended') return audioCtx.resume();
-    return Promise.resolve();
-  }
+  /* ---------- Clip rendering (video + audio via captureStream) ---------- */
 
   function seekTo(t) {
     return new Promise((resolve) => {
@@ -544,34 +352,39 @@ function init() {
     });
   }
 
-  /** Record the video's audio from `start` to `end` (seconds) in real time. */
-  function recordSegment(start, end, onProgress) {
+  /**
+   * Render the video segment [start, end] into a .webm clip (video + audio)
+   * by playing it and recording the video element's captureStream().
+   * Rejects with 'unsupported' when the browser can't do it.
+   */
+  function renderClip(start, end) {
     return new Promise(async (resolve, reject) => {
-      if (typeof MediaRecorder === 'undefined') {
-        reject(new Error('no-recorder'));
+      if (typeof MediaRecorder === 'undefined' || typeof video.captureStream !== 'function') {
+        reject(new Error('unsupported'));
         return;
       }
-      try {
-        await ensureAudioGraph();
-      } catch (e) {
-        reject(new Error('no-audio'));
-        return;
-      }
-      const mime = pickRecorderMime((m) => {
+      const mime = pickClipMime((m) => {
         try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
       });
       recordChunks = [];
+      let stream;
       try {
-        mediaRecorder = mime ? new MediaRecorder(streamDest.stream, { mimeType: mime }) : new MediaRecorder(streamDest.stream);
+        stream = video.captureStream();
       } catch (e) {
-        reject(new Error('no-recorder'));
+        reject(new Error('unsupported'));
+        return;
+      }
+      try {
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch (e) {
+        reject(new Error('unsupported'));
         return;
       }
       mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) recordChunks.push(e.data); };
       mediaRecorder.onstop = () => {
         recording = false;
         recordWrap.hidden = true;
-        const usedMime = mime || (recordChunks[0] && recordChunks[0].type) || 'audio/webm';
+        const usedMime = mime || (recordChunks[0] && recordChunks[0].type) || 'video/webm';
         const blob = new Blob(recordChunks, { type: usedMime });
         if (recordResolve) { const r = recordResolve; recordResolve = null; r({ blob: blob, mime: usedMime }); }
       };
@@ -587,7 +400,7 @@ function init() {
       recordEnd = end;
       recordWrap.hidden = false;
       recordBar.style.width = '0%';
-      recordStatus.textContent = 'جارٍ تسجيل الصوت…';
+      recordStatus.textContent = 'جارٍ تجهيز المقطع…';
       // Safety net: force-stop a little after the segment should have ended.
       const safetyTimer = setTimeout(() => { if (recording) finishRecordingStop(); }, (end - start + 3) * 1000);
       const clearSafety = () => clearTimeout(safetyTimer);
@@ -596,6 +409,8 @@ function init() {
       const origReject = recordReject;
       recordReject = (e) => { clearSafety(); origReject(e); };
       try {
+        stopPreview();
+        stopPackPlayback();
         video.muted = false;
         video.volume = 1;
         await seekTo(start);
@@ -618,55 +433,62 @@ function init() {
     try { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (e) { /* ignore */ }
   }
 
+  /* ---------- Fallback (browser can't record clips) ---------- */
+
+  function showFallback(start, end) {
+    fallbackTimes.textContent = 'المقطع اللي اخترته: من ' + formatTime(start) + ' لـ ' + formatTime(end) + ' (' + formatTime(end - start) + ') — واتساب هيقصّ الفيديو بنفسه لما تعمله استيكر.';
+    fallbackBox.hidden = false;
+  }
+
+  fallbackDownloadBtn.addEventListener('click', () => {
+    if (videoFile) downloadBlob(videoFile, videoFile.name);
+  });
+
   /* ---------- Create a voice sticker ---------- */
 
   function setBusy(busy) {
     createBtn.disabled = busy;
     autoBtn.disabled = busy;
-    captureBtn.disabled = busy;
+    previewClipBtn.disabled = busy;
+  }
+
+  function addClipToPack(rendered, start, end) {
+    const st = {
+      id: nextId++,
+      clipBlob: rendered.blob,
+      mime: rendered.mime,
+      seconds: end - start,
+      start: start,
+      end: end,
+      url: URL.createObjectURL(rendered.blob)
+    };
+    pack.push(st);
+    return st;
   }
 
   createBtn.addEventListener('click', async () => {
     hideError(makeError);
+    fallbackBox.hidden = true;
     makeStatus.hidden = true;
     if (!duration) { showError(makeError, 'ارفع فيديو الأول.'); return; }
     if (pack.length >= MAX_STICKERS) {
       showError(makeError, 'وصلت للحد الأقصى: ' + MAX_STICKERS + ' استيكرات صوتية في الحزمة. امسح واحد عشان تضيف غيره.');
       return;
     }
-    if (!pendingFrame) {
-      // No frame captured yet — capture the current frame first.
-      video.pause();
-      pendingTime = video.currentTime;
-      pendingFrame = drawFrameCanvas(fitMode.value, bgColor.value);
-      const w = autoSoundWindow(pendingTime, duration);
-      setTrim(w.start, w.end);
-      updatePendingPreview();
-    }
-    const draft = currentStickerDraft();
     const t = clampTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0, duration);
     setBusy(true);
-    showStatus(makeStatus, '🎙️ بسجّل الصوت من ' + formatTime(t.start) + ' لـ ' + formatTime(t.end) + '…');
+    showStatus(makeStatus, '🎬 بجهّز المقطع من ' + formatTime(t.start) + ' لـ ' + formatTime(t.end) + '…');
     try {
-      const rec = await recordSegment(t.start, t.end);
-      const info = voiceFileName(rec.mime);
-      pack.push({
-        id: nextId++,
-        frame: draft.frame,
-        top: draft.top, bottom: draft.bottom, size: draft.size,
-        fit: draft.fit, bg: draft.bg,
-        audioBlob: rec.blob, audioMime: rec.mime, audioInfo: info,
-        audioSeconds: t.end - t.start, frameTime: pendingTime
-      });
-      showStatus(makeStatus, '✅ الاستيكر الصوتي جاهز! دوس عليه في الحزمة عشان تسمع صوته.');
+      const rendered = await renderClip(t.start, t.end);
+      addClipToPack(rendered, t.start, t.end);
+      showStatus(makeStatus, '✅ الاستيكر الصوتي جاهز! دوس عليه في الحزمة عشان يشتغل متحرك بصوت.');
       renderPack();
     } catch (e) {
-      if (e && e.message === 'no-recorder') {
-        showError(makeError, 'متصفحك مش بيدعم تسجيل الصوت (MediaRecorder) — جرّب كروم على أندرويد.');
-      } else if (e && e.message === 'no-audio') {
-        showError(makeError, 'تعذّر تشغيل الصوت في متصفحك — جرّب كروم على أندرويد.');
+      if (e && e.message === 'unsupported') {
+        showError(makeError, 'متصفحك مش بيدعم تسجيل مقاطع الفيديو (captureStream) — جرّب كروم على أندرويد، أو استخدم الطريقة البديلة تحت.');
+        showFallback(t.start, t.end);
       } else {
-        showError(makeError, 'تعذّر تسجيل الصوت — جرّب تاني.');
+        showError(makeError, 'تعذّر تجهيز المقطع — جرّب تاني.');
       }
     } finally {
       setBusy(false);
@@ -677,122 +499,115 @@ function init() {
 
   autoBtn.addEventListener('click', async () => {
     hideError(makeError);
+    fallbackBox.hidden = true;
     makeStatus.hidden = true;
     if (!duration) return;
     const interval = parseFloat(intervalSel.value) || 2;
-    const segments = autoExtractSegments(duration, interval, MAX_STICKERS - pack.length);
-    if (!segments.length) {
+    const clips = autoExtractClips(duration, interval, MAX_STICKERS - pack.length);
+    if (!clips.length) {
       showError(makeError, pack.length >= MAX_STICKERS
         ? 'وصلت للحد الأقصى: ' + MAX_STICKERS + ' استيكرات صوتية في الحزمة.'
-        : 'الفيديو قصير جدًا للاستخراج التلقائي — استخدم زر «التقاط الإطار الحالي».');
+        : 'الفيديو قصير جدًا للاستخراج التلقائي — قصّ المقطع بنفسك من فوق.');
       return;
     }
     setBusy(true);
     video.pause();
-    const wasMuted = video.muted;
-    for (let i = 0; i < segments.length; i++) {
-      const seg = segments[i];
-      showStatus(makeStatus, 'بعمل الاستيكر ' + (i + 1) + ' من ' + segments.length + '… (صوت ' + formatTime(seg.audioEnd - seg.audioStart) + ')');
-      video.muted = true;
-      await seekTo(seg.frameTime);
-      const frame = drawFrameCanvas(fitMode.value, bgColor.value);
+    for (let i = 0; i < clips.length; i++) {
+      const seg = clips[i];
+      showStatus(makeStatus, 'بعمل الاستيكر ' + (i + 1) + ' من ' + clips.length + '… (مقطع ' + formatTime(seg.end - seg.start) + ')');
       try {
-        const rec = await recordSegment(seg.audioStart, seg.audioEnd);
-        const info = voiceFileName(rec.mime);
-        pack.push({
-          id: nextId++,
-          frame: frame,
-          top: '', bottom: '', size: 44,
-          fit: fitMode.value, bg: bgColor.value,
-          audioBlob: rec.blob, audioMime: rec.mime, audioInfo: info,
-          audioSeconds: seg.audioEnd - seg.audioStart, frameTime: seg.frameTime
-        });
+        const rendered = await renderClip(seg.start, seg.end);
+        addClipToPack(rendered, seg.start, seg.end);
         renderPack();
       } catch (e) {
-        showError(makeError, 'تعذّر تسجيل صوت الاستيكر ' + (i + 1) + ' — كمّلنا باللي اتعمل.');
+        if (e && e.message === 'unsupported') {
+          showError(makeError, 'متصفحك مش بيدعم تسجيل مقاطع الفيديو (captureStream) — جرّب كروم على أندرويد، أو استخدم الطريقة البديلة تحت.');
+          showFallback(seg.start, seg.end);
+        } else {
+          showError(makeError, 'تعذّر تجهيز الاستيكر ' + (i + 1) + ' — كمّلنا باللي اتعمل.');
+        }
         break;
       }
     }
-    video.muted = wasMuted;
-    showStatus(makeStatus, 'تم ✅ — ' + pack.length + ' استيكرات صوتية في الحزمة. دوس على أي واحد عشان تسمع صوته.');
+    showStatus(makeStatus, 'تم ✅ — ' + pack.length + ' استيكرات صوتية في الحزمة. دوس على أي واحد عشان يشتغل متحرك بصوت.');
     setBusy(false);
   });
 
-  /* ---------- Pack: tap to play ---------- */
+  /* ---------- Pack: tap to play (video + sound, looping) ---------- */
 
-  function stopPlayback() {
-    if (playingAudio) {
-      try { playingAudio.pause(); } catch (e) { /* ignore */ }
-      playingAudio = null;
+  function stopPackPlayback() {
+    if (playingVideo) {
+      try { playingVideo.pause(); } catch (e) { /* ignore */ }
+      playingVideo.muted = true;
+      playingVideo = null;
     }
-    if (playingURL) { URL.revokeObjectURL(playingURL); playingURL = null; }
     playingId = null;
-    previewing = false;
-    previewSegmentBtn.textContent = '▶ اسمع مقطع الصوت';
   }
 
-  function togglePlay(id) {
-    const st = pack.find((s) => s.id === id);
-    if (!st) return;
+  function togglePlay(id, videoEl) {
     if (playingId === id) {
-      stopPlayback();
+      stopPackPlayback();
       renderPack();
       return;
     }
-    stopPlayback();
-    playingURL = URL.createObjectURL(st.audioBlob);
-    playingAudio = new Audio(playingURL);
-    playingAudio.onended = () => { stopPlayback(); renderPack(); };
-    playingAudio.onerror = () => { stopPlayback(); renderPack(); };
+    stopPackPlayback();
     playingId = id;
-    playingAudio.play().catch(() => { stopPlayback(); renderPack(); });
+    playingVideo = videoEl;
+    videoEl.muted = false;
+    videoEl.loop = true;
+    videoEl.play().catch(() => { stopPackPlayback(); renderPack(); });
     renderPack();
   }
 
   function renderPack() {
+    // Revoke URLs of videos that are no longer rendered is handled on delete/load;
+    // here we just rebuild the grid (existing object URLs are kept on the sticker).
     packGrid.innerHTML = '';
     packEmpty.hidden = pack.length > 0;
     pack.forEach((st, idx) => {
-      const canvas = renderStickerCanvas(st);
       const item = document.createElement('div');
       item.className = 'voice-item' + (st.id === playingId ? ' playing' : '');
-      const img = document.createElement('img');
-      img.src = canvas.toDataURL('image/webp', 0.8);
-      img.alt = 'استيكر صوتي ' + (idx + 1);
-      img.addEventListener('click', () => togglePlay(st.id));
+      const vid = document.createElement('video');
+      vid.src = st.url;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.setAttribute('aria-label', 'استيكر صوتي ' + (idx + 1));
+      vid.addEventListener('click', () => togglePlay(st.id, vid));
       const soundBadge = document.createElement('span');
       soundBadge.className = 'sound-badge';
-      soundBadge.textContent = st.id === playingId ? '⏸ مشغّل…' : '🔊 ' + formatTime(st.audioSeconds);
-      soundBadge.addEventListener('click', () => togglePlay(st.id));
+      soundBadge.textContent = st.id === playingId ? '⏸ مشغّل…' : '🔊 ' + formatTime(st.seconds) + ' ▶';
+      soundBadge.addEventListener('click', () => togglePlay(st.id, vid));
+      const meta = document.createElement('div');
+      meta.className = 'voice-meta';
+      meta.textContent = clipMimeLabel(st.mime) + ' · ' + formatBytes(st.clipBlob.size);
       const actions = document.createElement('div');
       actions.className = 'voice-actions';
       const shareOne = document.createElement('button');
       shareOne.className = 'btn btn-whatsapp btn-small';
       shareOne.textContent = '📲 واتساب';
       shareOne.addEventListener('click', () => shareOneSticker(st));
-      const dlImg = document.createElement('button');
-      dlImg.className = 'btn btn-teal btn-small';
-      dlImg.textContent = '⬇ الصورة';
-      dlImg.addEventListener('click', () => downloadStickerImage(st, idx));
-      const dlAud = document.createElement('button');
-      dlAud.className = 'btn btn-teal btn-small';
-      dlAud.textContent = '⬇ الصوت';
-      dlAud.addEventListener('click', () => downloadStickerAudio(st, idx));
+      const dlClip = document.createElement('button');
+      dlClip.className = 'btn btn-teal btn-small';
+      dlClip.textContent = '⬇ تحميل الفيديو';
+      dlClip.addEventListener('click', () => downloadBlob(st.clipBlob, clipFileName(idx)));
       const del = document.createElement('button');
       del.className = 'btn btn-danger btn-small';
       del.textContent = '🗑';
       del.setAttribute('aria-label', 'حذف الاستيكر');
       del.addEventListener('click', () => {
-        if (playingId === st.id) stopPlayback();
+        if (playingId === st.id) stopPackPlayback();
+        if (st.url) URL.revokeObjectURL(st.url);
         pack = pack.filter((s) => s.id !== st.id);
         renderPack();
       });
       actions.appendChild(shareOne);
-      actions.appendChild(dlImg);
-      actions.appendChild(dlAud);
+      actions.appendChild(dlClip);
       actions.appendChild(del);
-      item.appendChild(img);
+      item.appendChild(vid);
       item.appendChild(soundBadge);
+      item.appendChild(meta);
       item.appendChild(actions);
       packGrid.appendChild(item);
     });
@@ -800,46 +615,24 @@ function init() {
 
   /* ---------- Per-sticker files ---------- */
 
-  async function stickerImageFile(st, idx) {
-    const canvas = renderStickerCanvas(st);
-    const info = await exportWebpUnderCap(canvas);
-    if (!info.blob) return null;
-    const names = pairFileNames(idx, st.audioInfo.ext);
-    return new File([info.blob], names.image, { type: 'image/webp' });
-  }
-
-  function stickerAudioFile(st, idx) {
-    const names = pairFileNames(idx, st.audioInfo.ext);
-    return new File([st.audioBlob], names.audio, { type: st.audioBlob.type });
-  }
-
-  async function downloadStickerImage(st, idx) {
-    const file = await stickerImageFile(st, idx);
-    if (!file) { showError(shareError, 'تعذّر تصدير صورة الاستيكر — جرّب متصفح تاني.'); return; }
-    downloadBlob(file, file.name);
-  }
-
-  function downloadStickerAudio(st, idx) {
-    const file = stickerAudioFile(st, idx);
-    downloadBlob(file, file.name);
+  function stickerClipFile(st, idx) {
+    return new File([st.clipBlob], clipFileName(idx), { type: st.clipBlob.type || 'video/webm' });
   }
 
   async function shareOneSticker(st) {
     hideError(shareError);
     const idx = pack.indexOf(st);
-    const imgFile = await stickerImageFile(st, idx);
-    if (!imgFile) { showError(shareError, 'تعذّر تجهيز صورة الاستيكر — جرّب التحميل الفردي.'); return; }
-    const files = [imgFile, stickerAudioFile(st, idx)];
+    const files = [stickerClipFile(st, idx)];
     const shareData = { files: files };
     if (!navigator.share || (navigator.canShare && !navigator.canShare(shareData))) {
-      showError(shareError, 'موبايلك مش بيقبل مشاركة الملفات دي من المتصفح — حمّل الصورة والصوت وابعتها من واتساب بنفسك.');
+      showError(shareError, 'موبايلك مش بيقبل مشاركة الملفات دي من المتصفح — حمّل الفيديو وابعتها من واتساب بنفسك.');
       return;
     }
     try {
       await navigator.share(shareData);
     } catch (e) {
       if (e && e.name !== 'AbortError') {
-        showError(shareError, 'المشاركة مكملتش — ممكن تحمّل الصورة والصوت وتبعتهم من واتساب بنفسك.');
+        showError(shareError, 'المشاركة مكملتش — ممكن تحمّل الفيديو وتبعته من واتساب بنفسك.');
       }
     }
   }
@@ -849,10 +642,10 @@ function init() {
   function updateShareUI() {
     const canShareFiles = !!(navigator.canShare && navigator.share);
     if (canShareFiles) {
-      shareNote.textContent = 'زرار المشاركة بيفتح قايمة المشاركة في موبايلك — اختار واتساب وهيتبعت صورة كل استيكر مع صوته.';
+      shareNote.textContent = 'زرار المشاركة بيفتح قايمة المشاركة في موبايلك — اختار واتساب وهيتبعت مقاطع الاستيكرات.';
     } else {
       shareAllBtn.style.display = 'none';
-      shareNote.textContent = 'متصفحك مش بيدعم المشاركة بالملفات — حمّل الاستيكرات والأصوات وابعتها من واتساب بنفسك.';
+      shareNote.textContent = 'متصفحك مش بيدعم المشاركة بالملفات — حمّل الاستيكرات وابعتها من واتساب بنفسك.';
     }
     if (typeof JSZip === 'undefined') {
       downloadAllBtn.disabled = true;
@@ -860,16 +653,6 @@ function init() {
     }
   }
   updateShareUI();
-
-  async function collectPairFiles() {
-    const files = [];
-    for (let i = 0; i < pack.length; i++) {
-      const imgFile = await stickerImageFile(pack[i], i);
-      if (imgFile) files.push(imgFile);
-      files.push(stickerAudioFile(pack[i], i));
-    }
-    return files;
-  }
 
   shareAllBtn.addEventListener('click', async () => {
     hideError(shareError);
@@ -880,8 +663,7 @@ function init() {
     shareAllBtn.disabled = true;
     shareAllBtn.textContent = '⏳ بجهّز الملفات…';
     try {
-      const files = await collectPairFiles();
-      if (!files.length) { showError(shareError, 'تعذّر تجهيز الملفات — جرّب التحميل الفردي.'); return; }
+      const files = pack.map((st, i) => stickerClipFile(st, i));
       const shareData = { files: files };
       if (navigator.canShare && !navigator.canShare(shareData)) {
         showError(shareError, 'موبايلك مش بيقبل مشاركة كل الملفات دي مرة واحدة — جرّب تشارك استيكر واحد، أو حمّل الكل ZIP.');
@@ -914,10 +696,7 @@ function init() {
       const zip = new JSZip();
       const folder = zip.folder('voice-stickers');
       for (let i = 0; i < pack.length; i++) {
-        const imgFile = await stickerImageFile(pack[i], i);
-        if (imgFile) folder.file(imgFile.name, imgFile);
-        const audFile = stickerAudioFile(pack[i], i);
-        folder.file(audFile.name, audFile);
+        folder.file(clipFileName(i), stickerClipFile(pack[i], i));
       }
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       downloadBlob(zipBlob, 'voice-stickers.zip');

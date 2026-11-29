@@ -110,21 +110,6 @@ video {
 #seek-time { font-size: .85rem; color: var(--muted); white-space: nowrap; }
 .video-controls { margin-top: .5rem; }
 
-/* Tabs */
-.tabs { display: flex; gap: .5rem; }
-.tab {
-  flex: 1;
-  padding: .8rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  background: var(--surface);
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.tab.active { background: var(--gold); color: #161b22; border-color: var(--gold); }
-
 /* Buttons */
 .btn {
   border: none;
@@ -177,21 +162,6 @@ select, input[type="text"], input[type="color"] {
 input[type="range"] { accent-color: var(--gold); }
 input[type="color"] { padding: .15rem; width: 48px; height: 40px; cursor: pointer; }
 
-.sticker-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .6rem 1rem;
-  align-items: center;
-  margin: .75rem 0;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: .75rem;
-}
-.sticker-options .opt { display: flex; align-items: center; gap: .4rem; font-size: .95rem; }
-.sticker-options .opt.grow { flex: 1 1 180px; }
-.sticker-options .opt.grow input[type="text"] { flex: 1; min-width: 0; }
-
 /* Sticker grid */
 .sticker-grid {
   display: grid;
@@ -199,48 +169,6 @@ input[type="color"] { padding: .15rem; width: 48px; height: 40px; cursor: pointe
   gap: .75rem;
   margin-top: .75rem;
 }
-.sticker-item {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 2px solid var(--border);
-  cursor: pointer;
-  background: #000;
-}
-.sticker-item.selected { border-color: var(--gold); }
-.sticker-item img { width: 100%; display: block; aspect-ratio: 1; object-fit: cover; }
-.sticker-item .sticker-size {
-  position: absolute;
-  bottom: 4px;
-  inset-inline-start: 4px;
-  background: rgba(0,0,0,.65);
-  color: #fff;
-  font-size: .7rem;
-  padding: .1rem .4rem;
-  border-radius: 6px;
-}
-
-/* Editor */
-.editor {
-  margin-top: 1rem;
-  border: 1px solid var(--gold);
-  border-radius: var(--radius);
-  padding: 1rem;
-  background: var(--surface-2);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-.editor img {
-  width: 200px;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-}
-.editor-fields { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: .6rem; }
-.editor-fields label { display: flex; align-items: center; gap: .5rem; }
-.editor-fields label input[type="text"] { flex: 1; min-width: 0; }
 
 /* Voice */
 .trim-box {
@@ -272,9 +200,18 @@ input[type="color"] { padding: .15rem; width: 48px; height: 40px; cursor: pointe
   transition: width .2s linear;
 }
 .progress span { font-size: .9rem; color: var(--muted); }
-.voice-result { margin-top: 1rem; }
-.voice-result audio { width: 100%; margin: .5rem 0; }
-.voice-result .meta { color: var(--muted); font-size: .92rem; }
+
+/* Fallback (browser can't record clips) */
+.fallback-box {
+  margin-top: .75rem;
+  background: rgba(227, 179, 65, .08);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: .75rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
 
 /* Help */
 .help ul { padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
@@ -286,33 +223,12 @@ footer a { color: var(--gold); }
 @media (max-width: 560px) {
   .container { padding: .75rem; }
   .card { padding: 1rem; }
-  .editor img { width: 150px; height: 150px; }
 }
 
 /* ---- Voice stickers ---- */
 .trim-title { font-weight: 700; color: var(--gold); margin-bottom: .25rem; }
 
-.pending-preview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  margin: .75rem 0;
-  border: 1px solid var(--gold);
-  border-radius: var(--radius);
-  padding: .75rem;
-  background: var(--surface-2);
-}
-.pending-preview img {
-  width: 140px;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-}
-.pending-info { flex: 1; min-width: 200px; }
-
-/* Pack: voice sticker item (static image + sound) */
+/* Pack: voice sticker item (video clip + sound) */
 .voice-item {
   position: relative;
   border-radius: 12px;
@@ -322,12 +238,13 @@ footer a { color: var(--gold); }
   display: flex;
   flex-direction: column;
 }
-.voice-item img {
+.voice-item video {
   width: 100%;
   display: block;
   aspect-ratio: 1;
   object-fit: cover;
   cursor: pointer;
+  background: #000;
 }
 .voice-item.playing {
   border-color: var(--gold);
@@ -350,6 +267,12 @@ footer a { color: var(--gold); }
   cursor: pointer;
 }
 .voice-item.playing .sound-badge { background: var(--gold); color: #161b22; }
+.voice-meta {
+  padding: .4rem .5rem 0;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: .78rem;
+}
 .voice-actions {
   display: flex;
   flex-wrap: wrap;
