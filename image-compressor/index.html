@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ضاغط الصور — Image Compressor | Amr Ramadan</title>
+<meta name="description" content="صغّر أي صورة من موبايلك قبل ما تبعتها: ارفعها، اختار الجودة والمقاس، وحمّلها خفيفة. كل حاجة بتشتغل في المتصفح، من غير ما الصورة تترفع على أي سيرفر.">
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../">&lt;AR /&gt;</a>
+  <span class="nav-title">🗜️ ضاغط الصور</span>
+  <a class="nav-link" href="https://github.com/adamamr400" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>صغّر صورتك <span>قبل ما تبعتها</span></h1>
+    <p>ارفع أي صورة، اختار الجودة والمقاس، وشوف الفرق في الحجم قبل ما تحمّل. كل حاجة بتحصل في متصفحك — الصورة مش بتترفع على أي سيرفر، فتشتغل حتى على نت ضعيف.</p>
+  </section>
+
+  <div class="studio">
+    <div class="preview-box">
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="ارفع صورة">
+        <img id="preview" alt="معاينة الصورة" hidden>
+        <div class="empty" id="emptyState">
+          <div class="empty-icon">📁</div>
+          <p><strong>ارفع صورة أو اسحبها هنا</strong></p>
+          <p class="muted">JPG أو PNG أو WebP — من موبايلك على طول</p>
+        </div>
+      </div>
+      <p class="hint">المعاينة دي هي الصورة بعد الضغط، بنفس الجودة والمقاس اللي اخترتهم.</p>
+
+      <div class="stats" id="stats" hidden>
+        <div class="stat"><span>الحجم الأصلي</span><strong id="origSize">—</strong><small id="origDims">—</small></div>
+        <div class="stat"><span>الحجم بعد الضغط</span><strong id="newSize">—</strong><small id="newDims">—</small></div>
+        <div class="stat saved"><span>وفّرت</span><strong id="savedPct">—</strong><small id="savedBytes">—</small></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label class="upload-btn" for="fileInput">📁 اختار صورة</label>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
+      <div class="field">
+        <label for="quality">🎚️ الجودة <span id="qualityVal">80%</span></label>
+        <input type="range" id="quality" min="10" max="95" value="80">
+        <p class="field-note">جودة أقل = حجم أصغر. 80% ممتازة للواتساب والسوشيال.</p>
+      </div>
+
+      <div class="field">
+        <label for="maxWidth">📐 أكبر عرض</label>
+        <select id="maxWidth">
+          <option value="512">512px — للستيكرات والأيقونات</option>
+          <option value="800">800px — للواتساب</option>
+          <option value="1080" selected>1080px — للسوشيال</option>
+          <option value="1920">1920px — جودة عالية</option>
+          <option value="0">المقاس الأصلي — من غير تصغير</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>💾 صيغة الحفظ</label>
+        <div class="format-row" role="group" aria-label="صيغة الحفظ">
+          <button type="button" class="format-btn active" data-format="image/jpeg">JPG</button>
+          <button type="button" class="format-btn" data-format="image/webp">WebP</button>
+          <button type="button" class="format-btn" data-format="image/png">PNG</button>
+        </div>
+        <p class="field-note" id="formatNote">JPG أصغر حجم للصور العادية. WebP أصغر كمان، وPNG بيحافظ على الشفافية.</p>
+      </div>
+
+      <div class="actions">
+        <button id="downloadBtn" type="button" class="btn primary" disabled>⬇️ حمّل الصورة المضغوطة</button>
+        <button id="resetBtn" type="button" class="btn ghost">↺ من الأول</button>
+      </div>
+      <p class="note">💡 جرّبها على صورة قناة «استيكرات واتس صوت» أو أي صورة موشن جرافيك قبل ما تبعتها — هتفتح معاك ومع اللي يستلمها أسرع بكتير على النت الضعيف.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© <span id="year"></span> Amr Ramadan — Built with 💻 &amp; ❤️ • <a href="../">Back to portfolio</a></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
