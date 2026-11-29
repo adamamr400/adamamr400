@@ -37,6 +37,9 @@ A free web tool that turns any photo into a 512×512 WhatsApp sticker — upload
 ### 🗜️ [Image Compressor](https://adamamr400.github.io/adamamr400/image-compressor/)
 A free web tool that shrinks any photo before you send it — pick quality and size, see exactly how much you saved, download the lighter file. Built for weak connections, 100% in the browser.
 
+### 🕌 [Prayer Times & Azkar](https://adamamr400.github.io/adamamr400/prayer-times/)
+Daily prayer times for any city in Egypt with a live countdown to the next prayer, Hijri date, and morning & evening azkar with a tap-to-count dhikr counter. Free, open source, 100% in the browser.
+
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.
 

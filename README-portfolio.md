@@ -11,7 +11,7 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **Hero** — animated typing roles, call-to-action buttons, live stats
 - **About** — who Amr is and what he builds
 - **Skills** — animated skill bars + tech tags
-- **Projects** — IPTV store, WhatsApp channel, motion graphics, stickman stories, music video editing, and the Sticker Maker web tool
+- **Projects** — IPTV store, WhatsApp channel, motion graphics, stickman stories, music video editing, and the Sticker Maker, Image Compressor and Prayer Times web tools
 - **Why I'm Different** — AI-built, Arabic-first, mobile-first, ships fast
 - **Contact** — WhatsApp + GitHub
 
@@ -20,6 +20,7 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **`index.html` / `style.css` / `script.js`** — the portfolio site itself
 - **`sticker-maker/`** — Sticker Maker web app: upload a photo, frame it on a 512×512 canvas, add text, download a PNG sticker. Pure HTML/CSS/JS, runs fully in the browser.
 - **`image-compressor/`** — Image Compressor web app: upload or drag a photo, pick quality (10–95%) and max width, compare before/after size, download the compressed JPG/WebP/PNG. Pure HTML/CSS/JS, runs fully in the browser.
+- **`prayer-times/`** — Prayer Times & Azkar web app: live prayer times for Egyptian cities via the free Aladhan API, countdown to the next prayer, Hijri date, and morning & evening azkar with tap-to-count dhikr saved in the browser. Pure HTML/CSS/JS, runs fully in the browser.
 
 ## Run it
 

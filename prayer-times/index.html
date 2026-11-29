@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="مواقيت الصلاة اليومية في مصر وأذكار الصباح والمساء مع عداد للتسبيح">
+  <title>مواقيت الصلاة والأذكار | عمرو رمضان</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>مواقيت الصلاة والأذكار</h1>
+      <p class="subtitle">مواقيت الصلاة اليومية في مصر &middot; وأذكار الصباح والمساء</p>
+    </header>
+
+    <section class="card dates-card">
+      <div class="date-block">
+        <span class="date-label">التاريخ الميلادي</span>
+        <span class="date-value" id="gregDate">—</span>
+      </div>
+      <div class="date-sep"></div>
+      <div class="date-block">
+        <span class="date-label">التاريخ الهجري</span>
+        <span class="date-value" id="hijriDate">—</span>
+      </div>
+      <div class="date-sep"></div>
+      <div class="date-block">
+        <span class="date-label">اليوم</span>
+        <span class="date-value" id="weekday">—</span>
+      </div>
+    </section>
+
+    <section class="card city-card">
+      <label for="citySelect">اختر مدينتك</label>
+      <div class="city-row">
+        <select id="citySelect">
+          <option value="Cairo">القاهرة</option>
+          <option value="Alexandria">الإسكندرية</option>
+          <option value="Giza">الجيزة</option>
+          <option value="Luxor">الأقصر</option>
+          <option value="Aswan">أسوان</option>
+          <option value="Mansoura">المنصورة</option>
+          <option value="Tanta">طنطا</option>
+          <option value="Zagazig">الزقازيق</option>
+          <option value="Port Said">بورسعيد</option>
+          <option value="Suez">السويس</option>
+          <option value="Minya">المنيا</option>
+          <option value="Asyut">أسيوط</option>
+          <option value="Sohag">سوهاج</option>
+          <option value="Qena">قنا</option>
+          <option value="Hurghada">الغردقة</option>
+          <option value="Sharm El Sheikh">شرم الشيخ</option>
+          <option value="__custom">مدينة أخرى…</option>
+        </select>
+        <input id="customCity" type="text" placeholder="اكتب اسم المدينة بالإنجليزية، مثل: Tanta" hidden>
+        <button class="btn" id="loadBtn" type="button">عرض المواقيت</button>
+      </div>
+      <p class="city-note">المدينة الحالية: <strong id="currentCity">القاهرة</strong></p>
+    </section>
+
+    <section class="card next-prayer" id="nextPrayerCard">
+      <span class="next-label">الصلاة القادمة</span>
+      <h2 id="nextPrayerName">—</h2>
+      <div class="next-time" id="nextPrayerTime">—</div>
+      <div class="countdown" id="countdown">--:--:--</div>
+      <span class="countdown-label">متبقٍّ على الأذان</span>
+    </section>
+
+    <section class="prayers-grid" id="prayersGrid"></section>
+
+    <div class="error-box" id="errorBox" hidden>
+      <p id="errorText"></p>
+      <button class="btn btn-small" id="retryBtn" type="button">إعادة المحاولة</button>
+    </div>
+
+    <section class="azkar-section">
+      <h2 class="section-title">الأذكار</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="morning" type="button" role="tab">أذكار الصباح</button>
+        <button class="tab" data-tab="evening" type="button" role="tab">أذكار المساء</button>
+      </div>
+      <div class="azkar-list" id="azkarList"></div>
+      <button class="reset-all" id="resetAllBtn" type="button">إعادة تعيين كل العدادات</button>
+    </section>
+
+    <footer>
+      <p>مواقيت الصلاة من Aladhan API &middot; طريقة الحساب: الهيئة المصرية العامة للمساحة</p>
+      <p>صُنع بواسطة <a href="https://adamamr400.github.io/adamamr400/" target="_blank" rel="noopener">عمرو رمضان</a></p>
+    </footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
