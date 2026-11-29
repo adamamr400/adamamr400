@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>استيكر صوتي | عمرو رمضان</title>
+<meta name="description" content="اعمل استيكر صوتي من أي فيديو: صورة ثابتة 512×512 مع صوت لحد 10 ثواني — دوس على الاستيكر يطلع الصوت، وشاركه على واتساب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="logo">😀<span>🔊</span></div>
+  <h1>استيكر صوتي</h1>
+  <p class="subtitle">ستيكر ثابت بصوت من أي فيديو — دوس على الاستيكر يطلع الصوت 🔊</p>
+  <p class="byline">by Amr Ramadan · Sound Stickers</p>
+</header>
+
+<main class="container">
+
+  <!-- Upload -->
+  <section class="card" id="upload-card">
+    <h2>١ — ارفع الفيديو</h2>
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="ارفع فيديو">
+      <div class="dz-icon">📹</div>
+      <p><strong>اسحب الفيديو هنا</strong> أو اضغط لاختياره</p>
+      <p class="hint">MP4 / WebM / MOV — كل الشغل بيتم في متصفحك، الفيديو مش بيترفع لأي سيرفر</p>
+      <input type="file" id="video-input" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+    </div>
+    <div class="video-wrap" id="video-wrap" hidden>
+      <video id="video" playsinline preload="metadata"></video>
+      <div class="video-meta">
+        <span id="video-duration">—</span>
+        <span id="video-size">—</span>
+        <span id="video-name">—</span>
+      </div>
+      <div class="timeline-row">
+        <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="التنقل في الفيديو">
+        <span id="seek-time">0:00 / 0:00</span>
+      </div>
+      <div class="video-controls">
+        <button class="btn btn-ghost" id="play-pause">▶ تشغيل</button>
+      </div>
+    </div>
+    <p class="error" id="upload-error" hidden></p>
+  </section>
+
+  <!-- Make a voice sticker -->
+  <section class="card" id="make-card">
+    <h2>٢ — اعمل استيكر صوتي</h2>
+    <p class="hint">حرّك الفيديو لحد اللقطة اللي تعجبك، وبعدين التقطها — الصوت هيتاخد من نفس المكان في الفيديو.</p>
+
+    <div class="row">
+      <button class="btn btn-gold" id="capture-btn" disabled>📸 التقاط الإطار الحالي</button>
+      <button class="btn btn-ghost" id="preview-segment-btn" disabled>▶ اسمع مقطع الصوت</button>
+    </div>
+
+    <div class="trim-box">
+      <p class="trim-title">🎵 مقطع الصوت (من الفيديو)</p>
+      <label>من: <span id="trim-start-label">0:00</span>
+        <input type="range" id="trim-start" min="0" max="100" step="0.1" value="0">
+      </label>
+      <label>إلى: <span id="trim-end-label">0:00</span>
+        <input type="range" id="trim-end" min="0" max="100" step="0.1" value="100">
+      </label>
+      <p class="hint" id="trim-duration">مدة المقطع: —</p>
+      <p class="hint">واتساب بيقبل لحد <strong>10 ثواني</strong> صوت للستيكر الثابت (و5 ثواني بس لو الاستيكر من فيديو) — المقطع هنا مش هيعدّي 10 ثواني.</p>
+    </div>
+
+    <div class="sticker-options">
+      <label class="opt">طريقة الملء:
+        <select id="fit-mode">
+          <option value="cover" selected>ملء كامل (قصّ الزيادة)</option>
+          <option value="contain">إظهار الصورة كاملة (خلفية)</option>
+        </select>
+      </label>
+      <label class="opt">لون الخلفية:
+        <input type="color" id="bg-color" value="#0d1117">
+      </label>
+      <label class="opt grow">نص فوق:
+        <input type="text" id="text-top" placeholder="اكتب نص فوق الستيكر…" maxlength="40">
+      </label>
+      <label class="opt grow">نص تحت:
+        <input type="text" id="text-bottom" placeholder="اكتب نص تحت الستيكر…" maxlength="40">
+      </label>
+      <label class="opt">حجم النص:
+        <input type="range" id="text-size" min="24" max="72" value="44">
+        <span id="text-size-val">44</span>
+      </label>
+    </div>
+
+    <div class="pending-preview" id="pending-preview" hidden>
+      <img id="pending-img" alt="معاينة الاستيكر">
+      <div class="pending-info">
+        <p><strong>الاستيكر الجاهز للصنع</strong></p>
+        <p class="hint" id="pending-meta">—</p>
+        <p class="hint">دوس «اعمل الاستيكر الصوتي» — هنسجّل الصوت من الفيديو ونربطه بالصورة.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn btn-gold" id="create-btn" disabled>🎙️ اعمل الاستيكر الصوتي</button>
+      <div class="auto-box">
+        <label for="interval">استخراج تلقائي كل</label>
+        <select id="interval">
+          <option value="1">1 ثانية</option>
+          <option value="2" selected>2 ثانية</option>
+          <option value="3">3 ثواني</option>
+        </select>
+        <button class="btn btn-teal" id="auto-btn" disabled>⚡ استخراج تلقائي (بحد أقصى ٨)</button>
+      </div>
+    </div>
+    <div class="progress" id="record-progress-wrap" hidden>
+      <div class="progress-bar" id="record-progress"></div>
+      <span id="record-status">جارٍ التسجيل…</span>
+    </div>
+    <p class="status" id="make-status" hidden></p>
+    <p class="error" id="make-error" hidden></p>
+  </section>
+
+  <!-- Pack -->
+  <section class="card" id="pack-card">
+    <h2>٣ — الاستيكرات الصوتية بتاعتك</h2>
+    <p class="hint">دوس على أي استيكر عشان تسمع صوته 🔊 — ودوس تاني عشان توقّفه.</p>
+    <div class="sticker-grid" id="pack-grid"></div>
+    <p class="empty" id="pack-empty">لسه مفيش استيكرات صوتية — ارفع فيديو واعمل أول استيكر.</p>
+  </section>
+
+  <!-- Share / download all -->
+  <section class="card" id="share-card">
+    <h2>٤ — ابعت على واتساب</h2>
+    <div class="row">
+      <button class="btn btn-whatsapp" id="share-all-btn">📲 مشاركة الكل على واتساب</button>
+      <button class="btn btn-gold" id="download-all-btn">⬇ تحميل الكل (ZIP)</button>
+    </div>
+    <p class="hint" id="share-note"></p>
+    <p class="error" id="share-error" hidden></p>
+  </section>
+
+  <!-- WhatsApp guide -->
+  <section class="card guide">
+    <h2>📲 اعمل الاستيكر الصوتي في واتساب</h2>
+    <p class="hint">واتساب نفسه بقى فيه ميزة رسمية اسمها <strong>Sound Stickers (ملصقات صوتية)</strong> — بتنزل تدريجيًا دلوقتي في نسخة البيتا (أندرويد 2.26.47.1، وآيفون 26.46.10.70). اعمل كده:</p>
+    <ol>
+      <li>من التطبيق هنا حمّل صورة الاستيكر وملف الصوت بتاعه (أو شاركهم على واتساب على طول من زرار المشاركة).</li>
+      <li>افتح أي محادثة في واتساب → دوس على أيقونة الستيكر → <strong>إنشاء ستيكر</strong> → اختار الصورة اللي حمّلتها.</li>
+      <li>واتساب هيحوّلها لستيكر → دوس على أيقونة <strong>الصوت (Sound)</strong> اللي فوق.</li>
+      <li>في شاشة <strong>Add sound</strong> اختار <strong>استيراد ملف صوتي</strong> واختار ملف الصوت اللي حمّلته من هنا.</li>
+      <li>ابعت الاستيكر ✅ — اللي يستلمه هيلاقي أيقونة صوت صغيرة عليه، يدوس عليها يسمع الصوت (الصوت مكتوم افتراضيًا وبيتكرر 3 مرات ويقف).</li>
+    </ol>
+    <p class="hint">⚠️ لو زرار الصوت مش ظاهر عندك لسه، يبقى الميزة موصلتش لحسابك — حدّث واتساب من المتجر، أو انضم لنسخة البيتا، وجرّب تاني بعد كده. والستيكرات مشفّرة زي باقي رسايل واتساب.</p>
+  </section>
+
+  <!-- Help -->
+  <section class="card help">
+    <h2>إزاي يشتغل؟</h2>
+    <ul>
+      <li>كل استيكر صوتي = <strong>صورة ثابتة 512×512 بصيغة WebP</strong> + <strong>صوت Opus (.ogg)</strong> لحد 10 ثواني — نفس المقاسات اللي واتساب بيطلبها للملصقات الصوتية.</li>
+      <li>الدوس على الاستيكر وتشغيل صوته بيشتغل <strong>هنا في التطبيق</strong> على طول — وبرّه التطبيق، الصوت بيتسمع من واتساب بعد ما تعمل الاستيكر بالخطوات اللي فوق.</li>
+      <li>زرار «مشاركة على واتساب» بيفتح قايمة المشاركة في موبايلك وتختار واتساب — بيبعت الصورة والصوت مع بعض. لو الزرار مش ظاهر، يبقى متصفحك مش بيدعم المشاركة بالملفات، وحمّل الملفات وابعتها من واتساب بنفسك.</li>
+      <li>كل حاجة بتحصل على جهازك — الفيديو مش بيترفع لأي سيرفر.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <p>صُنع بـ ❤️ — Amr Ramadan · <a href="https://adamamr400.github.io/adamamr400/">الملف الشخصي</a></p>
+  <p>© 2026 عمرو رمضان — جميع الحقوق محفوظة</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="script.js" defer></script>
+</body>
+</html>
