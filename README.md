@@ -1,14 +1,20 @@
 # 👋 Hi, I'm Amr Ramadan
 
-> Digital creator & IPTV provider — helping people watch what they love, in the best quality.
+> **Programmer** & digital creator — I build, create, and make ideas real. 💻🔥
 
 ---
 
-## 📺 What I do
+## 💻 About Me
 
-- **IPTV Subscriptions** — Lava & Wink servers in Egypt, 4K / Full HD quality
-- **🎙️ WhatsApp Channel** — «استيكرات واتس صوت» — the best stickers & voice notes, new every day
-- **🎬 Content Creation** — meaningful short videos & religious motion graphics
+- 🔥 **Programmer** — building projects and turning ideas into reality
+- 📺 **IPTV Subscriptions** — Lava & Wink servers in Egypt, 4K / Full HD quality
+- 🎬 **Content Creator** — meaningful short videos & motion graphics
+
+## 🛠️ Tech & Tools
+
+- 🤖 AI-assisted development
+- 🎥 Video editing & motion graphics
+- 💬 WhatsApp business & community
 
 ## 📫 Connect with me
 
@@ -21,4 +27,4 @@
 
 ---
 
-✨ *New content every day — stay tuned!*
+💪 *Building something big — stay tuned!*
