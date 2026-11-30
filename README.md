@@ -44,7 +44,10 @@ Daily prayer times for any city in Egypt with a live countdown to the next praye
 Describe anything and watch AI paint it — 8 art styles, 3 sizes, instant download and a history gallery. Free, no account, no API key. Open source, 100% in the browser.
 
 ### 🎙️ [Voice Stickers](https://adamamr400.github.io/adamamr400/voice-stickers/)
-Turn any video into WhatsApp voice stickers — a static 512×512 sticker paired with up to 10 seconds of sound. Tap to play, share the pair straight to WhatsApp. Built for WhatsApp's new Sound Stickers feature. Free, open source, 100% in the browser.
+Turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the sound, download the MP4 and make the sound sticker inside WhatsApp. Built for WhatsApp's new Sound Stickers feature. Free, open source, 100% in the browser.
+
+### 🎬 [Video Studio](https://adamamr400.github.io/adamamr400/video-studio/)
+Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds, preview and export the video. Free, no account, no API key. Open source, 100% in the browser.
 
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استوديو عمرو | Amr Video Studio</title>
+<meta name="description" content="استوديو فيديو وموشن جرافيك يعمل بالكامل في المتصفح — اكتب فكرة، قسّمها لمشاهد، اختر ستايل ومؤثرات، وصدّر فيديو عمودي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">🎬</div>
+    <div>
+      <h1>استوديو عمرو</h1>
+      <p class="subtitle">Amr Video Studio — فيديو وموشن جرافيك من فكرتك، كله في المتصفح</p>
+    </div>
+    <div class="header-badge">مجاني • مفتوح المصدر • بدون اشتراك</div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ===== Editor column ===== -->
+  <section class="editor">
+    <!-- Idea -->
+    <div class="card">
+      <h2>١ — الفكرة</h2>
+      <p class="hint">اكتب فكرتك بجملة أو جملتين، وبعدين اضغط «قسّم الفكرة لمشاهد».</p>
+      <textarea id="ideaInput" rows="3" placeholder="مثال: الصبر على الابتلاء — الابتلاء مش نهاية الطريق، ده اختبار من ربنا، وبعد كل عسر فيه يسر…"></textarea>
+      <div class="row">
+        <button id="breakdownBtn" class="btn gold">✂️ قسّم الفكرة لمشاهد</button>
+        <button id="newProjectBtn" class="btn ghost">🗑️ مشروع جديد</button>
+        <span id="saveStatus" class="save-status">💾 يُحفظ تلقائيًا</span>
+      </div>
+    </div>
+
+    <!-- Prompts library -->
+    <div class="card">
+      <h2>📚 مكتبة الأفكار الجاهزة</h2>
+      <p class="hint">اضغط على أي فكرة عشان تتكتب في خانة الفكرة فوق.</p>
+      <div id="promptCats" class="chips"></div>
+      <div id="promptGrid" class="prompt-grid"></div>
+    </div>
+
+    <!-- Scenes -->
+    <div class="card">
+      <h2>٢ — المشاهد <span id="sceneCount" class="muted"></span></h2>
+      <p class="hint">عدّل نص كل مشهد، ومدته (٣–٨ ثواني)، والستايل والمؤثر والخلفية.</p>
+      <div id="scenesList"></div>
+      <button id="addSceneBtn" class="btn teal">➕ إضافة مشهد</button>
+    </div>
+  </section>
+
+  <!-- ===== Preview column ===== -->
+  <section class="preview-col">
+    <div class="card preview-card">
+      <h2>٣ — المعاينة <span id="sceneLabel" class="muted"></span></h2>
+      <div class="stage-wrap">
+        <canvas id="stage" width="1080" height="1920"></canvas>
+      </div>
+      <div class="player">
+        <button id="playBtn" class="btn gold play-btn">▶️ تشغيل</button>
+        <input id="progressBar" type="range" min="0" max="1000" value="0" step="1" aria-label="شريط التقدم">
+      </div>
+      <div class="time-row">
+        <span id="timeLabel">0:00</span>
+        <span id="totalLabel" class="muted">/ 0:00</span>
+      </div>
+
+      <h2 class="export-title">٤ — التصدير</h2>
+      <p class="hint">هيتم تسجيل المعاينة وهي بتشتغل من الأول للآخر، وبعدها تقدر تحمّل الفيديو.</p>
+      <div class="row">
+        <button id="exportBtn" class="btn teal">⬇️ تصدير الفيديو</button>
+        <a id="downloadLink" class="btn gold" href="#" download hidden>💾 تحميل الفيديو</a>
+      </div>
+      <p id="exportStatus" class="export-status"></p>
+      <p class="hint small">الصيغة المفضلة MP4 (H.264 + AAC) لو المتصفح بيدعمها، وإلا WebM. الفيديو المصدَّر من غير صوت — الصوت يُضاف من تطبيق المونتاج أو واتساب.</p>
+    </div>
+
+    <div class="card ai-note">
+      <h2>🤖 صور الخلفية بالذكاء الاصطناعي</h2>
+      <p class="hint">الصور بتتولد من خدمة Pollinations المجانية — من غير حساب ولا مفتاح. الخدمة المجانية محدودة: حوالي <b>صورة كل ٤٥ ثانية</b>، ولو كانت مشغولة هتظهر لك رسالة وعدّاد انتظار قبل ما تحاول تاني.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">© 2026 عمرو رمضان — جميع الحقوق محفوظة</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
