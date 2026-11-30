@@ -42,12 +42,52 @@
   function saveNanoKey(key) {
     try { localStorage.setItem(NANO_KEY, (key || '').trim()); return true; } catch (e) { return false; }
   }
+  /* ===== SDXL مجاني (OVHcloud) — محرك ثالث، بدون مفتاح خالص ===== */
+  /* OVHcloud بيقدّم Stable Diffusion XL مجاناً من غير حساب ولا مفتاح،
+     بحدّ صورتين في الدقيقة من نفس الشبكة (per IP)، وبيتقفل 10 فبراير 2027.
+     من غير Authorization header، وCORS مفتوح (*). جرّبناه من هنا: النقطة
+     شغالة وبترد 429 لما الـ IP المشترك يعدّي الحدّ — يعني على تليفون
+     المستخدم (IP خاص بيه) المفروض يشتغل. أي فشل بيرجع لـ Pollinations. */
+  var OVH_API_URL = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations';
+  var OVH_MODEL = 'stable-diffusion-xl-base-v10';
+  var OVH_NO_KEY_MSG = '';
+  function ovhSizeForSize(sizeKey) {
+    if (sizeKey === 'portrait') return '768x1024';
+    if (sizeKey === 'landscape') return '1024x768';
+    return '1024x1024';
+  }
+  /* بناء طلب OVH SDXL — منطق نقي قابل للاختبار */
+  function buildOvhRequest(prompt, sizeKey) {
+    return {
+      url: OVH_API_URL,
+      body: { model: OVH_MODEL, prompt: prompt, size: ovhSizeForSize(sizeKey), n: 1, response_format: 'b64_json' }
+    };
+  }
+  /* استخراج الصورة من رد OVH — منطق نقي قابل للاختبار */
+  function parseOvhImage(json) {
+    if (!json || !json.data || !json.data.length) return null;
+    var d = json.data[0];
+    if (d && d.b64_json) return { mime: 'image/png', base64: d.b64_json };
+    if (d && d.url) return { url: d.url };
+    return null;
+  }
+  /* رسالة عربية ودودة لخطأ OVH — منطق نقي قابل للاختبار */
+  function friendlyOvhError(json, status) {
+    var raw = (json && (json.message || json.error)) || '';
+    if (status === 429) {
+      return { message: 'وصلت لحدّ SDXL المجاني (صورتين في الدقيقة من نفس الشبكة) — استنى دقيقة وجرّب تاني، أو اضغط «جرّب المحرك المجاني» وكمّل بـ Pollinations دلوقتي.', raw: String(raw) };
+    }
+    return { message: 'حصلت مشكلة في محرك SDXL المجاني — جرّب تاني، أو استخدم المحرك المجاني.', raw: String(raw) };
+  }
   function getNanoEngine() {
-    try { return localStorage.getItem(NANO_ENGINE_KEY) === 'nanobanana' ? 'nanobanana' : 'pollinations'; }
+    try {
+      var e = localStorage.getItem(NANO_ENGINE_KEY);
+      return (e === 'nanobanana' || e === 'ovh' || e === 'pollinations') ? e : 'pollinations';
+    }
     catch (e) { return 'pollinations'; }
   }
   function setNanoEngine(engine) {
-    try { localStorage.setItem(NANO_ENGINE_KEY, engine === 'nanobanana' ? 'nanobanana' : 'pollinations'); } catch (e) {}
+    try { localStorage.setItem(NANO_ENGINE_KEY, (engine === 'nanobanana' || engine === 'ovh') ? engine : 'pollinations'); } catch (e) {}
   }
   function getNanoModel() {
     try {
@@ -114,7 +154,12 @@
       getNanoModel: getNanoModel,
       setNanoModel: setNanoModel,
       NANO_MODELS: NANO_MODELS,
-      NANO_NO_KEY_MSG: NANO_NO_KEY_MSG
+      NANO_NO_KEY_MSG: NANO_NO_KEY_MSG,
+      buildOvhRequest: buildOvhRequest,
+      parseOvhImage: parseOvhImage,
+      friendlyOvhError: friendlyOvhError,
+      ovhSizeForSize: ovhSizeForSize,
+      OVH_MODEL: OVH_MODEL
     };
   }
 
@@ -234,7 +279,7 @@
     metaStyle.textContent = STYLES[item.styleKey] ? STYLES[item.styleKey].label : item.styleKey;
     metaSize.textContent = SIZES[item.sizeKey] ? SIZES[item.sizeKey].label : item.sizeKey;
     metaSeed.textContent = item.seed;
-    metaEngine.textContent = item.engine === 'nanobanana' ? '🍌 نانو بنانا' : '⚡ مجاني (Pollinations)';
+    metaEngine.textContent = item.engine === 'nanobanana' ? '🍌 نانو بنانا' : (item.engine === 'ovh' ? '🖼️ SDXL مجاني (OVH)' : '⚡ مجاني (Pollinations)');
     if (item.engine) {
       currentEngine = item.engine;
       setNanoEngine(item.engine);
@@ -292,7 +337,106 @@
   /* موزّع التوليد: حسب المحرك المختار */
   function generate(promptText, seedOverride) {
     if (currentEngine === 'nanobanana') { generateNanoBanana(promptText, seedOverride); return; }
+    if (currentEngine === 'ovh') { generateOvh(promptText, seedOverride); return; }
     generatePollinations(promptText, seedOverride);
+  }
+
+  function generateOvh(promptText, seedOverride) {
+    if (generating) return;
+    var prompt = (promptText || '').trim();
+    if (!prompt) {
+      promptEl.classList.remove('shake');
+      void promptEl.offsetWidth;
+      promptEl.classList.add('shake');
+      promptEl.focus();
+      return;
+    }
+    var seed = (typeof seedOverride === 'number') ? seedOverride : randomSeed();
+    var fullPrompt = prompt + (STYLES[currentStyle] ? STYLES[currentStyle].suffix : '');
+    var req = buildOvhRequest(fullPrompt, currentSize);
+
+    generating = true;
+    generateBtn.disabled = true;
+    generateBtn.textContent = '⏳ جارٍ التوليد...';
+    stopTimers();
+    hide(errorBox);
+    hide(resultEl);
+    show(resultCard);
+    show(loadingEl);
+    var seconds = 0;
+    elapsedEl.textContent = '0';
+    elapsedTimer = setInterval(function () {
+      seconds += 1;
+      elapsedEl.textContent = String(seconds);
+    }, 1000);
+
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 120000);
+
+    fetch(req.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body),
+      signal: controller.signal
+    })
+      .then(function (resp) {
+        clearTimeout(timeout);
+        return resp.text().then(function (txt) {
+          var data = null;
+          try { data = JSON.parse(txt); } catch (e) {}
+          if (!resp.ok) {
+            var friendly = friendlyOvhError(data, resp.status);
+            var err = new Error('ovh-error');
+            err.userMessage = friendly.message;
+            err.rawText = friendly.raw;
+            err.showFallback = true;
+            throw err;
+          }
+          var img = parseOvhImage(data);
+          if (!img) {
+            var err2 = new Error('ovh-no-image');
+            err2.userMessage = 'محرك SDXL رجّع رد من غير صورة — جرّب وصف تاني أو استخدم المحرك المجاني.';
+            err2.rawText = '';
+            err2.showFallback = true;
+            throw err2;
+          }
+          return img;
+        });
+      })
+      .then(function (img) {
+        stopTimers();
+        generating = false;
+        generateBtn.disabled = false;
+        generateBtn.textContent = '✨ ولّد الصورة';
+        if (img.url) {
+          var itemUrl = { url: img.url, prompt: prompt, styleKey: currentStyle, sizeKey: currentSize, seed: seed, engine: 'ovh' };
+          showResult(itemUrl, null);
+          addToHistory(itemUrl);
+          return;
+        }
+        var byteChars = atob(img.base64);
+        var bytes = new Uint8Array(byteChars.length);
+        for (var i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+        var blob = new Blob([bytes], { type: img.mime });
+        var dataUrl = 'data:' + img.mime + ';base64,' + img.base64;
+        var item = { url: dataUrl, prompt: prompt, styleKey: currentStyle, sizeKey: currentSize, seed: seed, engine: 'ovh' };
+        showResult(item, blob);
+        if (dataUrl.length <= 700000) addToHistory(item);
+      })
+      .catch(function (err) {
+        clearTimeout(timeout);
+        stopTimers();
+        generating = false;
+        generateBtn.disabled = false;
+        generateBtn.textContent = '✨ ولّد الصورة';
+        if (err && err.name === 'AbortError') {
+          showError('التوليد خد وقت أطول من اللازم. جرّب تاني.', 0, '', true);
+        } else if (err && err.userMessage) {
+          showError(err.userMessage, 0, err.rawText || '', !!err.showFallback);
+        } else {
+          showError('مشكلة في الاتصال بالإنترنت أو بالخدمة. اتأكد من النت وجرّب تاني.', 0, '', true);
+        }
+      });
   }
 
   function generateNanoBanana(promptText, seedOverride) {
@@ -573,7 +717,17 @@
       });
     }
     if (nanoBox) nanoBox.hidden = currentEngine !== 'nanobanana';
-    if (rateNote) rateNote.hidden = currentEngine !== 'pollinations';
+    if (rateNote) {
+      if (currentEngine === 'ovh') {
+        rateNote.hidden = false;
+        rateNote.textContent = '🖼️ SDXL مجاني بدون مفتاح — صورتين في الدقيقة من نفس الشبكة، ولو الشبكة زحمة استنى دقيقة. الخدمة دي هتتقفل 10 فبراير 2027.';
+      } else if (currentEngine === 'pollinations') {
+        rateNote.hidden = false;
+        rateNote.textContent = 'الخدمة المجانية بتسمح بصورة كل 45 ثانية تقريبًا — لو ظهرت رسالة انتظار، استنى شوية وجرّب تاني.';
+      } else {
+        rateNote.hidden = true;
+      }
+    }
   }
   function refreshKeyStatus() {
     if (!keyStatus) return;
@@ -589,7 +743,8 @@
     enginesEl.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-engine]');
       if (!btn) return;
-      currentEngine = btn.getAttribute('data-engine') === 'nanobanana' ? 'nanobanana' : 'pollinations';
+      var picked = btn.getAttribute('data-engine');
+      currentEngine = (picked === 'nanobanana' || picked === 'ovh') ? picked : 'pollinations';
       setNanoEngine(currentEngine);
       syncEngineUI();
     });
