@@ -134,7 +134,6 @@ video {
 .btn-teal:hover:not(:disabled) { background: var(--teal-dark); color: #fff; }
 .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
 .btn-danger { background: rgba(248, 81, 73, .15); color: #ffb3ae; border: 1px solid rgba(248, 81, 73, .5); }
-.btn-whatsapp { background: var(--green); color: #062b16; }
 
 .row {
   display: flex;
@@ -205,6 +204,11 @@ input[type="color"] { padding: .15rem; width: 48px; height: 40px; cursor: pointe
   transition: width .2s linear;
 }
 .progress span { font-size: .9rem; color: var(--muted); }
+
+/* Recording-format note (MP4 ready vs WebM-only browser) */
+.format-note { font-weight: 700; margin-top: .5rem; }
+.format-note.ok { color: var(--teal); }
+.format-note.warn { color: #ffb3ae; }
 
 /* Fallback (browser can't record clips) */
 .fallback-box {

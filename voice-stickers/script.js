@@ -1,8 +1,20 @@
 /* Voice Stickers (استيكر صوتي) — by Amr Ramadan
- * One voice sticker = one SHORT VIDEO CLIP (animated, with its sound),
- * max 10 seconds in the app — note: WhatsApp itself keeps only the first
- * 5 seconds of audio for video-made sound stickers.
- * The video itself IS the sticker (not a static frame).
+ * One voice sticker = one SHORT MP4 VIDEO CLIP (animated, with its sound),
+ * hard-capped at 5 seconds — because WhatsApp keeps only the first 5
+ * seconds of audio for video-made sound stickers.
+ * The video itself IS the sticker source (not a static frame).
+ *
+ * IMPORTANT (learned 2026-11-30): WhatsApp stickers are WebP images ONLY
+ * (512x512, static <=100KB / animated <=500KB) and WebP carries NO audio,
+ * so no exported file can ever be a "sticker with sound". Sound stickers
+ * are created INSIDE WhatsApp's own sticker editor: the user picks a short
+ * video from the gallery, WhatsApp converts it to an animated sticker, and
+ * the Sound button adds the video's original audio (max 5s for video-made
+ * stickers). This app's job is therefore to produce the right source file:
+ * a short MP4 (H.264 + AAC) with the sound intact, downloaded to the
+ * phone, for the user to pick inside WhatsApp's editor. There is NO
+ * "share directly to WhatsApp as a sticker" flow — WhatsApp treats a
+ * shared .webm as a plain video message, never a sticker.
  * Pure client-side: no server, no API key.
  * Pure functions are exported for Node tests (module.exports guard at the end).
  */
@@ -10,7 +22,10 @@
 
 /* ================= Pure helpers (no DOM) ================= */
 
-const MAX_CLIP_SECONDS = 10;          // app clip length (WhatsApp keeps 5s of audio for video stickers)
+// WhatsApp keeps only the first 5 seconds of audio for a video-made sticker,
+// so the clip itself is hard-capped at 5 seconds. (10s applies only to
+// photo-made stickers inside WhatsApp, never to a video clip.)
+const MAX_CLIP_SECONDS = 5;
 const MIN_CLIP_SECONDS = 0.5;         // shortest usable clip
 const MAX_STICKERS = 8;               // max voice stickers in one pack
 
@@ -29,7 +44,7 @@ function formatBytes(n) {
 
 /**
  * Clamp a clip window inside [0, duration], keeping at least 0.5s
- * and at most maxWindow seconds (default 10s).
+ * and at most maxWindow seconds (default 5s).
  */
 function clampTrim(start, end, duration, maxWindow) {
   if (maxWindow === undefined || maxWindow === null) maxWindow = MAX_CLIP_SECONDS;
@@ -46,12 +61,12 @@ function clampTrim(start, end, duration, maxWindow) {
   return { start: start, end: end };
 }
 
-/** Default clip window: from the start of the video, up to 10 seconds. */
+/** Default clip window: from the start of the video, up to 5 seconds. */
 function defaultClipWindow(duration) {
   return clampTrim(0, MAX_CLIP_SECONDS, duration, MAX_CLIP_SECONDS);
 }
 
-/** Clip window starting at `time`: up to 10 seconds from there. */
+/** Clip window starting at `time`: up to 5 seconds from there. */
 function clipWindowFrom(time, duration) {
   return clampTrim(time, time + MAX_CLIP_SECONDS, duration, MAX_CLIP_SECONDS);
 }
@@ -67,7 +82,7 @@ function autoExtractTimes(duration, interval, max) {
 }
 
 /**
- * Auto-extract plan: for each start time, the clip lasts 10s, or until the
+ * Auto-extract plan: for each start time, the clip lasts 5s, or until the
  * next clip starts, or the end of the video — whichever is shorter.
  * Returns [{start, end}].
  */
@@ -81,14 +96,27 @@ function autoExtractClips(duration, interval, max) {
   });
 }
 
-/** File name for one video-clip voice sticker. */
-function clipFileName(index) {
-  return 'voice-sticker-' + String(index + 1).padStart(2, '0') + '.webm';
+/** True when the mime type is an MP4 container (the WhatsApp-ready format). */
+function isMp4Mime(mimeType) {
+  return (mimeType || '').toLowerCase().indexOf('mp4') !== -1;
 }
 
-/** Pick the best MediaRecorder mime type for a video clip (video + audio). */
+/** File name for one video-clip voice sticker. MP4 when the clip is MP4. */
+function clipFileName(index, mimeType) {
+  const ext = isMp4Mime(mimeType) || !mimeType ? '.mp4' : '.webm';
+  return 'amr-voice-sticker-' + String(index + 1).padStart(2, '0') + ext;
+}
+
+/**
+ * Pick the best MediaRecorder mime type for a video clip (video + audio).
+ * MP4 (H.264 + AAC) FIRST — it is the only gallery-friendly format
+ * WhatsApp accepts as a sticker source. WebM only as a last resort, and
+ * the UI must warn the user in that case.
+ */
 function pickClipMime(isTypeSupported) {
   const candidates = [
+    'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+    'video/mp4',
     'video/webm;codecs=vp9,opus',
     'video/webm;codecs=vp8,opus',
     'video/webm',
@@ -105,10 +133,42 @@ function pickClipMime(isTypeSupported) {
 /** Honest human label for the recorded clip's mime type. */
 function clipMimeLabel(mimeType) {
   const m = (mimeType || '').toLowerCase();
-  if (m.indexOf('vp9') !== -1) return 'WebM (VP9 + Opus) — فيديو متحرك بصوت';
-  if (m.indexOf('vp8') !== -1) return 'WebM (VP8 + Opus) — فيديو متحرك بصوت';
-  if (m.indexOf('webm') !== -1) return 'WebM — فيديو متحرك بصوت (صيغة المتصفح)';
+  if (m.indexOf('mp4') !== -1) return 'MP4 (H.264 + AAC) — جاهزة لواتساب ✅';
+  if (m.indexOf('vp9') !== -1) return 'WebM (VP9 + Opus) ⚠️ — مش صيغة واتساب كمصدر استيكر';
+  if (m.indexOf('vp8') !== -1) return 'WebM (VP8 + Opus) ⚠️ — مش صيغة واتساب كمصدر استيكر';
+  if (m.indexOf('webm') !== -1) return 'WebM ⚠️ — مش صيغة واتساب كمصدر استيكر';
   return 'فيديو متحرك بصوت (صيغة المتصفح الافتراضية)';
+}
+
+/**
+ * Pure audio-track detection from a plain info object:
+ * { audioTracksLength, captureAudioTracks, mozHasAudio }.
+ * True when any source reports an audio track. Never claim sound exists
+ * when every check says otherwise.
+ */
+function detectAudioTrack(info) {
+  if (!info) return false;
+  if (info.audioTracksLength > 0) return true;
+  if (info.captureAudioTracks > 0) return true;
+  if (info.mozHasAudio) return true;
+  return false;
+}
+
+/** Message shown in the UI about the recording format this browser can make. */
+function mp4SupportMessage(supportsMp4, canRecord) {
+  if (!canRecord) {
+    return {
+      ok: false,
+      text: '⚠️ متصفحك مش بيدعم تسجيل المقاطع — حمّل الفيديو الأصلي واعمل الاستيكر من واتساب نفسه بالخطوات اللي تحت.'
+    };
+  }
+  if (supportsMp4) {
+    return { ok: true, text: 'الصيغة: MP4 ✅ جاهزة لواتساب' };
+  }
+  return {
+    ok: false,
+    text: '⚠️ متصفحك ده مش بيعمل MP4 (هيطلع WebM) — افتح التطبيق من كروم على أندرويد عشان المقطع يطلع بصيغة واتساب.'
+  };
 }
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -123,9 +183,12 @@ if (typeof module !== 'undefined' && module.exports) {
     clipWindowFrom: clipWindowFrom,
     autoExtractTimes: autoExtractTimes,
     autoExtractClips: autoExtractClips,
+    isMp4Mime: isMp4Mime,
     clipFileName: clipFileName,
     pickClipMime: pickClipMime,
-    clipMimeLabel: clipMimeLabel
+    clipMimeLabel: clipMimeLabel,
+    detectAudioTrack: detectAudioTrack,
+    mp4SupportMessage: mp4SupportMessage
   };
 }
 
@@ -147,6 +210,7 @@ function init() {
   const videoSize = $('video-size');
   const videoName = $('video-name');
   const uploadError = $('upload-error');
+  const sourceAudioWarning = $('source-audio-warning');
   const seek = $('seek');
   const seekTime = $('seek-time');
   const playPause = $('play-pause');
@@ -156,6 +220,7 @@ function init() {
   const trimStartLabel = $('trim-start-label');
   const trimEndLabel = $('trim-end-label');
   const trimDuration = $('trim-duration');
+  const formatNote = $('format-note');
   const createBtn = $('create-btn');
   const autoBtn = $('auto-btn');
   const intervalSel = $('interval');
@@ -170,20 +235,17 @@ function init() {
   const packGrid = $('pack-grid');
   const packEmpty = $('pack-empty');
   const packStatus = $('pack-status');
-  const shareAllBtn = $('share-all-btn');
-  const shareNote = $('share-note');
-  const shareError = $('share-error');
   const downloadAllBtn = $('download-all-btn');
+  const downloadNote = $('download-note');
 
   // State
   let videoFile = null;
   let videoURL = null;
   let duration = 0;
-  // One voice sticker: {id, clipBlob, mime, seconds, start, end, url}
+  let sourceHasAudio = null;
+  // One voice sticker: {id, clipBlob, mime, seconds, start, end, hasAudio, url}
   let pack = [];
   let nextId = 1;
-  // Whether this browser can really share files (probed in updateShareUI).
-  let shareSupported = false;
   // Recording (rendering a clip)
   let mediaRecorder = null;
   let recording = false;
@@ -221,6 +283,23 @@ function init() {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
+  /* ---------- Format the browser can record (MP4 first) ---------- */
+
+  function updateFormatNote() {
+    const canRecord = typeof MediaRecorder !== 'undefined' && typeof video.captureStream === 'function';
+    let supportsMp4 = false;
+    if (canRecord) {
+      const mime = pickClipMime((m) => {
+        try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
+      });
+      supportsMp4 = isMp4Mime(mime);
+    }
+    const msg = mp4SupportMessage(supportsMp4, canRecord);
+    formatNote.textContent = msg.text;
+    formatNote.className = 'hint format-note ' + (msg.ok ? 'ok' : 'warn');
+  }
+  updateFormatNote();
+
   /* ---------- Upload ---------- */
   dropzone.addEventListener('click', () => videoInput.click());
   dropzone.addEventListener('keydown', (e) => {
@@ -245,6 +324,8 @@ function init() {
   function loadVideoFile(file) {
     hideError(uploadError);
     hideError(makeError);
+    sourceAudioWarning.hidden = true;
+    sourceHasAudio = null;
     fallbackBox.hidden = true;
     if (!file.type || file.type.indexOf('video/') !== 0) {
       showError(uploadError, 'الملف ده مش فيديو — اختار ملف MP4 أو WebM أو MOV.');
@@ -267,6 +348,25 @@ function init() {
     renderPack();
   }
 
+  /**
+   * Collect the audio-track signals from a <video> element into the plain
+   * info object that detectAudioTrack() understands.
+   */
+  function audioInfoFromVideo(v) {
+    const info = { audioTracksLength: 0, captureAudioTracks: 0, mozHasAudio: false };
+    try {
+      if (v.audioTracks && v.audioTracks.length) info.audioTracksLength = v.audioTracks.length;
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof v.captureStream === 'function') {
+        const tracks = v.captureStream().getAudioTracks();
+        if (tracks) info.captureAudioTracks = tracks.length;
+      }
+    } catch (e) { /* ignore */ }
+    try { if (v.mozHasAudio) info.mozHasAudio = true; } catch (e) { /* ignore */ }
+    return info;
+  }
+
   video.addEventListener('loadedmetadata', () => {
     duration = video.duration || 0;
     videoDuration.textContent = 'المدة: ' + formatTime(duration);
@@ -278,6 +378,10 @@ function init() {
     previewClipBtn.disabled = false;
     createBtn.disabled = false;
     autoBtn.disabled = false;
+    // Source-audio check: warn clearly when the uploaded video has no audio
+    // track at all — its sticker will come out silent, and we say so upfront.
+    sourceHasAudio = detectAudioTrack(audioInfoFromVideo(video));
+    sourceAudioWarning.hidden = sourceHasAudio;
   });
 
   video.addEventListener('timeupdate', () => {
@@ -308,7 +412,7 @@ function init() {
     video.currentTime = parseFloat(seek.value) || 0;
   });
 
-  /* ---------- Trim (clip window, max 10s) ---------- */
+  /* ---------- Trim (clip window, hard cap 5s) ---------- */
   function setTrim(start, end) {
     const t = clampTrim(start, end, duration);
     trimStart.value = t.start;
@@ -319,7 +423,7 @@ function init() {
     const t = clampTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0, duration);
     trimStartLabel.textContent = formatTime(t.start);
     trimEndLabel.textContent = formatTime(t.end);
-    trimDuration.textContent = 'مدة المقطع: ' + formatTime(t.end - t.start) + ' (بحد أقصى 10 ثواني)';
+    trimDuration.textContent = 'مدة المقطع: ' + formatTime(t.end - t.start) + ' (بحد أقصى 5 ثواني — واتساب بياخد أول 5 ثواني صوت بس)';
   }
   trimStart.addEventListener('input', () => setTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0));
   trimEnd.addEventListener('input', () => setTrim(parseFloat(trimStart.value) || 0, parseFloat(trimEnd.value) || 0));
@@ -357,8 +461,9 @@ function init() {
   }
 
   /**
-   * Render the video segment [start, end] into a .webm clip (video + audio)
-   * by playing it and recording the video element's captureStream().
+   * Render the video segment [start, end] into a clip (video + audio) by
+   * playing it and recording the video element's captureStream().
+   * MP4 (H.264 + AAC) is probed first — it is the WhatsApp-ready format.
    * Rejects with 'unsupported' when the browser can't do it.
    */
   function renderClip(start, end) {
@@ -388,7 +493,7 @@ function init() {
       mediaRecorder.onstop = () => {
         recording = false;
         recordWrap.hidden = true;
-        const usedMime = mime || (recordChunks[0] && recordChunks[0].type) || 'video/webm';
+        const usedMime = mime || (recordChunks[0] && recordChunks[0].type) || '';
         const blob = new Blob(recordChunks, { type: usedMime });
         if (recordResolve) { const r = recordResolve; recordResolve = null; r({ blob: blob, mime: usedMime }); }
       };
@@ -476,6 +581,7 @@ function init() {
    * clip into a throwaway video element and check for an audio track
    * (audioTracks, else captureStream tracks, else mozHasAudio).
    * Returns true / false (false also when the check itself can't run).
+   * Never claim sound exists when the check says otherwise.
    */
   function checkClipAudio(blob, url) {
     return new Promise((resolve) => {
@@ -491,19 +597,7 @@ function init() {
         resolve(val);
       };
       v.addEventListener('loadedmetadata', () => {
-        try {
-          if (v.audioTracks && v.audioTracks.length > 0) { finish(true); return; }
-        } catch (e) { /* ignore */ }
-        try {
-          if (typeof v.captureStream === 'function') {
-            const tracks = v.captureStream().getAudioTracks();
-            if (tracks && tracks.length > 0) { finish(true); return; }
-          }
-        } catch (e) { /* ignore */ }
-        try {
-          if (v.mozHasAudio) { finish(true); return; }
-        } catch (e) { /* ignore */ }
-        finish(false);
+        finish(detectAudioTrack(audioInfoFromVideo(v)));
       });
       v.addEventListener('error', () => finish(false));
       setTimeout(() => finish(false), 5000);
@@ -528,13 +622,19 @@ function init() {
       const hasAudio = await checkClipAudio(rendered.blob, clipUrl);
       addClipToPack(rendered, t.start, t.end, hasAudio, clipUrl);
       fallbackBox.hidden = true;
-      showStatus(makeStatus, hasAudio
-        ? '✅ الاستيكر الصوتي جاهز! دوس عليه في الحزمة عشان يشتغل متحرك بصوت.'
-        : '✅ الاستيكر اتعمل، بس المقطع ده طالع من غير صوت — جرّب فيديو تاني أو اتأكد إن صوت الفيديو الأصلي شغال.');
+      const mp4 = isMp4Mime(rendered.mime);
+      const doneMsg = '✅ الاستيكر جاهز! حمّله من الحزمة تحت (هيتحفظ في التنزيلات)، وبعدين اعمله استيكر صوتي من واتساب بالخطوات اللي تحت.';
+      if (!mp4) {
+        showStatus(makeStatus, '⚠️ المقطع اتعمل بصيغة WebM لأن متصفحك مش بيعمل MP4 — واتساب مش بيقبل WebM كمصدر استيكر. افتح التطبيق من كروم على أندرويد عشان يطلع MP4. ' + (hasAudio ? 'المقطع فيه صوت ✅.' : 'والمقطع ده طالع من غير صوت ⚠️.'));
+      } else if (hasAudio) {
+        showStatus(makeStatus, doneMsg);
+      } else {
+        showStatus(makeStatus, '✅ الاستيكر اتعمل MP4، بس المقطع ده طالع من غير صوت — الفيديو الأصلي غالبًا من غير صوت. جرّب فيديو تاني أو اتأكد إن صوت الفيديو الأصلي شغال.');
+      }
       renderPack();
     } catch (e) {
       if (e && e.message === 'unsupported') {
-        showError(makeError, 'متصفحك مش بيدعم تسجيل مقاطع الفيديو (captureStream) — جرّب كروم على أندرويد، أو استخدم الطريقة البديلة تحت.');
+        showError(makeError, 'متصفحك مش بيدعم تسجيل مقاطع الفيديو (captureStream) — جرّب كروم على أندرويد، أو حمّل الفيديو الأصلي واعمل الاستيكر من واتساب بالخطوات اللي تحت.');
         showFallback(t.start, t.end);
       } else {
         showError(makeError, 'تعذّر تجهيز المقطع — جرّب تاني.');
@@ -573,7 +673,7 @@ function init() {
         renderPack();
       } catch (e) {
         if (e && e.message === 'unsupported') {
-          showError(makeError, 'متصفحك مش بيدعم تسجيل مقاطع الفيديو (captureStream) — جرّب كروم على أندرويد، أو استخدم الطريقة البديلة تحت.');
+          showError(makeError, 'متصفحك مش بيدعم تسجيل مقاطع الفيديو (captureStream) — جرّب كروم على أندرويد، أو حمّل الفيديو الأصلي واعمل الاستيكر من واتساب بالخطوات اللي تحت.');
           showFallback(seg.start, seg.end);
         } else {
           showError(makeError, 'تعذّر تجهيز الاستيكر ' + (i + 1) + ' — كمّلنا باللي اتعمل.');
@@ -581,7 +681,7 @@ function init() {
         break;
       }
     }
-    showStatus(makeStatus, 'تم ✅ — ' + pack.length + ' استيكرات صوتية في الحزمة. دوس على أي واحد عشان يشتغل متحرك بصوت.');
+    showStatus(makeStatus, 'تم ✅ — ' + pack.length + ' استيكرات صوتية في الحزمة. حمّل أي واحد (هيتحفظ في التنزيلات) واعمله استيكر من واتساب بالخطوات اللي تحت.');
     setBusy(false);
   });
 
@@ -654,22 +754,13 @@ function init() {
       meta.textContent = clipMimeLabel(st.mime) + ' · ' + formatBytes(st.clipBlob.size) + audioNote;
       const actions = document.createElement('div');
       actions.className = 'voice-actions';
-      const shareOne = document.createElement('button');
-      shareOne.className = 'btn btn-whatsapp btn-small';
-      if (shareSupported) {
-        shareOne.textContent = '📲 واتساب';
-        shareOne.addEventListener('click', () => shareOneSticker(st));
-      } else {
-        // This browser can't share files at all: a share button would look
-        // dead when tapped. Instead the button downloads the clip and shows
-        // the user exactly how to send it from WhatsApp by hand.
-        shareOne.textContent = '📲 حمّل وابعت واتساب';
-        shareOne.addEventListener('click', () => shareFallbackDownload(st, idx));
-      }
       const dlClip = document.createElement('button');
       dlClip.className = 'btn btn-teal btn-small';
-      dlClip.textContent = '⬇ تحميل الفيديو';
-      dlClip.addEventListener('click', () => downloadBlob(st.clipBlob, clipFileName(idx)));
+      dlClip.textContent = '⬇ تحميل المقطع';
+      dlClip.addEventListener('click', () => {
+        downloadBlob(st.clipBlob, clipFileName(idx, st.mime));
+        showStatus(packStatus, '✅ حمّلت المقطع — هتلاقيه في التنزيلات/المعرض. اعمله استيكر من واتساب بالخطوات اللي تحت.');
+      });
       const del = document.createElement('button');
       del.className = 'btn btn-danger btn-small';
       del.textContent = '🗑';
@@ -680,7 +771,6 @@ function init() {
         pack = pack.filter((s) => s.id !== st.id);
         renderPack();
       });
-      actions.appendChild(shareOne);
       actions.appendChild(dlClip);
       actions.appendChild(del);
       item.appendChild(vid);
@@ -691,99 +781,23 @@ function init() {
     });
   }
 
-  /* ---------- Per-sticker files ---------- */
+  /* ---------- Download all (ZIP) ---------- */
 
-  function stickerClipFile(st, idx) {
-    return new File([st.clipBlob], clipFileName(idx), { type: st.clipBlob.type || 'video/webm' });
+  if (typeof JSZip === 'undefined') {
+    downloadAllBtn.disabled = true;
+    downloadAllBtn.title = 'تحميل مكتبة ZIP فشل — التحميل الفردي شغال عادي';
   }
-
-  // Fallback when the browser can't share files: download the clip and tell
-  // the user, right where they are looking, how to send it from WhatsApp.
-  function shareFallbackDownload(st, idx) {
-    hideError(shareError);
-    downloadBlob(st.clipBlob, clipFileName(idx));
-    showStatus(packStatus, '✅ حمّلت الفيديو — افتح واتساب، اختار أي محادثة، دوس 📎 إرفاق ← فيديو، واختار المقطع ده. ومن واتساب تقدر تعمله استيكر صوتي بالخطوات اللي تحت.');
+  if (downloadNote) {
+    downloadNote.textContent = 'المقاطع بتتحفظ في التنزيلات/المعرض — وبعدين تعمل الاستيكر النهائي من محرر واتساب نفسه بالخطوات اللي تحت. مفيش مشاركة مباشرة على واتساب من هنا، لأن واتساب بيحوّل الفيديو لستيكر جوه المحرر بس.';
   }
-
-  async function shareOneSticker(st) {
-    hideError(shareError);
-    const idx = pack.indexOf(st);
-    const files = [stickerClipFile(st, idx)];
-    const shareData = { files: files };
-    if (!navigator.share || (navigator.canShare && !navigator.canShare(shareData))) {
-      downloadBlob(st.clipBlob, clipFileName(idx));
-      showError(shareError, 'موبايلك مش بيقبل مشاركة الملفات دي من المتصفح — حمّلت الفيديو، ابعته من واتساب بنفسك (واتساب → إرفاق → فيديو).');
-      return;
-    }
-    try {
-      await navigator.share(shareData);
-    } catch (e) {
-      if (e && e.name !== 'AbortError') {
-        showError(shareError, 'المشاركة مكملتش — ممكن تحمّل الفيديو وتبعته من واتساب بنفسك.');
-      }
-    }
-  }
-
-  /* ---------- Share all / ZIP ---------- */
-
-  function updateShareUI() {
-    // Probe real file-sharing support, not just that the APIs exist:
-    // some browsers have navigator.share but refuse files.
-    let canShareFiles = false;
-    try {
-      if (navigator.share && navigator.canShare) {
-        const probe = new File([new Blob(['x'], { type: 'video/webm' })], 'probe.webm', { type: 'video/webm' });
-        canShareFiles = navigator.canShare({ files: [probe] });
-      }
-    } catch (e) { canShareFiles = false; }
-    shareSupported = canShareFiles;
-    if (canShareFiles) {
-      shareNote.textContent = 'زرار المشاركة بيفتح قايمة المشاركة في موبايلك — اختار واتساب وهيتبعت مقاطع الاستيكرات.';
-    } else {
-      shareAllBtn.style.display = 'none';
-      shareNote.textContent = 'متصفحك مش بيدعم المشاركة بالملفات — حمّل الاستيكرات وابعتها من واتساب بنفسك.';
-    }
-    if (typeof JSZip === 'undefined') {
-      downloadAllBtn.disabled = true;
-      downloadAllBtn.title = 'تحميل مكتبة ZIP فشل — التحميل الفردي شغال عادي';
-    }
-  }
-  updateShareUI();
-
-  shareAllBtn.addEventListener('click', async () => {
-    hideError(shareError);
-    if (!pack.length) {
-      showError(shareError, 'لسه مفيش استيكرات صوتية — اعمل استيكر الأول.');
-      return;
-    }
-    shareAllBtn.disabled = true;
-    shareAllBtn.textContent = '⏳ بجهّز الملفات…';
-    try {
-      const files = pack.map((st, i) => stickerClipFile(st, i));
-      const shareData = { files: files };
-      if (navigator.canShare && !navigator.canShare(shareData)) {
-        showError(shareError, 'موبايلك مش بيقبل مشاركة كل الملفات دي مرة واحدة — جرّب تشارك استيكر واحد، أو حمّل الكل ZIP.');
-        return;
-      }
-      await navigator.share(shareData);
-    } catch (e) {
-      if (e && e.name !== 'AbortError') {
-        showError(shareError, 'المشاركة مكملتش — ممكن تحمّل الكل ZIP وتبعته من واتساب بنفسك.');
-      }
-    } finally {
-      shareAllBtn.disabled = false;
-      shareAllBtn.textContent = '📲 مشاركة الكل على واتساب';
-    }
-  });
 
   downloadAllBtn.addEventListener('click', async () => {
-    hideError(shareError);
     if (typeof JSZip === 'undefined') {
-      showError(shareError, 'مكتبة ZIP متحملتش من الإنترنت — التحميل الفردي لكل استيكر شغال عادي.');
+      showStatus(packStatus, 'مكتبة ZIP متحملتش من الإنترنت — التحميل الفردي لكل استيكر شغال عادي.');
       return;
     }
     if (!pack.length) {
-      showError(shareError, 'لسه مفيش استيكرات صوتية — اعمل استيكر الأول.');
+      showStatus(packStatus, 'لسه مفيش استيكرات صوتية — اعمل استيكر الأول.');
       return;
     }
     downloadAllBtn.disabled = true;
@@ -792,12 +806,13 @@ function init() {
       const zip = new JSZip();
       const folder = zip.folder('voice-stickers');
       for (let i = 0; i < pack.length; i++) {
-        folder.file(clipFileName(i), stickerClipFile(pack[i], i));
+        folder.file(clipFileName(i, pack[i].mime), new File([pack[i].clipBlob], clipFileName(i, pack[i].mime), { type: pack[i].clipBlob.type || 'video/mp4' }));
       }
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      downloadBlob(zipBlob, 'voice-stickers.zip');
+      downloadBlob(zipBlob, 'amr-voice-stickers.zip');
+      showStatus(packStatus, '✅ حمّلت الكل ZIP — فك الضغط وهتلاقي المقاطع في التنزيلات. اعمل الاستيكر من واتساب بالخطوات اللي تحت.');
     } catch (e) {
-      showError(shareError, 'تعذّر عمل ملف ZIP — جرّب التحميل الفردي لكل استيكر.');
+      showStatus(packStatus, 'تعذّر عمل ملف ZIP — جرّب التحميل الفردي لكل استيكر.');
     } finally {
       downloadAllBtn.disabled = false;
       downloadAllBtn.textContent = '⬇ تحميل الكل (ZIP)';
