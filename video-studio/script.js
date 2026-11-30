@@ -211,6 +211,69 @@ var pixelCanvas = null;
 var pixelSmall = null;
 var saveTimer = 0;
 
+/* ================= التعليق الصوتي (من الميكروفون) ================= */
+
+/* التسجيلات بتتحفظ في الذاكرة بس (blob URLs) — مش في localStorage،
+   لأنها كبيرة وبتعدّي سعته. لو اتقفلت الصفحة، التسجيلات بتتمسح. */
+var narrations = new Map(); /* sceneId -> { blob, url, duration, mime } */
+var recSession = { status: 'idle', sceneId: null, startedAt: 0, recorder: null, stream: null, chunks: [], timerId: 0 };
+var voiceMuted = false;
+var previewAudio = null;
+var previewAudioSceneId = null;
+var soloNarrAudio = null;
+var soloNarrSceneId = null;
+var speakingSceneId = null;
+var exportAudio = { ctx: null, dest: null, el: null, sceneId: null };
+
+/* إزاحة الصوت داخل المشهد: فين المفروض يكون الصوت عند لحظة elapsed — منطق نقي */
+function audioOffsetForScene(elapsed, sceneStart, duration) {
+  return clamp(elapsed - sceneStart, 0, Math.max(0, duration || 0));
+}
+function recordingElapsed() {
+  if (recSession.status !== 'recording') return 0;
+  return Math.max(0, (Date.now() - recSession.startedAt) / 1000);
+}
+function narrationStatusText(scene) {
+  if (recSession.status === 'recording' && recSession.sceneId === scene.id) {
+    return '🔴 جارٍ التسجيل… ' + formatTime(recordingElapsed());
+  }
+  var n = narrations.get(scene.id);
+  if (n) return '✅ تم تسجيل تعليق (' + formatTime(n.duration) + ') — هيتضاف للفيديو عند التصدير';
+  return 'مفيش تعليق مسجّل للمشهد ده بعد';
+}
+function pickAudioMime() {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+  var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  for (var i = 0; i < cands.length; i++) {
+    try { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (e) {}
+  }
+  return '';
+}
+function getAudioContextCtor() {
+  if (typeof AudioContext !== 'undefined') return AudioContext;
+  if (typeof window !== 'undefined' && window.AudioContext) return window.AudioContext;
+  if (typeof window !== 'undefined' && window.webkitAudioContext) return window.webkitAudioContext;
+  return null;
+}
+function ensureExportAudioGraph() {
+  if (exportAudio.ctx && exportAudio.dest) return exportAudio.dest;
+  var Ctor = getAudioContextCtor();
+  if (!Ctor) return null;
+  try {
+    exportAudio.ctx = new Ctor();
+    exportAudio.dest = exportAudio.ctx.createMediaStreamDestination();
+    if (exportAudio.ctx.resume) exportAudio.ctx.resume().catch(function () {});
+    return exportAudio.dest;
+  } catch (e) { return null; }
+}
+/* دمج تراكات الفيديو من الكانفس مع تراكات الصوت — منطق نقي قابل للاختبار */
+function buildExportStream(canvasStream, audioStream) {
+  var tracks = [];
+  if (canvasStream && canvasStream.getVideoTracks) tracks = tracks.concat(canvasStream.getVideoTracks());
+  if (audioStream && audioStream.getAudioTracks) tracks = tracks.concat(audioStream.getAudioTracks());
+  return new MediaStream(tracks);
+}
+
 /* ================= الحفظ والتحميل ================= */
 
 function saveProject() {
@@ -239,6 +302,7 @@ function saveProjectSoon() {
   saveTimer = setTimeout(saveProject, 600);
 }
 function setSaveStatus(msg) {
+  if (typeof document === 'undefined') return;
   var el = document.getElementById('saveStatus');
   if (el) el.textContent = msg;
 }
@@ -279,6 +343,7 @@ function resetProject() {
   state.idea = DEFAULT_IDEA;
   state.scenes = defaultScenes();
   bgImages.clear();
+  clearNarrations();
   playState.elapsed = 0;
   playState.playing = false;
   var ideaEl = document.getElementById('ideaInput');
@@ -477,12 +542,16 @@ function tick(ts) {
   }
   drawFrame(playState.elapsed);
   updatePlayerUI();
+  if (exportState.recording) syncExportAudio();
   playState.rafId = raf(tick);
 }
 
 function play() {
   var total = totalDuration(state.scenes);
   if (playState.elapsed >= total) playState.elapsed = 0;
+  /* صوت الجهاز للمعاينة مينفعش يشتغل مع المعاينة — وقّفه */
+  if (typeof speechSynthesis !== 'undefined') { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (speakingSceneId) { var sid = speakingSceneId; speakingSceneId = null; refreshNarrationBlock(sid); }
   playState.playing = true;
   playState.lastTs = nowMs();
   playState.rafId = raf(tick);
@@ -491,11 +560,13 @@ function play() {
 function pause() {
   playState.playing = false;
   caf(playState.rafId);
+  stopExportAudio();
   updatePlayerUI();
 }
 function stopPlayback(finished) {
   playState.playing = false;
   caf(playState.rafId);
+  stopExportAudio();
   if (exportState.recording && exportState.recorder) {
     var rec = exportState.recorder;
     setTimeout(function () { try { rec.stop(); } catch (e) {} }, 300);
@@ -522,6 +593,7 @@ function updatePlayerUI() {
   if (exportState.recording) {
     setExportStatus('🎬 جارٍ التسجيل… ' + formatTime(playState.elapsed) + ' / ' + formatTime(total));
   }
+  syncSceneAudio();
 }
 
 /* ================= التصدير ================= */
@@ -559,6 +631,13 @@ function exportVideo() {
   }
   var mime = pickMimeType();
   var stream = stageEl.captureStream(30);
+  /* لو فيه تعليقات مسجّلة، ادمج تراك صوت مع تراك الفيديو عشان الصوت يدخل في الملف */
+  if (narrations.size > 0) {
+    var dest = ensureExportAudioGraph();
+    if (dest && dest.stream) {
+      try { stream = buildExportStream(stream, dest.stream); } catch (e) {}
+    }
+  }
   var rec;
   try {
     rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : { videoBitsPerSecond: 8000000 });
@@ -583,6 +662,7 @@ function exportVideo() {
 }
 function finishExport() {
   exportState.recording = false;
+  stopExportAudio();
   var btn = document.getElementById('exportBtn');
   if (btn) btn.disabled = false;
   var mime = exportState.mime || 'video/webm';
@@ -601,6 +681,280 @@ function finishExport() {
   } catch (e) {
     setExportStatus('⚠️ التسجيل خلص بس تعذّر تجهيز ملف التحميل.', true);
   }
+}
+
+/* ================= تسجيل التعليق الصوتي ================= */
+
+function setNarrStatus(sceneId, msg, isError) {
+  if (typeof document === 'undefined') return;
+  var card = document.querySelector('[data-scene="' + sceneId + '"]');
+  if (!card) return;
+  var elx = card.querySelector('.narr-status');
+  if (elx) {
+    elx.textContent = msg;
+    elx.classList.toggle('error', !!isError);
+  }
+}
+function setTtsStatus(sceneId, msg, isError) {
+  if (typeof document === 'undefined') return;
+  var card = document.querySelector('[data-scene="' + sceneId + '"]');
+  if (!card) return;
+  var elx = card.querySelector('.tts-status');
+  if (elx) {
+    elx.textContent = msg;
+    elx.classList.toggle('error', !!isError);
+  }
+}
+function refreshNarrationBlock(sceneId) {
+  if (typeof document === 'undefined') return;
+  var card = document.querySelector('[data-scene="' + sceneId + '"]');
+  if (!card) return;
+  var scene = null;
+  state.scenes.forEach(function (s) { if (s.id === sceneId) scene = s; });
+  if (!scene) return;
+  renderNarrationBlock(card, scene);
+}
+
+async function beginNarrationRecording(sceneId) {
+  if (recSession.status === 'recording') {
+    setNarrStatus(sceneId, '⏺️ فيه تسجيل شغّال في مشهد تاني — وقّفه الأول', true);
+    return false;
+  }
+  if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setNarrStatus(sceneId, '⚠️ المتصفح ده مش بيدعم التسجيل من الميكروفون. جرّب جوجل كروم.', true);
+    return false;
+  }
+  var stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    var msg = '⚠️ لازم تسمح بالميكروفون عشان تسجّل التعليق — فعّله من إعدادات المتصفح وحاول تاني.';
+    if (e && e.name === 'NotFoundError') msg = '⚠️ مفيش ميكروفون متوفر على الجهاز ده.';
+    setNarrStatus(sceneId, msg, true);
+    return false;
+  }
+  var mime = pickAudioMime();
+  var recorder;
+  try {
+    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+  } catch (e) {
+    try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) {}
+    setNarrStatus(sceneId, '⚠️ تعذّر بدء التسجيل في المتصفح ده.', true);
+    return false;
+  }
+  recSession = { status: 'recording', sceneId: sceneId, startedAt: Date.now(), recorder: recorder, stream: stream, chunks: [], timerId: 0 };
+  recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) recSession.chunks.push(ev.data); };
+  recorder.onstop = function () { finishNarrationRecording(); };
+  try {
+    recorder.start(250);
+  } catch (e) {
+    cancelNarrationRecording();
+    return false;
+  }
+  recSession.timerId = setInterval(function () { refreshNarrationBlock(sceneId); }, 500);
+  refreshNarrationBlock(sceneId);
+  return true;
+}
+function stopNarrationRecording() {
+  if (recSession.status !== 'recording' || !recSession.recorder) return;
+  clearInterval(recSession.timerId);
+  try { recSession.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  try { recSession.recorder.stop(); } catch (e) { cancelNarrationRecording(); }
+}
+function finishNarrationRecording() {
+  var s = recSession;
+  clearInterval(s.timerId);
+  var sceneId = s.sceneId;
+  var duration = Math.max(0.5, (Date.now() - s.startedAt) / 1000);
+  var blob = null, url = '';
+  try {
+    var mime = (s.recorder && s.recorder.mimeType) || pickAudioMime() || 'audio/webm';
+    blob = new Blob(s.chunks, { type: mime });
+    url = (typeof URL !== 'undefined' && URL.createObjectURL) ? URL.createObjectURL(blob) : '';
+  } catch (e) {}
+  if (blob && url) {
+    var old = narrations.get(sceneId);
+    if (old && old.url && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(old.url); } catch (e) {}
+    }
+    narrations.set(sceneId, { blob: blob, url: url, duration: duration, mime: blob.type || 'audio/webm' });
+  }
+  recSession = { status: 'idle', sceneId: null, startedAt: 0, recorder: null, stream: null, chunks: [], timerId: 0 };
+  refreshNarrationBlock(sceneId);
+}
+function cancelNarrationRecording() {
+  var s = recSession;
+  clearInterval(s.timerId);
+  try { if (s.recorder && s.recorder.state !== 'inactive') s.recorder.stop(); } catch (e) {}
+  try { if (s.stream) s.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  var sceneId = s.sceneId;
+  recSession = { status: 'idle', sceneId: null, startedAt: 0, recorder: null, stream: null, chunks: [], timerId: 0 };
+  if (sceneId) refreshNarrationBlock(sceneId);
+}
+function deleteNarration(sceneId) {
+  var n = narrations.get(sceneId);
+  if (n && n.url && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+    try { URL.revokeObjectURL(n.url); } catch (e) {}
+  }
+  narrations.delete(sceneId);
+  if (previewAudioSceneId === sceneId) stopPreviewAudio();
+  if (exportAudio.sceneId === sceneId) stopExportAudio();
+  refreshNarrationBlock(sceneId);
+}
+function clearNarrations() {
+  narrations.forEach(function (n) {
+    if (n.url && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(n.url); } catch (e) {}
+    }
+  });
+  narrations.clear();
+  stopPreviewAudio();
+  stopExportAudio();
+  if (recSession.status === 'recording') cancelNarrationRecording();
+}
+
+/* تشغيل تعليق مشهد واحد منفردًا (زر «اسمع التعليق») */
+function toggleSoloNarration(sceneId) {
+  if (soloNarrAudio && !soloNarrAudio.paused && soloNarrSceneId === sceneId) {
+    try { soloNarrAudio.pause(); } catch (e) {}
+    soloNarrAudio = null;
+    soloNarrSceneId = null;
+    refreshNarrationBlock(sceneId);
+    return;
+  }
+  var n = narrations.get(sceneId);
+  if (!n || typeof Audio === 'undefined') return;
+  stopPreviewAudio();
+  if (typeof speechSynthesis !== 'undefined') { try { speechSynthesis.cancel(); } catch (e) {} }
+  speakingSceneId = null;
+  soloNarrAudio = new Audio(n.url);
+  soloNarrSceneId = sceneId;
+  soloNarrAudio.onended = function () {
+    soloNarrAudio = null;
+    soloNarrSceneId = null;
+    refreshNarrationBlock(sceneId);
+  };
+  soloNarrAudio.play().catch(function () {
+    soloNarrAudio = null;
+    soloNarrSceneId = null;
+  });
+  refreshNarrationBlock(sceneId);
+}
+
+/* ================= مزامنة صوت المعاينة مع المشاهد ================= */
+
+function stopPreviewAudio() {
+  if (previewAudio) { try { previewAudio.pause(); } catch (e) {} previewAudio = null; }
+  previewAudioSceneId = null;
+}
+function syncSceneAudio() {
+  if (!state.scenes.length) { stopPreviewAudio(); return; }
+  var info = sceneAt(playState.elapsed);
+  var n = narrations.get(info.scene.id);
+  if (!playState.playing || voiceMuted || !n) { stopPreviewAudio(); return; }
+  if (previewAudio && previewAudioSceneId === info.scene.id) {
+    var target = audioOffsetForScene(playState.elapsed, info.start, n.duration);
+    if (Math.abs((previewAudio.currentTime || 0) - target) > 0.6) {
+      try { previewAudio.currentTime = target; } catch (e) {}
+    }
+    if (previewAudio.paused) previewAudio.play().catch(function () {});
+    return;
+  }
+  stopPreviewAudio();
+  if (typeof Audio === 'undefined') return;
+  var a = new Audio(n.url);
+  a.currentTime = audioOffsetForScene(playState.elapsed, info.start, n.duration);
+  previewAudio = a;
+  previewAudioSceneId = info.scene.id;
+  a.onended = function () {
+    if (previewAudio === a) { previewAudio = null; previewAudioSceneId = null; }
+  };
+  a.play().catch(function () { previewAudio = null; previewAudioSceneId = null; });
+}
+function toggleMute() {
+  voiceMuted = !voiceMuted;
+  if (voiceMuted) stopPreviewAudio();
+  if (typeof document === 'undefined') return;
+  var b = document.getElementById('muteBtn');
+  if (b) b.textContent = voiceMuted ? '🔇 التعليق مكتوم' : '🔊 صوت التعليق';
+}
+
+/* ================= مزامنة صوت التصدير (يدخل في ملف الفيديو) ================= */
+
+function stopExportAudio() {
+  if (exportAudio.el) { try { exportAudio.el.pause(); } catch (e) {} exportAudio.el = null; }
+  exportAudio.sceneId = null;
+}
+function syncExportAudio() {
+  if (!exportState.recording) { stopExportAudio(); return; }
+  var info = sceneAt(playState.elapsed);
+  var n = narrations.get(info.scene.id);
+  if (!playState.playing || !n || !exportAudio.dest) { stopExportAudio(); return; }
+  if (exportAudio.el && exportAudio.sceneId === info.scene.id) {
+    var target = audioOffsetForScene(playState.elapsed, info.start, n.duration);
+    if (Math.abs((exportAudio.el.currentTime || 0) - target) > 0.6) {
+      try { exportAudio.el.currentTime = target; } catch (e) {}
+    }
+    if (exportAudio.el.paused) exportAudio.el.play().catch(function () {});
+    return;
+  }
+  stopExportAudio();
+  if (typeof Audio === 'undefined' || !exportAudio.ctx) return;
+  var a = new Audio(n.url);
+  try {
+    var src = exportAudio.ctx.createMediaElementSource(a);
+    src.connect(exportAudio.dest);
+  } catch (e) { return; }
+  a.currentTime = audioOffsetForScene(playState.elapsed, info.start, n.duration);
+  exportAudio.el = a;
+  exportAudio.sceneId = info.scene.id;
+  a.play().catch(function () { exportAudio.el = null; exportAudio.sceneId = null; });
+}
+
+/* ================= صوت الجهاز للمعاينة فقط (مش بيتسجّل في الفيديو) ================= */
+
+function findArabicVoice() {
+  if (typeof speechSynthesis === 'undefined') return null;
+  var voices = [];
+  try { voices = speechSynthesis.getVoices() || []; } catch (e) {}
+  for (var i = 0; i < voices.length; i++) {
+    if (voices[i] && voices[i].lang && String(voices[i].lang).toLowerCase().indexOf('ar') === 0) return voices[i];
+  }
+  return null;
+}
+function toggleSpeakScene(scene) {
+  if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
+    setTtsStatus(scene.id, '⚠️ المتصفح ده مش بيدعم صوت الجهاز.', true);
+    return;
+  }
+  if (speakingSceneId === scene.id) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    speakingSceneId = null;
+    refreshNarrationBlock(scene.id);
+    return;
+  }
+  var voice = findArabicVoice();
+  if (!voice) {
+    setTtsStatus(scene.id, '⚠️ جهازك مفيهوش صوت عربي — جرّب تسجّل بصوتك 🎙️', true);
+    return;
+  }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  stopPreviewAudio();
+  if (soloNarrAudio) { try { soloNarrAudio.pause(); } catch (e) {} soloNarrAudio = null; soloNarrSceneId = null; }
+  var u = new SpeechSynthesisUtterance(scene.text);
+  u.lang = voice.lang || 'ar-SA';
+  u.voice = voice;
+  u.rate = 0.95;
+  u.onend = function () {
+    if (speakingSceneId === scene.id) { speakingSceneId = null; refreshNarrationBlock(scene.id); }
+  };
+  u.onerror = function () {
+    speakingSceneId = null;
+    refreshNarrationBlock(scene.id);
+  };
+  speakingSceneId = scene.id;
+  try { speechSynthesis.speak(u); } catch (e) { speakingSceneId = null; }
+  refreshNarrationBlock(scene.id);
 }
 
 /* ================= صور الخلفيات ================= */
@@ -740,6 +1094,7 @@ function sceneCard(scene, index) {
   del.title = 'حذف المشهد';
   del.addEventListener('click', function () {
     if (state.scenes.length <= 1) return;
+    deleteNarration(scene.id);
     state.scenes = state.scenes.filter(function (s) { return s.id !== scene.id; });
     bgImages.delete(scene.id);
     renderScenes();
@@ -858,8 +1213,56 @@ function sceneCard(scene, index) {
   if (thumbSrc) { thumbImg.src = thumbSrc; } else { thumb.hidden = true; }
   card.appendChild(thumb);
 
+  /* التعليق الصوتي */
+  renderNarrationBlock(card, scene);
+
   syncBgPanels(card, scene);
   return card;
+}
+function renderNarrationBlock(card, scene) {
+  var old = card.querySelector('.narration');
+  if (old) {
+    if (typeof old.remove === 'function') old.remove();
+    else if (old.parentNode) old.parentNode.removeChild(old);
+  }
+  var box = el('div', 'narration');
+  var n = narrations.get(scene.id);
+  var isRec = recSession.status === 'recording' && recSession.sceneId === scene.id;
+  var isSpeaking = speakingSceneId === scene.id;
+  var isSoloPlaying = soloNarrAudio && !soloNarrAudio.paused && soloNarrSceneId === scene.id;
+
+  var row1 = el('div', 'narr-row');
+  var recBtn = el('button', 'btn small ' + (isRec ? 'danger rec-btn recording' : 'gold rec-btn'), isRec ? '⏹️ إيقاف التسجيل' : '🎙️ سجّل التعليق');
+  recBtn.type = 'button';
+  recBtn.addEventListener('click', function () {
+    if (recSession.status === 'recording' && recSession.sceneId === scene.id) stopNarrationRecording();
+    else beginNarrationRecording(scene.id);
+  });
+  row1.appendChild(recBtn);
+  if (n) {
+    var playBtn = el('button', 'btn small ghost', isSoloPlaying ? '⏸ إيقاف الصوت' : '▶️ اسمع التعليق');
+    playBtn.type = 'button';
+    playBtn.addEventListener('click', function () { toggleSoloNarration(scene.id); });
+    row1.appendChild(playBtn);
+    var delNarr = el('button', 'btn small ghost', '🗑️ حذف التعليق');
+    delNarr.type = 'button';
+    delNarr.addEventListener('click', function () { deleteNarration(scene.id); });
+    row1.appendChild(delNarr);
+  }
+  var status = el('span', 'narr-status', narrationStatusText(scene));
+  if (isRec) status.classList.add('recording');
+  row1.appendChild(status);
+  box.appendChild(row1);
+
+  var row2 = el('div', 'narr-row');
+  var ttsBtn = el('button', 'btn small ghost', isSpeaking ? '⏹ إيقاف صوت الجهاز' : '🔊 اسمع بصوت الجهاز');
+  ttsBtn.type = 'button';
+  ttsBtn.addEventListener('click', function () { toggleSpeakScene(scene); });
+  row2.appendChild(ttsBtn);
+  row2.appendChild(el('span', 'tts-status', 'للمعاينة فقط — مش بيتسجّل في الفيديو'));
+  box.appendChild(row2);
+
+  card.appendChild(box);
 }
 function syncBgPanels(card, scene) {
   var ai = card.querySelector('.bg-ai');
@@ -925,6 +1328,7 @@ function init() {
     state.idea = ideaEl ? ideaEl.value : state.idea;
     state.scenes = breakdownIdea(state.idea);
     bgImages.clear();
+    clearNarrations();
     playState.elapsed = 0;
     renderScenes();
     drawFrame(0);
@@ -946,6 +1350,14 @@ function init() {
   if (playBtn) playBtn.addEventListener('click', function () {
     if (playState.playing) pause(); else play();
   });
+  var muteBtn = document.getElementById('muteBtn');
+  if (muteBtn) muteBtn.addEventListener('click', toggleMute);
+  if (typeof speechSynthesis !== 'undefined' && speechSynthesis) {
+    try { speechSynthesis.getVoices(); } catch (e) {}
+    if ('onvoiceschanged' in speechSynthesis) {
+      speechSynthesis.onvoiceschanged = function () { try { speechSynthesis.getVoices(); } catch (e) {} };
+    }
+  }
   var bar = document.getElementById('progressBar');
   if (bar) bar.addEventListener('input', function () {
     var total = totalDuration(state.scenes);

@@ -140,6 +140,18 @@ input[type="file"] { color: var(--muted); }
   border-radius: 10px; border: 1px solid var(--border); display: block;
 }
 
+/* Narration (voiceover) */
+.narration { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 10px; }
+.narr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.narr-row:last-child { margin-bottom: 0; }
+.btn.danger { background: var(--danger); color: #fff; }
+.rec-btn.recording { animation: recpulse 1s infinite; }
+@keyframes recpulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.narr-status { font-size: .85rem; color: var(--teal); }
+.narr-status.error { color: var(--danger); }
+.tts-status { font-size: .82rem; color: var(--muted); }
+.tts-status.error { color: var(--danger); }
+
 /* Preview */
 .preview-card { position: sticky; top: 12px; }
 .stage-wrap {
@@ -164,3 +176,8 @@ input[type="file"] { color: var(--muted); }
   color: var(--muted); border-top: 1px solid var(--border);
   font-size: .95rem;
 }
+.visitor-counter {
+  margin-top: 8px; display: flex; gap: 8px;
+  align-items: center; justify-content: center; font-size: .9rem;
+}
+.visitor-counter img { vertical-align: middle; }

@@ -48,7 +48,7 @@
     <!-- Scenes -->
     <div class="card">
       <h2>٢ — المشاهد <span id="sceneCount" class="muted"></span></h2>
-      <p class="hint">عدّل نص كل مشهد، ومدته (٣–٨ ثواني)، والستايل والمؤثر والخلفية.</p>
+      <p class="hint">عدّل نص كل مشهد، ومدته (٣–٨ ثواني)، والستايل والمؤثر والخلفية — وسجّل تعليقك الصوتي من الميكروفون لكل مشهد. التعليق بيتحفظ في الذاكرة لحد ما تصدّر الفيديو، ولو قفلت الصفحة هيتمسح.</p>
       <div id="scenesList"></div>
       <button id="addSceneBtn" class="btn teal">➕ إضافة مشهد</button>
     </div>
@@ -63,6 +63,7 @@
       </div>
       <div class="player">
         <button id="playBtn" class="btn gold play-btn">▶️ تشغيل</button>
+        <button id="muteBtn" class="btn ghost" title="كتم / تشغيل صوت التعليق في المعاينة">🔊 صوت التعليق</button>
         <input id="progressBar" type="range" min="0" max="1000" value="0" step="1" aria-label="شريط التقدم">
       </div>
       <div class="time-row">
@@ -71,13 +72,13 @@
       </div>
 
       <h2 class="export-title">٤ — التصدير</h2>
-      <p class="hint">هيتم تسجيل المعاينة وهي بتشتغل من الأول للآخر، وبعدها تقدر تحمّل الفيديو.</p>
+      <p class="hint">هيتم تسجيل المعاينة وهي بتشتغل من الأول للآخر، وبعدها تقدر تحمّل الفيديو. أي مشهد سجّلت له تعليق صوتي هيتضاف صوته للفيديو تلقائيًا، والمشاهد من غير تسجيل هتفضل صامتة.</p>
       <div class="row">
         <button id="exportBtn" class="btn teal">⬇️ تصدير الفيديو</button>
         <a id="downloadLink" class="btn gold" href="#" download hidden>💾 تحميل الفيديو</a>
       </div>
       <p id="exportStatus" class="export-status"></p>
-      <p class="hint small">الصيغة المفضلة MP4 (H.264 + AAC) لو المتصفح بيدعمها، وإلا WebM. الفيديو المصدَّر من غير صوت — الصوت يُضاف من تطبيق المونتاج أو واتساب.</p>
+      <p class="hint small">الصيغة المفضلة MP4 (H.264 + AAC) لو المتصفح بيدعمها، وإلا WebM. «اسمع بصوت الجهاز» للمعاينة بس ومش بيتسجّل في الفيديو.</p>
     </div>
 
     <div class="card ai-note">
@@ -87,7 +88,10 @@
   </section>
 </main>
 
-<footer class="app-footer">© 2026 عمرو رمضان — جميع الحقوق محفوظة</footer>
+<footer class="app-footer">
+  <div>© 2026 عمرو رمضان — جميع الحقوق محفوظة</div>
+  <div class="visitor-counter">👀 زوّار الصفحة <img src="https://hits.sh/adamamr400.github.io/adamamr400/video-studio.svg" alt="زوّار الصفحة"></div>
+</footer>
 
 <script src="script.js"></script>
 </body>

@@ -23,7 +23,7 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **`prayer-times/`** — Prayer Times & Azkar web app: live prayer times for Egyptian cities via the free Aladhan API, countdown to the next prayer, Hijri date, and morning & evening azkar with tap-to-count dhikr saved in the browser. Pure HTML/CSS/JS, runs fully in the browser.
 - **`ai-image-studio/`** — AI Image Studio web app: type a description and AI generates the image — 8 art styles, 3 sizes, download, variation button and a history gallery. Free, no account, no API key (Pollinations.ai engine). Pure HTML/CSS/JS, runs fully in the browser.
 - **`voice-stickers/`** — Voice Stickers web app: turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the sound, download the MP4 and make the sound sticker inside WhatsApp. Built for WhatsApp's new Sound Stickers feature. Pure HTML/CSS/JS, runs fully in the browser.
-- **`video-studio/`** — Video Studio web app: type an idea and it breaks it into scenes — 12 cinematic styles, 6 effects, AI backgrounds (Pollinations.ai, free, no key) or your own image, live preview on a 1080×1920 canvas, and video export (MP4/WebM) in the browser. Pure HTML/CSS/JS, runs fully in the browser.
+- **`video-studio/`** — Video Studio web app: type an idea and it breaks it into scenes — 12 cinematic styles, 6 effects, AI backgrounds (Pollinations.ai, free, no key) or your own image, live preview on a 1080×1920 canvas, and video export (MP4/WebM) with your own voice narration recorded per scene, in the browser. Pure HTML/CSS/JS, runs fully in the browser.
 
 ## Run it
 

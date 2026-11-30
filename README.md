@@ -47,7 +47,7 @@ Describe anything and watch AI paint it — 8 art styles, 3 sizes, instant downl
 Turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the sound, download the MP4 and make the sound sticker inside WhatsApp. Built for WhatsApp's new Sound Stickers feature. Free, open source, 100% in the browser.
 
 ### 🎬 [Video Studio](https://adamamr400.github.io/adamamr400/video-studio/)
-Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds, preview and export the video. Free, no account, no API key. Open source, 100% in the browser.
+Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds, record your own voiceover per scene (it plays in the preview and is mixed into the exported video), preview and export. Free, no account, no API key. Open source, 100% in the browser.
 
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.
