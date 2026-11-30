@@ -83,13 +83,13 @@ a { color: var(--gold); }
 .save-status { color: var(--teal); font-size: .85rem; }
 
 /* Inputs */
-textarea, input[type="text"], select {
+textarea, input[type="text"], input[type="password"], select {
   width: 100%;
   background: var(--surface-2); color: var(--text);
   border: 1px solid var(--border); border-radius: 10px;
   padding: 10px 12px; outline: none;
 }
-textarea:focus, input[type="text"]:focus, select:focus { border-color: var(--gold); }
+textarea:focus, input[type="text"]:focus, input[type="password"]:focus, select:focus { border-color: var(--gold); }
 textarea { resize: vertical; min-height: 70px; }
 input[type="file"] { color: var(--muted); }
 
@@ -169,6 +169,21 @@ input[type="file"] { color: var(--muted); }
 .export-status { min-height: 1.5em; color: var(--teal); font-size: .92rem; margin: 8px 0 0; }
 .export-status.error { color: var(--danger); }
 .ai-note h2 { color: var(--teal); }
+
+/* نانو بنانا — محرك الخلفيات الثاني */
+.engine-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.nano-box {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; margin-top: 10px;
+}
+.nano-box .hint { margin-bottom: 8px; }
+.key-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.key-row input[type="password"] { flex: 1; min-width: 180px; direction: ltr; text-align: left; }
+.key-status { font-size: .88rem; color: var(--teal); margin: 8px 0 0; min-height: 1.4em; }
+.key-status.error { color: var(--danger); }
+.field-label.small { font-size: .9rem; color: var(--muted); display: block; margin: 10px 0 4px; }
+#bgNanoBox select { width: 100%; margin-top: 4px; }
+#bgFallbackBtn { margin-top: 10px; }
 
 /* Footer */
 .app-footer {

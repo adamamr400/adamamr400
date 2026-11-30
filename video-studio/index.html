@@ -83,7 +83,26 @@
 
     <div class="card ai-note">
       <h2>🤖 صور الخلفية بالذكاء الاصطناعي</h2>
-      <p class="hint">الصور بتتولد من خدمة Pollinations المجانية — من غير حساب ولا مفتاح. الخدمة المجانية محدودة: حوالي <b>صورة كل ٤٥ ثانية</b>، ولو كانت مشغولة هتظهر لك رسالة وعدّاد انتظار قبل ما تحاول تاني.</p>
+      <p class="hint" id="bgEngineHint">الصور بتتولد من خدمة Pollinations المجانية — من غير حساب ولا مفتاح. الخدمة المجانية محدودة: حوالي <b>صورة كل ٤٥ ثانية</b>، ولو كانت مشغولة هتظهر لك رسالة وعدّاد انتظار قبل ما تحاول تاني.</p>
+      <div class="engine-row" id="bgEngines">
+        <button type="button" data-bg-engine="pollinations" class="btn small teal active">⚡ مجاني — Pollinations</button>
+        <button type="button" data-bg-engine="nanobanana" class="btn small gold">🍌 نانو بنانا</button>
+      </div>
+      <div class="nano-box" id="bgNanoBox" hidden>
+        <p class="hint small">🔑 المفتاح بيتحفظ في متصفحك بس، ومش بيتبعت لأي حد غير جوجل. <a href="https://aistudio.google.com" target="_blank" rel="noopener">إزاي أجيب المفتاح؟ افتح Google AI Studio ← Get API key</a></p>
+        <div class="key-row">
+          <input type="password" id="bgNanoKeyInput" placeholder="الصق مفتاح Google AI Studio هنا…" autocomplete="off">
+          <button type="button" id="bgSaveKeyBtn" class="btn small gold">💾 حفظ</button>
+          <button type="button" id="bgClearKeyBtn" class="btn small ghost">🗑️ مسح</button>
+        </div>
+        <p class="key-status" id="bgKeyStatus"></p>
+        <label class="field-label small" for="bgNanoModel">الموديل</label>
+        <select id="bgNanoModel">
+          <option value="gemini-2.5-flash-image">Nano Banana — الأصلي (جودة 1K)</option>
+          <option value="gemini-3.1-flash-image-preview">Nano Banana 2 — الأحدث</option>
+        </select>
+        <button type="button" id="bgFallbackBtn" class="btn small teal" hidden>⚡ جرّب المحرك المجاني</button>
+      </div>
     </div>
   </section>
 </main>

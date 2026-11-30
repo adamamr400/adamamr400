@@ -103,6 +103,100 @@ function getEffect(id) {
   return EFFECTS[0];
 }
 
+/* ================= نانو بنانا (Google Gemini) — محرك ثاني للخلفيات ================= */
+/* المفتاح بيتحفظ في localStorage في متصفح المستخدم بس،
+   ومش بيتبعت لأي حد غير واجهة جوجل البرمجية (generativelanguage.googleapis.com).
+   نفس أسماء مفاتيح التخزين في استوديو الصور، فالمفتاح المحفوظ هناك يشتغل هنا. */
+var NANO_KEY = 'amrNanoBananaKey';
+var NANO_ENGINE_KEY = 'amrImageEngine';
+var NANO_MODEL_KEY = 'amrNanoBananaModel';
+var NANO_MODELS = [
+  { id: 'gemini-2.5-flash-image', label: 'Nano Banana — الأصلي (1K)' },
+  { id: 'gemini-3.1-flash-image-preview', label: 'Nano Banana 2 — الأحدث' }
+];
+var NANO_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+var NANO_BG_ASPECT = '9:16';
+var NANO_NO_KEY_MSG = '🍌 عشان تستخدم نانو بنانا، احفظ مفتاح Google AI Studio الأول — افتح Google AI Studio واضغط «Get API key» والصق المفتاح هنا. المفتاح بيتحفظ في متصفحك بس، ومش بيتبعت لأي حد غير جوجل.';
+
+function getSavedNanoKey() {
+  try { return (localStorage.getItem(NANO_KEY) || '').trim(); } catch (e) { return ''; }
+}
+function saveNanoKey(key) {
+  try { localStorage.setItem(NANO_KEY, (key || '').trim()); return true; } catch (e) { return false; }
+}
+function getNanoEngine() {
+  try { return localStorage.getItem(NANO_ENGINE_KEY) === 'nanobanana' ? 'nanobanana' : 'pollinations'; }
+  catch (e) { return 'pollinations'; }
+}
+function setNanoEngine(engine) {
+  try { localStorage.setItem(NANO_ENGINE_KEY, engine === 'nanobanana' ? 'nanobanana' : 'pollinations'); } catch (e) {}
+}
+function getNanoModel() {
+  try {
+    var m = localStorage.getItem(NANO_MODEL_KEY) || '';
+    return NANO_MODELS.some(function (x) { return x.id === m; }) ? m : NANO_MODELS[0].id;
+  } catch (e) { return NANO_MODELS[0].id; }
+}
+function setNanoModel(model) {
+  try { localStorage.setItem(NANO_MODEL_KEY, model); } catch (e) {}
+}
+/* بناء طلب نانو بنانا — منطق نقي قابل للاختبار */
+function buildNanoBananaRequest(prompt, model, apiKey, aspectRatio) {
+  return {
+    url: NANO_API_BASE + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey),
+    body: {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspectRatio } }
+    }
+  };
+}
+/* استخراج الصورة من رد جوجل — منطق نقي قابل للاختبار */
+function parseNanoBananaImage(json) {
+  if (!json || !json.candidates || !json.candidates.length) return null;
+  var parts = (json.candidates[0].content && json.candidates[0].content.parts) || [];
+  for (var i = 0; i < parts.length; i++) {
+    var d = parts[i] && parts[i].inlineData;
+    if (d && d.data) return { mime: d.mimeType || 'image/png', base64: d.data };
+  }
+  return null;
+}
+/* رسالة عربية ودودة + نص جوجل الأصلي — منطق نقي قابل للاختبار */
+function friendlyNanoBananaError(json, status) {
+  var raw = (json && json.error && json.error.message) || '';
+  var msg = '';
+  if (/API key not valid|API_KEY_INVALID/i.test(raw)) {
+    msg = 'المفتاح اللي حفظته مش صحيح — اتأكد إنك نسخت المفتاح كامل من Google AI Studio، أو اعمل مفتاح جديد.';
+  } else if (status === 429 || /quota|RESOURCE_EXHAUSTED|rate limit/i.test(raw)) {
+    msg = 'وصلت لحدّ الاستخدام المجاني في نانو بنانا — استنى شوية وجرّب تاني، أو فعّل الفوترة في Google AI Studio لو عايز حدّ أعلى. ولو مستعجل، اضغط «جرّب المحرك المجاني».';
+  } else if (/billing/i.test(raw)) {
+    msg = 'الطلب ده محتاج تفعيل الفوترة في حساب Google — من غير فوترة، جرّب المحرك المجاني.';
+  } else if (/safety|blocked|SAFETY/i.test(raw)) {
+    msg = 'جوجل رفضت الوصف ده بسبب فلتر الأمان — جرّب وصف تاني بصياغة مختلفة.';
+  } else {
+    msg = 'حصلت مشكلة في نانو بنانا — جرّب تاني، أو استخدم المحرك المجاني.';
+  }
+  return { message: msg, raw: raw };
+}
+var bgEngine = getNanoEngine();
+var bgNanoModel = getNanoModel();
+/* خطاف اختبار فقط — عشان الاختبارات الآلية توصل للدوال النقية */
+if (typeof globalThis !== 'undefined') {
+  globalThis.__nanoBanana = {
+    buildNanoBananaRequest: buildNanoBananaRequest,
+    parseNanoBananaImage: parseNanoBananaImage,
+    friendlyNanoBananaError: friendlyNanoBananaError,
+    getSavedNanoKey: getSavedNanoKey,
+    saveNanoKey: saveNanoKey,
+    getNanoEngine: getNanoEngine,
+    setNanoEngine: setNanoEngine,
+    getNanoModel: getNanoModel,
+    setNanoModel: setNanoModel,
+    NANO_MODELS: NANO_MODELS,
+    NANO_NO_KEY_MSG: NANO_NO_KEY_MSG,
+    NANO_BG_ASPECT: NANO_BG_ASPECT
+  };
+}
+
 var sceneSeq = 0;
 function newSceneId() { sceneSeq++; return 'scene-' + sceneSeq + '-' + Date.now().toString(36); }
 
@@ -992,6 +1086,7 @@ function startRetryCountdown(sceneId, seconds) {
   }, 1000);
 }
 function generateBgImage(sceneId) {
+  if (bgEngine === 'nanobanana') { generateBgImageNano(sceneId); return; }
   var scene = null;
   state.scenes.forEach(function (s) { if (s.id === sceneId) scene = s; });
   if (!scene) return;
@@ -1030,6 +1125,78 @@ function generateBgImage(sceneId) {
   }).catch(function () {
     setBgStatus(sceneId, '⚠️ حصلت مشكلة في التوليد — اتأكد من النت وحاول تاني', true);
   });
+}
+/* توليد خلفية بنانو بنانا (9:16) */
+function generateBgImageNano(sceneId) {
+  var scene = null;
+  state.scenes.forEach(function (s) { if (s.id === sceneId) scene = s; });
+  if (!scene) return;
+  var apiKey = getSavedNanoKey();
+  if (!apiKey) {
+    setBgStatus(sceneId, NANO_NO_KEY_MSG, true);
+    showBgFallback(true);
+    return;
+  }
+  if (typeof fetch === 'undefined') {
+    setBgStatus(sceneId, '⚠️ المتصفح ده مش بيدعم توليد الصور.', true);
+    return;
+  }
+  var prompt = (scene.bgPrompt || '').trim() || scene.text;
+  var req = buildNanoBananaRequest(prompt, bgNanoModel, apiKey, NANO_BG_ASPECT);
+  setBgStatus(sceneId, '⏳ جارٍ توليد الصورة بنانو بنانا… ممكن تاخد ثواني');
+  fetch(req.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req.body)
+  })
+    .then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!res.ok) {
+          var f = friendlyNanoBananaError(data, res.status);
+          var err = new Error('nano-error');
+          err.userMessage = f.message;
+          err.rawText = f.raw;
+          throw err;
+        }
+        var img = parseNanoBananaImage(data);
+        if (!img) throw new Error('nano-no-image');
+        return img;
+      });
+    })
+    .then(function (img) {
+      var byteChars = atob(img.base64);
+      var bytes = new Uint8Array(byteChars.length);
+      for (var i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+      var blob = new Blob([bytes], { type: img.mime });
+      var objUrl = URL.createObjectURL(blob);
+      return loadImage(objUrl).then(function (loaded) {
+        bgImages.set(sceneId, loaded);
+        scene.bgUrl = objUrl;
+        scene.bgImage = null;
+        updateBgThumb(sceneId, objUrl);
+        setBgStatus(sceneId, '✅ الصورة جاهزة (نانو بنانا)');
+        showBgFallback(false);
+        saveProject();
+        drawFrame(playState.elapsed);
+      });
+    })
+    .catch(function (err) {
+      if (err && err.userMessage) {
+        setBgStatus(sceneId, err.userMessage + (err.rawText ? ' — رسالة جوجل: ' + err.rawText : ''), true);
+      } else if (err && err.message === 'nano-no-image') {
+        setBgStatus(sceneId, 'نانو بنانا رجّع رد من غير صورة — جرّب وصف تاني أو استخدم المحرك المجاني.', true);
+      } else {
+        setBgStatus(sceneId, '⚠️ حصلت مشكلة في التوليد — اتأكد من النت وحاول تاني', true);
+      }
+      showBgFallback(true);
+    });
+}
+function showBgFallback(show) {
+  if (typeof document === 'undefined') return;
+  var b = document.getElementById('bgFallbackBtn');
+  if (b) b.hidden = !show;
 }
 function handleBgUpload(sceneId, file) {
   if (!file) return;
@@ -1367,6 +1534,81 @@ function init() {
   });
   var ex = document.getElementById('exportBtn');
   if (ex) ex.addEventListener('click', exportVideo);
+
+  /* محرك خلفيات AI: Pollinations أو نانو بنانا */
+  var bgEnginesEl = document.getElementById('bgEngines');
+  var bgNanoBox = document.getElementById('bgNanoBox');
+  var bgNanoKeyInput = document.getElementById('bgNanoKeyInput');
+  var bgSaveKeyBtn = document.getElementById('bgSaveKeyBtn');
+  var bgClearKeyBtn = document.getElementById('bgClearKeyBtn');
+  var bgKeyStatus = document.getElementById('bgKeyStatus');
+  var bgNanoModelEl = document.getElementById('bgNanoModel');
+  var bgFallbackBtn = document.getElementById('bgFallbackBtn');
+  var bgEngineHint = document.getElementById('bgEngineHint');
+  function syncBgEngineUI() {
+    if (bgEnginesEl) {
+      Array.prototype.forEach.call(bgEnginesEl.querySelectorAll('button'), function (b) {
+        b.classList.toggle('active', b.getAttribute('data-bg-engine') === bgEngine);
+      });
+    }
+    if (bgNanoBox) bgNanoBox.hidden = bgEngine !== 'nanobanana';
+    if (bgEngineHint) {
+      bgEngineHint.innerHTML = bgEngine === 'nanobanana'
+        ? 'الصور بتتولد بنانو بنانا (Google Gemini) — جودة أعلى، بمفتاح مجاني من Google AI Studio بيتحفظ في متصفحك بس. لو المفتاح مش شغال أو وصلت للحدّ المجاني، هتظهر رسالة جوجل الأصلية وتقدر ترجع للمحرك المجاني بضغطة واحدة.'
+        : 'الصور بتتولد من خدمة Pollinations المجانية — من غير حساب ولا مفتاح. الخدمة المجانية محدودة: حوالي <b>صورة كل ٤٥ ثانية</b>، ولو كانت مشغولة هتظهر لك رسالة وعدّاد انتظار قبل ما تحاول تاني.';
+    }
+  }
+  function refreshBgKeyStatus() {
+    if (!bgKeyStatus) return;
+    bgKeyStatus.textContent = getSavedNanoKey()
+      ? '✅ فيه مفتاح محفوظ في متصفحك — مش بيتبعت لأي حد غير جوجل.'
+      : 'لسه محفظتش مفتاح — من غيره نانو بنانا مش هيشتغل.';
+    bgKeyStatus.classList.remove('error');
+  }
+  if (bgEnginesEl) {
+    bgEnginesEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-bg-engine]');
+      if (!btn) return;
+      bgEngine = btn.getAttribute('data-bg-engine') === 'nanobanana' ? 'nanobanana' : 'pollinations';
+      setNanoEngine(bgEngine);
+      syncBgEngineUI();
+    });
+  }
+  if (bgSaveKeyBtn) {
+    bgSaveKeyBtn.addEventListener('click', function () {
+      var k = (bgNanoKeyInput.value || '').trim();
+      if (!k) { bgKeyStatus.textContent = '⚠️ الصق المفتاح الأول.'; bgKeyStatus.classList.add('error'); return; }
+      if (saveNanoKey(k)) { bgKeyStatus.textContent = '✅ المفتاح اتحفظ في متصفحك — مش بيتبعت لأي حد غير جوجل.'; bgKeyStatus.classList.remove('error'); }
+      else { bgKeyStatus.textContent = '⚠️ تعذّر حفظ المفتاح في المتصفح ده.'; bgKeyStatus.classList.add('error'); }
+    });
+  }
+  if (bgClearKeyBtn) {
+    bgClearKeyBtn.addEventListener('click', function () {
+      try { localStorage.removeItem(NANO_KEY); } catch (e) {}
+      if (bgNanoKeyInput) bgNanoKeyInput.value = '';
+      refreshBgKeyStatus();
+    });
+  }
+  if (bgNanoModelEl) {
+    bgNanoModelEl.value = bgNanoModel;
+    bgNanoModelEl.addEventListener('change', function () {
+      bgNanoModel = NANO_MODELS.some(function (x) { return x.id === bgNanoModelEl.value; })
+        ? bgNanoModelEl.value : NANO_MODELS[0].id;
+      bgNanoModelEl.value = bgNanoModel;
+      setNanoModel(bgNanoModel);
+    });
+  }
+  if (bgFallbackBtn) {
+    bgFallbackBtn.addEventListener('click', function () {
+      bgEngine = 'pollinations';
+      setNanoEngine('pollinations');
+      syncBgEngineUI();
+      showBgFallback(false);
+    });
+  }
+  if (bgNanoKeyInput) bgNanoKeyInput.value = getSavedNanoKey();
+  syncBgEngineUI();
+  refreshBgKeyStatus();
 
   renderPrompts('الكل');
   renderScenes();

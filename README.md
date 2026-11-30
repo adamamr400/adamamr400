@@ -41,13 +41,13 @@ A free web tool that shrinks any photo before you send it — pick quality and s
 Daily prayer times for any city in Egypt with a live countdown to the next prayer, Hijri date, and morning & evening azkar with a tap-to-count dhikr counter. Free, open source, 100% in the browser.
 
 ### 🎨 [AI Image Studio](https://adamamr400.github.io/adamamr400/ai-image-studio/)
-Describe anything and watch AI paint it — 8 art styles, 3 sizes, instant download and a history gallery. Free, no account, no API key. Open source, 100% in the browser.
+Describe anything and watch AI paint it — 8 art styles, 3 sizes, instant download and a history gallery. Free, no account, no API key (or use Nano Banana with your own free Google AI Studio key for higher quality). Open source, 100% in the browser.
 
 ### 🎙️ [Voice Stickers](https://adamamr400.github.io/adamamr400/voice-stickers/)
 Turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the sound, download the MP4 and make the sound sticker inside WhatsApp. Built for WhatsApp's new Sound Stickers feature. Free, open source, 100% in the browser.
 
 ### 🎬 [Video Studio](https://adamamr400.github.io/adamamr400/video-studio/)
-Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds, record your own voiceover per scene (it plays in the preview and is mixed into the exported video), preview and export. Free, no account, no API key. Open source, 100% in the browser.
+Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds (Pollinations or Nano Banana), record your own voiceover per scene (it plays in the preview and is mixed into the exported video), preview and export. Free, no account, no API key. Open source, 100% in the browser.
 
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.

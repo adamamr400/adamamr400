@@ -81,13 +81,13 @@ textarea.shake { animation: shake 0.4s; border-color: #f85149; }
 
 .hint { color: #8b949e; font-size: 0.9rem; margin: 8px 0 6px; }
 
-.examples, .styles, .sizes {
+.examples, .styles, .sizes, .engines {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.examples button, .styles button, .sizes button {
+.examples button, .styles button, .sizes button, .engines button {
   background: #0d1117;
   border: 1px solid #30363d;
   color: #e6edf3;
@@ -99,11 +99,11 @@ textarea.shake { animation: shake 0.4s; border-color: #f85149; }
   transition: border-color 0.15s, background 0.15s;
 }
 
-.examples button:hover, .styles button:hover, .sizes button:hover {
+.examples button:hover, .styles button:hover, .sizes button:hover, .engines button:hover {
   border-color: #e3b341;
 }
 
-.styles button.active, .sizes button.active {
+.styles button.active, .sizes button.active, .engines button.active {
   background: #e3b341;
   border-color: #e3b341;
   color: #0d1117;
@@ -270,6 +270,64 @@ textarea.shake { animation: shake 0.4s; border-color: #f85149; }
   text-overflow: ellipsis;
   text-align: right;
 }
+
+.error-raw {
+  color: #8b949e;
+  font-size: 0.82rem;
+  direction: ltr;
+  text-align: left;
+  word-break: break-word;
+}
+
+.retry-btn.secondary { background: #2bb3a3; margin-inline-start: 8px; }
+
+/* نانو بنانا — إدخال المفتاح والموديل */
+.nano-box {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.nano-box .hint { margin-top: 0; }
+.nano-box a { color: #e3b341; }
+
+.key-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.key-row input[type="password"] {
+  flex: 1;
+  min-width: 200px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  color: #e6edf3;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  direction: ltr;
+  text-align: left;
+}
+
+.key-row input[type="password"]:focus { border-color: #e3b341; }
+
+.key-status { font-size: 0.9rem; color: #2bb3a3; margin: 8px 0 0; min-height: 1.4em; }
+.key-status.error { color: #f85149; }
+
+.nano-box select {
+  width: 100%;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  color: #e6edf3;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+.field-label.small { font-size: 0.9rem; margin: 10px 0 4px; }
 
 footer { text-align: center; color: #8b949e; font-size: 0.9rem; }
 
