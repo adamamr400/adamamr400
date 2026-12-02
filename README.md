@@ -49,9 +49,6 @@ Turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the 
 ### 🎬 [Video Studio](https://adamamr400.github.io/adamamr400/video-studio/)
 Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds (Pollinations or Nano Banana), record your own voiceover per scene (it plays in the preview and is mixed into the exported video), preview and export. Free, no account, no API key. Open source, 100% in the browser.
 
-### 🏪 [Cashier & Inventory](https://adamamr400.github.io/adamamr400/cashier/)
-A complete cashier and inventory system for shops — sell with one tap, stock drops automatically, low-stock alerts, printable WhatsApp receipts and daily sales reports. Built for real shop counters. Open source, 100% in the browser.
-
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.
 

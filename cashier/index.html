@@ -7,6 +7,19 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- شاشة القفل — النظام خاص برقم سري يعيّنه صاحبه أول مرة -->
+<div id="lockScreen" class="lock-screen" style="display:none">
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <h2 id="lockTitle">نظام خاص</h2>
+    <p id="lockText">عيّن رقم سري من 4 أرقام أو أكثر لفتح النظام</p>
+    <input type="password" id="lockPin" inputmode="numeric" placeholder="••••" maxlength="12">
+    <input type="password" id="lockPin2" inputmode="numeric" placeholder="أكد الرقم السري" maxlength="12" style="display:none">
+    <button class="btn-primary big" id="lockBtn">تعيين الرقم السري</button>
+    <p id="lockError" style="display:none;color:#b3261e;font-size:14px"></p>
+    <button class="link-btn" id="lockResetBtn" style="display:none">نسيت الرقم؟ امسح البيانات وابدأ من جديد</button>
+  </div>
+</div>
 <header class="topbar">
   <div class="brand">
     <div class="logo">🏪</div>

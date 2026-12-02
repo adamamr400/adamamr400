@@ -34,6 +34,57 @@ function fmt(n) { return Number(n).toLocaleString('en-EG') + ' ج.م'; }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 function $(id) { return document.getElementById(id); }
 
+// ---------- القفل الخاص ----------
+// الرقم السري بيعيّنه صاحب النظام أول مرة يتفتح، وبيتحفظ مشفر على جهازه بس.
+// ده قفل عملي يمنع أي حد يفتح النظام من غير الرقم — مش حماية بنكية.
+const PIN_KEY = 'cashier_pin_hash';
+function hashPin(pin) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < pin.length; i++) {
+    const ch = pin.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+function lockErr(msg) { const el = $('lockError'); el.textContent = msg; el.style.display = 'block'; }
+function initLock() {
+  const saved = localStorage.getItem(PIN_KEY);
+  const screen = $('lockScreen');
+  screen.style.display = 'flex';
+  if (!saved) {
+    $('lockTitle').textContent = 'نظام خاص 🔒';
+    $('lockText').textContent = 'عيّن رقم سري من 4 أرقام أو أكثر — هيتطلب كل مرة تفتح النظام';
+    $('lockPin2').style.display = 'block';
+    $('lockBtn').textContent = 'تعيين الرقم السري';
+    $('lockBtn').onclick = () => {
+      const a = $('lockPin').value.trim(), b = $('lockPin2').value.trim();
+      if (a.length < 4) return lockErr('الرقم السري لازم 4 أرقام على الأقل');
+      if (a !== b) return lockErr('الرقمين مش زي بعض — اكتبهم تاني');
+      localStorage.setItem(PIN_KEY, hashPin(a));
+      screen.style.display = 'none';
+    };
+  } else {
+    $('lockTitle').textContent = 'النظام مقفول 🔒';
+    $('lockText').textContent = 'اكتب الرقم السري عشان تفتح النظام';
+    $('lockBtn').textContent = 'فتح النظام';
+    $('lockResetBtn').style.display = 'block';
+    $('lockBtn').onclick = () => {
+      if (hashPin($('lockPin').value.trim()) === saved) screen.style.display = 'none';
+      else lockErr('الرقم غلط — حاول تاني');
+    };
+    $('lockResetBtn').onclick = () => {
+      if (confirm('هتمسح كل بيانات النظام (المنتجات والمبيعات والرقم السري) وتبدأ من جديد؟')) {
+        localStorage.clear(); location.reload();
+      }
+    };
+  }
+  $('lockPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('lockBtn').click(); });
+}
+initLock();
+
 // ---------- التبويبات ----------
 document.querySelectorAll('.tab').forEach(btn => {
   btn.addEventListener('click', () => {
