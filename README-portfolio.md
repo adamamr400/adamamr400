@@ -11,7 +11,7 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **Hero** — animated typing roles, call-to-action buttons, live stats
 - **About** — who Amr is and what he builds
 - **Skills** — animated skill bars + tech tags
-- **Projects** — IPTV store, WhatsApp channel, motion graphics, stickman stories, music video editing, and the Sticker Maker, Image Compressor, Prayer Times and Video Studio web tools
+- **Projects** — IPTV store, WhatsApp channel, motion graphics, stickman stories, music video editing, and the Sticker Maker, Image Compressor, Prayer Times, Video Studio and Cashier & Inventory web tools
 - **Why I'm Different** — AI-built, Arabic-first, mobile-first, ships fast
 - **Contact** — WhatsApp + GitHub
 
@@ -24,6 +24,7 @@ A fast, responsive, mobile-first portfolio built with pure HTML, CSS and JavaScr
 - **`ai-image-studio/`** — AI Image Studio web app: type a description and AI generates the image — 8 art styles, 3 sizes, download, variation button and a history gallery. Free, no account, no API key (Pollinations.ai engine). Also offers Nano Banana (Gemini image models) as a higher-quality engine with your own free Google AI Studio key. Pure HTML/CSS/JS, runs fully in the browser.
 - **`voice-stickers/`** — Voice Stickers web app: turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the sound, download the MP4 and make the sound sticker inside WhatsApp. Built for WhatsApp's new Sound Stickers feature. Pure HTML/CSS/JS, runs fully in the browser.
 - **`video-studio/`** — Video Studio web app: type an idea and it breaks it into scenes — 12 cinematic styles, 6 effects, AI backgrounds (Pollinations.ai, free, no key, or Nano Banana with your own free Google AI Studio key) or your own image, live preview on a 1080×1920 canvas, and video export (MP4/WebM) with your own voice narration recorded per scene, in the browser. Pure HTML/CSS/JS, runs fully in the browser.
+- **`cashier/`** — Cashier & Inventory system for shops: point-of-sale with search and barcode, cart with quantities and discounts, cash/card/credit payments, automatic stock deduction, low-stock alerts, printable and WhatsApp-shareable receipts, and daily sales reports. Data saved in the browser (localStorage). Pure HTML/CSS/JS, runs fully in the browser.
 
 ## Run it
 

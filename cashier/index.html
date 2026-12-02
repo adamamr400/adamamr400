@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كاشير ومخزون — نظام إدارة المحلات</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🏪</div>
+    <div>
+      <h1 id="shopName">محلّي — كاشير ومخزون</h1>
+      <p class="sub">نظام إدارة المحلات • بيع • مخزون • تقارير</p>
+    </div>
+  </div>
+  <div class="today-stats">
+    <div class="stat"><span class="stat-label">مبيعات اليوم</span><span class="stat-value" id="todayTotal">0 ج.م</span></div>
+    <div class="stat"><span class="stat-label">فواتير اليوم</span><span class="stat-value" id="todayCount">0</span></div>
+    <div class="stat alert"><span class="stat-label">منتجات قربت تخلص</span><span class="stat-value" id="lowStockCount">0</span></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="pos">🧾 الكاشير</button>
+  <button class="tab" data-tab="products">📦 المنتجات</button>
+  <button class="tab" data-tab="inventory">📊 المخزون</button>
+  <button class="tab" data-tab="sales">📈 المبيعات</button>
+</nav>
+
+<main>
+  <!-- ===== الكاشير ===== -->
+  <section id="tab-pos" class="panel active">
+    <div class="pos-grid">
+      <div class="pos-left">
+        <div class="search-box">
+          <input type="text" id="posSearch" placeholder="🔍 ابحث عن منتج بالاسم أو الباركود...">
+        </div>
+        <div id="productGrid" class="product-grid"></div>
+      </div>
+      <div class="pos-right">
+        <div class="cart card">
+          <h2>🛒 سلة البيع</h2>
+          <div id="cartItems" class="cart-items"></div>
+          <div class="cart-empty" id="cartEmpty">السلة فاضية — دوس على أي منتج عشان تضيفه</div>
+          <div class="totals">
+            <div class="row"><span>المجموع الفرعي</span><b id="subTotal">0 ج.م</b></div>
+            <div class="row"><span>الخصم (ج.م)</span><input type="number" id="discount" min="0" value="0" class="discount-input"></div>
+            <div class="row grand"><span>الإجمالي</span><b id="grandTotal">0 ج.م</b></div>
+          </div>
+          <div class="pay-methods">
+            <button class="pay active" data-pay="نقدي">💵 نقدي</button>
+            <button class="pay" data-pay="فيزا">💳 فيزا</button>
+            <button class="pay" data-pay="آجل">📒 آجل</button>
+          </div>
+          <button class="btn-primary big" id="checkoutBtn">✅ إتمام البيع</button>
+          <button class="btn-ghost" id="clearCartBtn">مسح السلة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== المنتجات ===== -->
+  <section id="tab-products" class="panel">
+    <div class="card">
+      <h2>➕ إضافة منتج جديد</h2>
+      <div class="form-grid">
+        <input type="text" id="pName" placeholder="اسم المنتج *">
+        <input type="number" id="pPrice" placeholder="السعر (ج.م) *" min="0" step="0.5">
+        <input type="number" id="pStock" placeholder="الكمية في المخزون *" min="0">
+        <input type="text" id="pBarcode" placeholder="الباركود (اختياري)">
+        <input type="text" id="pCategory" placeholder="الفئة (مثال: بقالة)">
+        <button class="btn-primary" id="addProductBtn">إضافة المنتج</button>
+      </div>
+      <p class="hint" id="editHint" style="display:none">✏️ بتعدل منتج — <button class="link-btn" id="cancelEditBtn">إلغاء التعديل</button></p>
+    </div>
+    <div class="card">
+      <div class="list-head">
+        <h2>📦 كل المنتجات (<span id="productsCount">0</span>)</h2>
+        <input type="text" id="productsSearch" placeholder="🔍 بحث في المنتجات...">
+      </div>
+      <div id="productsList" class="products-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== المخزون ===== -->
+  <section id="tab-inventory" class="panel">
+    <div class="card">
+      <h2>📊 حالة المخزون</h2>
+      <p class="hint">🔴 أقل من 5 = هيخلص • 🟠 أقل من 10 = قرب يخلص • 🟢 تمام</p>
+      <div id="inventoryList" class="inventory-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== المبيعات ===== -->
+  <section id="tab-sales" class="panel">
+    <div class="card">
+      <div class="list-head">
+        <h2>📈 سجل المبيعات</h2>
+        <input type="date" id="salesDate">
+      </div>
+      <div class="sales-summary">
+        <div class="stat"><span class="stat-label">إجمالي اليوم المختار</span><span class="stat-value" id="dayTotal">0 ج.م</span></div>
+        <div class="stat"><span class="stat-label">عدد الفواتير</span><span class="stat-value" id="dayCount">0</span></div>
+      </div>
+      <div id="salesList" class="sales-list"></div>
+    </div>
+    <div class="card danger-zone">
+      <h2>⚙️ بيانات النظام</h2>
+      <button class="btn-ghost" id="resetDemoBtn">🔄 استعادة البيانات التجريبية</button>
+      <button class="btn-danger" id="clearAllBtn">🗑️ مسح كل البيانات</button>
+      <p class="hint">البيانات محفوظة على جهازك بس (في المتصفح) — مفيش حاجة بتتبعت لحد.</p>
+    </div>
+  </section>
+</main>
+
+<!-- نافذة الفاتورة -->
+<div id="receiptModal" class="modal" style="display:none">
+  <div class="modal-box">
+    <h2>🧾 فاتورة بيع</h2>
+    <div id="receiptBody" class="receipt"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="printReceiptBtn">🖨️ طباعة</button>
+      <button class="btn-primary" id="waReceiptBtn">💬 واتساب</button>
+      <button class="btn-ghost" id="closeReceiptBtn">بيع جديد</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 عمرو رمضان — جميع الحقوق محفوظة</footer>
+<script src="app.js"></script>
+</body>
+</html>
