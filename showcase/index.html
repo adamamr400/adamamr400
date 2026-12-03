@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيقات المحلات | AMR — استعراض إعلاني</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0E1B33;--navy2:#12233F;--card:#16294D;--gold:#D4AF37;--gold2:#F0D878;--green:#25D366;--ink:#fff;--muted:#B9C4D8}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow-x:hidden;line-height:1.7}
+a{text-decoration:none;color:inherit}
+section{padding:64px 18px;max-width:980px;margin:0 auto;position:relative}
+h1{font-size:34px;line-height:1.35;font-weight:800}
+h2{font-size:27px;font-weight:800;line-height:1.4}
+h3{font-size:19px;font-weight:700}
+p{color:var(--muted);font-size:16px}
+.gold{color:var(--gold)}
+.center{text-align:center}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--gold),#B8912A);color:#0E1B33;font-weight:800;font-size:13px;padding:6px 16px;border-radius:30px;margin-bottom:14px}
+.badge.soon{background:#1E3A66;color:var(--gold2);border:1px solid var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.5)}50%{box-shadow:0 0 0 9px rgba(212,175,55,0)}}
+
+/* floating gold particles */
+.particle{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--gold2),transparent 70%);opacity:.55;animation:floaty 7s ease-in-out infinite;pointer-events:none}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-26px) rotate(20deg)}}
+
+/* HERO */
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px 18px 60px;background:radial-gradient(ellipse at 50% -10%,#1C3560 0%,var(--navy) 60%);position:relative;overflow:hidden}
+.hero .logo{font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:800;border:1px solid var(--gold);border-radius:40px;padding:7px 20px;margin-bottom:26px}
+.hero h1 span#heroWord{color:var(--gold);display:inline-block;transition:opacity .4s,transform .4s}
+.hero h1 span#heroWord.swap{opacity:0;transform:translateY(12px)}
+.hero p{max-width:560px;margin:16px auto 30px;font-size:17px}
+.counters{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:26px 0 34px}
+.counter{background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:14px 20px;min-width:110px}
+.counter b{display:block;font-size:30px;color:var(--gold);line-height:1.2}
+.counter span{font-size:13px;color:var(--muted)}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--gold),#B8912A);color:#0E1B33;font-weight:800;font-size:16px;padding:13px 28px;border-radius:40px;box-shadow:0 8px 24px rgba(212,175,55,.35);transition:transform .2s}
+.btn:active{transform:scale(.96)}
+.btn.wa{background:var(--green);color:#fff;box-shadow:0 8px 24px rgba(37,211,102,.3)}
+.btn.ghost{background:transparent;color:var(--gold2);border:1.5px solid var(--gold);box-shadow:none}
+.scroll-hint{position:absolute;bottom:22px;color:var(--muted);font-size:13px;animation:bob 1.8s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* app sections */
+.app-card{background:linear-gradient(180deg,var(--navy2),#0D1830);border:1px solid rgba(212,175,55,.22);border-radius:26px;padding:30px 20px 34px;margin-bottom:26px;overflow:hidden}
+.app-head{text-align:center;margin-bottom:26px}
+.app-head .num{font-size:13px;color:var(--gold);font-weight:800;letter-spacing:2px}
+.app-head h2{margin:6px 0 8px}
+.benefits{list-style:none;margin:22px auto 6px;max-width:520px}
+.benefits li{padding:9px 0 9px 34px;position:relative;font-size:16px;border-bottom:1px dashed rgba(255,255,255,.09)}
+.benefits li:last-child{border-bottom:none}
+.benefits li::before{content:"✓";position:absolute;right:0;top:9px;width:24px;height:24px;border-radius:50%;background:rgba(212,175,55,.18);color:var(--gold);font-weight:800;text-align:center;line-height:24px;font-size:13px}
+.price{text-align:center;margin:20px 0 6px}
+.price .big{font-size:30px;font-weight:800;color:var(--gold)}
+.price .per{color:var(--muted);font-size:15px}
+.price .or{color:var(--muted);font-size:14px;margin-top:2px}
+.cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+
+/* phone mockup */
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px}
+.phone{width:272px;flex-shrink:0;border:9px solid #05080F;border-radius:38px;background:#fff;color:#111;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.55),0 0 0 2px rgba(212,175,55,.35);position:relative}
+.phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:20px;background:#05080F;border-radius:0 0 14px 14px;z-index:5}
+.screen{padding:30px 12px 14px;min-height:430px;display:flex;flex-direction:column;background:#F4F6FA}
+.app-bar{background:var(--navy);color:#fff;font-weight:800;text-align:center;padding:10px;border-radius:12px;font-size:15px;margin-bottom:10px}
+.app-bar.goldbar{background:linear-gradient(135deg,var(--gold),#B8912A);color:#0E1B33}
+.prod-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.prod{background:#fff;border:2px solid #E3E8F0;border-radius:12px;padding:12px 4px;text-align:center;font-size:13px;font-weight:700;transition:all .3s}
+.prod b{display:block;color:#0E7A3D;margin-top:4px;font-size:13px}
+.prod.hit{border-color:var(--gold);background:#FFF8E1;transform:scale(1.07);box-shadow:0 6px 14px rgba(212,175,55,.35)}
+.cart-box{background:#fff;border-radius:12px;padding:10px 12px;border:2px solid #E3E8F0}
+.cart-line{display:none;justify-content:space-between;font-size:13px;padding:5px 0;color:#333}
+.cart-line.show{display:flex;animation:pop .35s ease}
+.cart-line.disc{color:#C0392B}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.total{display:flex;justify-content:space-between;border-top:2px dashed #D5DCE8;margin-top:6px;padding-top:8px;font-weight:800;font-size:15px}
+.total b{color:#0E7A3D;font-size:18px}
+.pay-btn{margin-top:10px;background:#0E7A3D;color:#fff;text-align:center;font-weight:800;padding:9px;border-radius:10px;font-size:14px;transition:background .3s}
+.pay-btn.done{background:var(--gold);color:#0E1B33}
+.receipt-slot{position:relative;height:0;overflow:visible}
+.receipt{position:absolute;top:-8px;right:8px;left:8px;background:#fff;color:#222;font-size:12px;border:1px dashed #999;border-radius:8px;padding:10px 12px;transform:translateY(-130%);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .4s;box-shadow:0 10px 20px rgba(0,0,0,.25);z-index:4}
+.receipt.printed{transform:translateY(0);opacity:1}
+.receipt b{color:#0E7A3D}
+.receipt .r-title{text-align:center;font-weight:800;border-bottom:1px dashed #bbb;padding-bottom:5px;margin-bottom:6px}
+.receipt .r-row{display:flex;justify-content:space-between;padding:2px 0}
+
+/* QR menu mockup */
+.dish{background:#fff;border:2px solid #E3E8F0;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;transition:all .3s}
+.dish b{color:#0E7A3D}
+.dish .add{width:26px;height:26px;border-radius:50%;background:#EAF3EC;color:#0E7A3D;text-align:center;line-height:26px;font-size:17px;font-weight:800;flex-shrink:0;margin-right:8px}
+.dish.hit{border-color:var(--gold);background:#FFF8E1;transform:scale(1.04)}
+.dish.hit .add{background:var(--gold);color:#0E1B33;transform:scale(1.2)}
+.qr-cart{background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-top:2px}
+.qr-cart .count{background:var(--gold);color:#0E1B33;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.send-btn{margin-top:10px;background:var(--green);color:#fff;text-align:center;font-weight:800;padding:11px;border-radius:12px;font-size:15px;transition:transform .3s,box-shadow .3s}
+.send-btn.go{animation:sendpulse .8s infinite}
+@keyframes sendpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,.5)}50%{transform:scale(1.04);box-shadow:0 0 0 10px rgba(37,211,102,0)}}
+.qr-tag{text-align:center;font-size:12px;color:#888;margin-top:10px}
+.qr-tag .qrbox{display:inline-block;width:64px;height:64px;background:#fff;border:3px solid var(--navy);border-radius:10px;margin:6px auto 2px;padding:5px}
+.admin-panel{width:100%;max-width:340px;background:#101F3C;border:1px solid rgba(212,175,55,.4);border-radius:18px;padding:16px}
+.admin-title{font-weight:800;font-size:15px;margin-bottom:10px;color:var(--gold2)}
+.order-card{background:#fff;color:#222;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(-18px) scale(.94);transition:all .6s cubic-bezier(.2,.9,.3,1.2)}
+.order-card.arrive{opacity:1;transform:none}
+.order-card .status{display:inline-block;background:#FFF3CD;color:#8A6D00;font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;margin-right:6px}
+.order-card .status.prep{background:#D4EDDA;color:#155724}
+.order-card .o-row{display:flex;justify-content:space-between;padding:2px 0}
+.wa-note{display:none;margin-top:10px;background:rgba(37,211,102,.15);border:1px solid rgba(37,211,102,.5);color:#7BE3A8;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+.wa-note.show{display:block;animation:pop .4s ease}
+.admin-empty{color:var(--muted);font-size:13px;text-align:center;padding:8px 0}
+
+/* workshop coming soon */
+.soon-wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+.soon-phone{width:240px;height:330px;border:9px solid #05080F;border-radius:34px;background:#12233F;position:relative;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.5),0 0 0 2px rgba(212,175,55,.35)}
+.soon-phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:100px;height:18px;background:#05080F;border-radius:0 0 12px 12px;z-index:3}
+.skel{margin:44px 16px 0}
+.skel .bar{height:14px;border-radius:8px;margin-bottom:12px;background:linear-gradient(90deg,#1E3A66 25%,#2C4E82 50%,#1E3A66 75%);background-size:200% 100%;animation:shimmer 1.6s infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.wrench{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);animation:wobble 2.4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:translateX(-50%) rotate(-8deg)}50%{transform:translateX(-50%) rotate(10deg)}}
+.soon-phone .soon-tag{position:absolute;top:60px;right:0;left:0;text-align:center;color:var(--gold2);font-weight:800;font-size:15px}
+
+/* bundle */
+.bundle{background:linear-gradient(135deg,#1A2F55,#0E1B33);border:2px solid var(--gold);border-radius:26px;padding:34px 22px;text-align:center;position:relative;overflow:hidden}
+.bundle::after{content:"الأفضل";position:absolute;top:16px;left:-34px;background:var(--gold);color:#0E1B33;font-weight:800;font-size:12px;padding:5px 40px;transform:rotate(-45deg)}
+.bundle .big{font-size:34px;font-weight:800;color:var(--gold)}
+.bundle .save{display:inline-block;background:rgba(37,211,102,.15);color:#7BE3A8;border:1px solid rgba(37,211,102,.5);border-radius:20px;padding:4px 14px;font-size:13px;font-weight:800;margin-top:8px}
+footer{background:#081120;text-align:center;padding:40px 18px 50px}
+footer .wa-big{display:inline-block;background:var(--green);color:#fff;font-weight:800;font-size:18px;padding:15px 34px;border-radius:40px;box-shadow:0 10px 26px rgba(37,211,102,.35);margin:14px 0 18px}
+footer p{font-size:14px}
+@media(min-width:760px){
+  h1{font-size:44px}
+  .stage{flex-direction:row;justify-content:center;align-items:flex-start;gap:34px}
+  .soon-wrap{flex-direction:row;justify-content:center;align-items:center;gap:40px}
+  .benefits{margin:22px 0 6px}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="particle" style="width:90px;height:90px;top:12%;right:8%"></div>
+  <div class="particle" style="width:50px;height:50px;top:60%;right:16%;animation-delay:1.2s"></div>
+  <div class="particle" style="width:70px;height:70px;top:30%;left:6%;animation-delay:2s"></div>
+  <div class="particle" style="width:36px;height:36px;top:74%;left:20%;animation-delay:.6s"></div>
+  <div class="logo">AMR • تطبيقات المحلات</div>
+  <h1>شغّل محلّك من موبايلك<br><span id="heroWord">بكاشير ذكي</span></h1>
+  <p>تطبيقات جاهزة للمحلات والمطاعم والكافيهات وورش الصيانة — تصميم فاخر، شغل سريع، ودعم على واتساب.</p>
+  <div class="counters">
+    <div class="counter"><b><span class="count" data-to="3">0</span></b><span>تطبيقات جاهزة الآن</span></div>
+    <div class="counter"><b><span class="count" data-to="18">0</span></b><span>صنف في منيو الديمو</span></div>
+    <div class="counter"><b><span class="count" data-to="12">0</span></b><span>منتج في كاشير الديمو</span></div>
+    <div class="counter"><b><span class="count" data-to="10">0</span></b><span>طلب صيانة في ورشة الديمو</span></div>
+  </div>
+  <div class="hero-cta">
+    <a class="btn" href="#cashier">شوف التطبيقات ↓</a>
+    <a class="btn wa" href="https://wa.me/201222831901?text=مرحباً، أريد الاستفسار عن تطبيقات المحلات">💬 واتساب 01222831901</a>
+  </div>
+  <div class="scroll-hint">اسحب لتحت وشوف العرض المتحرك ↓</div>
+</header>
+
+<!-- 1) CASHIER -->
+<section id="cashier">
+  <div class="app-card reveal">
+    <div class="app-head">
+      <div class="num">التطبيق الأول • 01</div>
+      <span class="badge">الأكثر مبيعاً للمحلات</span>
+      <h2>🧾 نظام الكاشير والمخزون</h2>
+      <p>كاشير كامل لمحلّك: بيع، مخزون، تقارير، وإيصالات — كل ده من شاشة واحدة.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="screen">
+          <div class="app-bar">🧾 الكاشير — محل البقالة</div>
+          <div class="prod-grid">
+            <div class="prod" id="cp1">🍚 أرز 1ك<b>45 ج</b></div>
+            <div class="prod" id="cp2">🛢️ زيت 1ل<b>120 ج</b></div>
+            <div class="prod" id="cp3">🍬 سكر 1ك<b>45 ج</b></div>
+          </div>
+          <div class="cart-box">
+            <div class="cart-line" id="cl1"><span>أرز 1ك × 1</span><span>45 ج</span></div>
+            <div class="cart-line" id="cl2"><span>زيت 1ل × 1</span><span>120 ج</span></div>
+            <div class="cart-line" id="cl3"><span>سكر 1ك × 1</span><span>45 ج</span></div>
+            <div class="cart-line disc" id="cld"><span>خصم</span><span>-10 ج</span></div>
+            <div class="total"><span>الإجمالي</span><b id="ctotal">0 ج</b></div>
+            <div class="pay-btn" id="cpay">💵 دفع نقدي</div>
+          </div>
+          <div class="receipt-slot">
+            <div class="receipt" id="creceipt">
+              <div class="r-title">🧾 إيصال بيع — محل البقالة</div>
+              <div class="r-row"><span>أرز 1ك</span><span>45 ج</span></div>
+              <div class="r-row"><span>زيت 1ل</span><span>120 ج</span></div>
+              <div class="r-row"><span>سكر 1ك</span><span>45 ج</span></div>
+              <div class="r-row"><span>خصم</span><span>-10 ج</span></div>
+              <div class="r-row" style="border-top:1px dashed #bbb;margin-top:4px;padding-top:5px;font-weight:800"><span>الإجمالي</span><b>200 ج ✓ تم الدفع</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="benefits">
+        <li>بيع سريع: بحث وباركود، وسلة بكميات وخصم</li>
+        <li>دفع نقدي أو فيزا أو آجل — زي ما زبونك يحب</li>
+        <li>المخزون بينقص لوحده مع كل عملية بيع</li>
+        <li>تنبيه لما صنف يقرب يخلص، وتقرير مبيعات يومي</li>
+        <li>إيصال مطبوع أو على واتساب الزبون بضغطة واحدة</li>
+      </ul>
+    </div>
+    <div class="price">
+      <div><span class="big">500 ج</span> <span class="per">/ شهر</span></div>
+      <div class="or">أو 7,500 ج مرة واحدة وتملكه للأبد</div>
+    </div>
+    <div class="cta-row">
+      <a class="btn wa" href="https://wa.me/201222831901?text=مرحباً، أريد الاشتراك في نظام الكاشير والمخزون">💬 اطلب الكاشير واتساب</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2) QR MENU -->
+<section id="qrmenu">
+  <div class="app-card reveal">
+    <div class="app-head">
+      <div class="num">التطبيق الثاني • 02</div>
+      <span class="badge">للمطاعم والكافيهات</span>
+      <h2>📱 منيو QR للمطاعم والكافيهات</h2>
+      <p>زبونك يمسح الكود، يطلب من موبايله، والطلب يوصلك على واتساب — من غير ما حد يستنى الجرسون.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="screen">
+          <div class="app-bar goldbar">🍽️ مطعم وكافيه الدار</div>
+          <div class="dish" id="qd1"><span>🥙 شاورما فراخ <b>95 ج</b></span><span class="add">+</span></div>
+          <div class="dish" id="qd2"><span>🍕 بيتزا خضار <b>240 ج</b></span><span class="add">+</span></div>
+          <div class="dish" id="qd3"><span>🥤 عصير مانجو <b>40 ج</b></span><span class="add">+</span></div>
+          <div class="qr-cart"><span>🛒 السلة <span class="count" id="qcount">0</span></span><b id="qtotal">0 ج</b></div>
+          <div class="send-btn" id="qsend">إرسال الطلب — طاولة 5</div>
+          <div class="qr-tag">
+            <div class="qrbox">
+              <svg viewBox="0 0 64 64" width="54" height="54"><rect width="64" height="64" fill="#fff"/><g fill="#0E1B33"><rect x="4" y="4" width="18" height="18"/><rect x="8" y="8" width="10" height="10" fill="#fff"/><rect x="11" y="11" width="4" height="4"/><rect x="42" y="4" width="18" height="18"/><rect x="46" y="8" width="10" height="10" fill="#fff"/><rect x="49" y="11" width="4" height="4"/><rect x="4" y="42" width="18" height="18"/><rect x="8" y="46" width="10" height="10" fill="#fff"/><rect x="11" y="49" width="4" height="4"/><rect x="26" y="4" width="4" height="4"/><rect x="34" y="10" width="4" height="4"/><rect x="26" y="14" width="8" height="4"/><rect x="26" y="26" width="4" height="8"/><rect x="34" y="26" width="8" height="4"/><rect x="46" y="26" width="4" height="4"/><rect x="54" y="30" width="6" height="4"/><rect x="26" y="38" width="4" height="4"/><rect x="38" y="38" width="4" height="8"/><rect x="46" y="42" width="8" height="4"/><rect x="56" y="46" width="4" height="4"/><rect x="26" y="50" width="8" height="4"/><rect x="38" y="50" width="4" height="4"/><rect x="46" y="54" width="4" height="6"/><rect x="56" y="54" width="4" height="6"/></g></svg>
+            </div>
+            امسح الكود واطلب من موبايلك
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:380px">
+        <div class="admin-panel">
+          <div class="admin-title">📋 لوحة المطعم — الطلبات الواصلة</div>
+          <div class="admin-empty" id="qempty">بانتظار أول طلب…</div>
+          <div class="order-card" id="qorder">
+            <div class="o-row"><span>طلب <b>#1042</b> — طاولة 5</span><span class="status" id="qstatus">جديد</span></div>
+            <div class="o-row"><span>شاورما + بيتزا + عصير</span><b id="qorderTotal">375 ج</b></div>
+          </div>
+          <div class="wa-note" id="qwa">📱 وصل الطلب على واتساب المطعم ✓</div>
+        </div>
+        <ul class="benefits" style="margin:0">
+          <li>منيو بصور وأسعار وبحث — 18 صنف في 6 أقسام</li>
+          <li>الزبون يطلب من الطاولة، والطلب يوصلك واتساب</li>
+          <li>لوحة تحكم: حالة الطلب من جديد لحد التجهيز</li>
+          <li>كود QR جاهز يتطبع ويتحط على كل طاولة</li>
+        </ul>
+      </div>
+    </div>
+    <div class="price">
+      <div><span class="big">300 ج</span> <span class="per">/ شهر</span></div>
+      <div class="or">أو 3,000 ج مرة واحدة وتملكه للأبد</div>
+    </div>
+    <div class="cta-row">
+      <a class="btn" href="https://adamamr400.github.io/adamamr400/qr-menu/" target="_blank" rel="noopener">▶ جرّب الديمو بنفسك</a>
+      <a class="btn wa" href="https://wa.me/201222831901?text=مرحباً، أريد الاشتراك في منيو QR للمطاعم والكافيهات">💬 اطلب المنيو واتساب</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3) REPAIR WORKSHOP — LIVE -->
+<section id="workshop">
+  <div class="app-card reveal">
+    <div class="app-head">
+      <div class="num">التطبيق الثالث • 03</div>
+      <span class="badge">✅ جاهز الآن</span>
+      <h2>🔧 نظام ورشة صيانة موبايلات</h2>
+      <p>استلم الجهاز، تابع حالته، وبلّغ الزبون لما يجهز — من غير ورق ولا نسيان.</p>
+    </div>
+    <div class="soon-wrap">
+      <div class="soon-phone">
+        <div class="soon-tag">ورشة النور لصيانة الموبايلات</div>
+        <div class="skel">
+          <div class="bar" style="width:85%"></div>
+          <div class="bar" style="width:65%"></div>
+          <div class="bar" style="width:75%"></div>
+          <div class="bar" style="width:50%"></div>
+        </div>
+        <div class="wrench">
+          <svg width="86" height="86" viewBox="0 0 100 100"><g fill="none" stroke="#D4AF37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M78 12a20 20 0 0 0-24 24L30 60l-8 4 4-8 24-24A20 20 0 0 0 28 8l14 6-4 10 10-4z" fill="#D4AF37" stroke="none"/><circle cx="74" cy="78" r="12"/><path d="M66 70 40 44"/></g></svg>
+        </div>
+      </div>
+      <ul class="benefits" style="margin:0">
+        <li>استلام جهاز جديد برقم طلب وبيانات الزبون</li>
+        <li>تتبع الحالة: فحص ← إصلاح ← جاهز ← تسليم</li>
+        <li>رسالة "جهازك جاهز 📱" توصل للزبون واتساب</li>
+        <li>مخزون قطع الغيار مع تنبيه النقص</li>
+      </ul>
+    </div>
+    <div class="cta-row">
+      <a class="btn" href="https://adamamr400.github.io/adamamr400/repair-workshop/" target="_blank" rel="noopener">▶ جرّب الديمو بنفسك</a>
+      <a class="btn wa" href="https://wa.me/201222831901?text=مرحباً، أريد الاشتراك في نظام ورشة صيانة الموبايلات">💬 اطلب الورشة واتساب</a>
+    </div>
+  </div>
+</section>
+
+<!-- BUNDLE -->
+<section id="bundle">
+  <div class="bundle reveal">
+    <span class="badge">عرض الباقة</span>
+    <h2>الكاشير + المنيو معاً</h2>
+    <p style="margin:8px auto 14px;max-width:480px">خد التطبيقين بخصم — كاشير لمحلّك ومنيو لمطعمك، بحساب واحد وطلب واحد.</p>
+    <div><span class="big">700 ج</span> <span class="per" style="color:var(--muted)">/ شهر</span></div>
+    <div style="color:var(--muted);margin-top:4px">أو 9,000 ج مرة واحدة</div>
+    <div><span class="save">وفّر 100 ج كل شهر ✓</span></div>
+    <div class="cta-row" style="margin-top:24px">
+      <a class="btn wa" href="https://wa.me/201222831901?text=مرحباً، أريد عرض الباقة: الكاشير + منيو QR معاً">💬 اطلب الباقة واتساب</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3 style="margin-bottom:6px">جاهز تطوّر شغلك؟</h3>
+  <p>كلمنا واتساب وهنركّبلك التطبيق على محلّك في نفس اليوم.</p>
+  <a class="wa-big" href="https://wa.me/201222831901?text=مرحباً، أريد الاستفسار عن تطبيقات المحلات">💬 واتساب 01222831901</a>
+  <p style="font-size:12px;color:#6B7A94">AMR • تطبيقات المحلات — تصميم وتطوير: عمرو رمضان</p>
+  <p style="font-size:13px;color:var(--gold);border-top:1px solid rgba(212,175,55,.35);padding-top:16px;margin-top:18px">AMR © — © 2026 عمرو رمضان — جميع الحقوق محفوظة. يُمنع نسخ أو إعادة استخدام التصميم أو الكود بدون إذن كتابي.</p>
+</footer>
+
+<script>
+/* ---------- hero rotating word ---------- */
+var heroWords=["بكاشير ذكي","بمنيو QR","بورشتك على موبايلك"];
+var hw=document.getElementById("heroWord"), hi=0;
+setInterval(function(){
+  hw.classList.add("swap");
+  setTimeout(function(){
+    hi=(hi+1)%heroWords.length;
+    hw.textContent=heroWords[hi];
+    hw.classList.remove("swap");
+  },400);
+},3200);
+
+/* ---------- animated counters ---------- */
+function animateCount(el){
+  var to=+el.getAttribute("data-to"), t0=null, dur=1200;
+  function step(ts){
+    if(!t0)t0=ts;
+    var p=Math.min((ts-t0)/dur,1);
+    el.textContent=Math.round(to*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+var counted=false;
+function startCounters(){ if(counted)return; counted=true;
+  document.querySelectorAll(".count").forEach(animateCount);
+}
+window.addEventListener("load",function(){ setTimeout(startCounters,400); });
+
+/* ---------- scroll reveal ---------- */
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("visible"); io.unobserve(e.target); } });
+},{threshold:.15});
+document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+/* ---------- CASHIER demo loop ---------- */
+var cTotal=document.getElementById("ctotal"),
+    cPay=document.getElementById("cpay"),
+    cReceipt=document.getElementById("creceipt");
+function cashierReset(){
+  ["cp1","cp2","cp3"].forEach(function(id){document.getElementById(id).classList.remove("hit")});
+  ["cl1","cl2","cl3","cld"].forEach(function(id){document.getElementById(id).classList.remove("show")});
+  cTotal.textContent="0 ج"; cPay.textContent="💵 دفع نقدي"; cPay.classList.remove("done");
+  cReceipt.classList.remove("printed");
+}
+function cashierLoop(){
+  cashierReset();
+  setTimeout(function(){ document.getElementById("cp1").classList.add("hit"); document.getElementById("cl1").classList.add("show"); cTotal.textContent="45 ج"; },900);
+  setTimeout(function(){ document.getElementById("cp2").classList.add("hit"); document.getElementById("cl2").classList.add("show"); cTotal.textContent="165 ج"; },2100);
+  setTimeout(function(){ document.getElementById("cp3").classList.add("hit"); document.getElementById("cl3").classList.add("show"); cTotal.textContent="210 ج"; },3300);
+  setTimeout(function(){ document.getElementById("cld").classList.add("show"); cTotal.textContent="200 ج"; },4500);
+  setTimeout(function(){ cPay.textContent="✓ تم الدفع نقداً"; cPay.classList.add("done"); },5700);
+  setTimeout(function(){ cReceipt.classList.add("printed"); },6800);
+  setTimeout(cashierLoop,10800);
+}
+cashierLoop();
+
+/* ---------- QR MENU demo loop ---------- */
+var qCount=document.getElementById("qcount"),
+    qTotal=document.getElementById("qtotal"),
+    qSend=document.getElementById("qsend"),
+    qOrder=document.getElementById("qorder"),
+    qEmpty=document.getElementById("qempty"),
+    qStatus=document.getElementById("qstatus"),
+    qWa=document.getElementById("qwa"),
+    qOrderTotal=document.getElementById("qorderTotal");
+function qrReset(){
+  ["qd1","qd2","qd3"].forEach(function(id){document.getElementById(id).classList.remove("hit")});
+  qCount.textContent="0"; qTotal.textContent="0 ج";
+  qSend.classList.remove("go");
+  qOrder.classList.remove("arrive");
+  qWa.classList.remove("show");
+  qEmpty.style.display="block";
+  qStatus.textContent="جديد"; qStatus.classList.remove("prep");
+}
+function qrLoop(){
+  qrReset();
+  setTimeout(function(){ document.getElementById("qd1").classList.add("hit"); qCount.textContent="1"; qTotal.textContent="95 ج"; },900);
+  setTimeout(function(){ document.getElementById("qd2").classList.add("hit"); qCount.textContent="2"; qTotal.textContent="335 ج"; },2100);
+  setTimeout(function(){ document.getElementById("qd3").classList.add("hit"); qCount.textContent="3"; qTotal.textContent="375 ج"; qOrderTotal.textContent="375 ج"; },3300);
+  setTimeout(function(){ qSend.classList.add("go"); },4500);
+  setTimeout(function(){
+    qSend.classList.remove("go");
+    qEmpty.style.display="none";
+    qOrder.classList.add("arrive");
+  },5600);
+  setTimeout(function(){ qStatus.textContent="قيد التحضير"; qStatus.classList.add("prep"); qWa.classList.add("show"); },7200);
+  setTimeout(qrLoop,11800);
+}
+qrLoop();
+</script>
+</body>
+</html>
