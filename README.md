@@ -49,6 +49,12 @@ Turn any video into a WhatsApp voice sticker — trim it to 5 seconds, keep the 
 ### 🎬 [Video Studio](https://adamamr400.github.io/adamamr400/video-studio/)
 Your own video & motion-graphics studio in the browser — type an idea, it breaks it into scenes, pick from 12 cinematic styles and 6 effects, add AI backgrounds (Pollinations or Nano Banana), record your own voiceover per scene (it plays in the preview and is mixed into the exported video), preview and export. Free, no account, no API key. Open source, 100% in the browser.
 
+### 🍽️ [QR Menu](https://adamamr400.github.io/adamamr400/qr-menu/)
+Customer scans a QR code, orders from the table, and the order reaches the restaurant on WhatsApp. Categories, cart, admin orders dashboard, Excel import. Pure HTML/CSS/JS, runs fully in the browser.
+
+### 🔧 [Repair Workshop](https://adamamr400.github.io/adamamr400/repair-workshop/)
+Job intake, status tracking to delivery, "device ready" WhatsApp message to the customer, parts stock with low-stock warnings. Pure HTML/CSS/JS, runs fully in the browser.
+
 ### 📺 [IPTV Subscriptions Store](https://muse.ai/s/mwq-shtrkt-iptv-cg6xzxmixpbxs3xm/f4aNfIg-EtiVg1ev2eGanK0y9h4LqO9f1spVKi2BXus)
 Arabic RTL storefront for Lava & Wink subscriptions — 4K / Full HD, cinematic showcase, one-tap WhatsApp ordering. Real customers, real orders, every day.
 
