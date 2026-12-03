@@ -320,6 +320,185 @@ $('clearAllBtn').addEventListener('click', () => {
   cart = []; saveDB(); renderAll();
 });
 
+// ---------- استيراد من إكسيل / CSV ----------
+// بيقرأ ملف .xlsx (عن طريق SheetJS من CDN) أو .csv، ويدخّل المنتجات من غير ما يمسح الموجود.
+// الأعمدة بتتكتشف لوحدها بالعربي أو الإنجليزي. المعاينة قبل الحفظ إجبارية.
+const IMPORT_ALIASES = {
+  name:     ['الاسم', 'اسم المنتج', 'اسم الصنف', 'المنتج', 'الصنف', 'name', 'product', 'item'],
+  price:    ['السعر', 'سعر', 'price'],
+  qty:      ['الكمية', 'الكمية في المخزون', 'quantity', 'المخزون', 'stock', 'qty'],
+  category: ['الفئة', 'التصنيف', 'category', 'القسم', 'cat'],
+  barcode:  ['الباركود', 'باركود', 'barcode'],
+  desc:     ['الوصف', 'description', 'وصف'],
+};
+function normHeader(h) { return String(h || '').replace(/\uFEFF/g, '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function toNum(v) {
+  if (v === null || v === undefined) return NaN;
+  let s = String(v).trim()
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[٬,]/g, '').replace(/ج\.?م|جنيه/g, '').trim();
+  if (s === '') return NaN;
+  const n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+function parseCSV(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = ''; rows.push(row); row = [];
+    } else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function mapColumns(headers) {
+  const map = {};
+  (headers || []).forEach((h, i) => {
+    const n = normHeader(h);
+    for (const field in IMPORT_ALIASES) {
+      if (IMPORT_ALIASES[field].includes(n) && !(field in map)) map[field] = i;
+    }
+  });
+  return map;
+}
+function rowsToItems(rows) {
+  const headers = rows[0] || [];
+  const map = mapColumns(headers);
+  if (!('name' in map) || !('price' in map)) return { error: 'missing-columns', map };
+  const valid = [];
+  let skipped = 0;
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    if (!row || row.every(c => String(c == null ? '' : c).trim() === '')) continue;
+    const name = String(row[map.name] == null ? '' : row[map.name]).trim();
+    const price = toNum(row[map.price]);
+    if (!name || !(price >= 0)) { skipped++; continue; }
+    const item = { name, price };
+    if ('qty' in map) { const q = toNum(row[map.qty]); if (isFinite(q)) item.qty = Math.max(0, Math.round(q)); }
+    if ('category' in map) { const c = String(row[map.category] == null ? '' : row[map.category]).trim(); if (c) item.category = c; }
+    if ('barcode' in map) { const b = String(row[map.barcode] == null ? '' : row[map.barcode]).trim(); if (b) item.barcode = b; }
+    if ('desc' in map) { const d = String(row[map.desc] == null ? '' : row[map.desc]).trim(); if (d) item.desc = d; }
+    valid.push(item);
+  }
+  return { valid, skipped, map };
+}
+function loadXLSX() {
+  return new Promise((resolve, reject) => {
+    if (window.XLSX) return resolve(window.XLSX);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => resolve(window.XLSX);
+    s.onerror = () => reject(new Error('cdn'));
+    document.head.appendChild(s);
+    setTimeout(() => { if (!window.XLSX) reject(new Error('timeout')); }, 15000);
+  });
+}
+async function readImportFile(file) {
+  const name = (file.name || '').toLowerCase();
+  if (name.endsWith('.csv')) return parseCSV(await file.text());
+  if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+    const XLSX = await loadXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  }
+  throw new Error('نوع الملف غير مدعوم — اختار ملف .xlsx أو .csv');
+}
+function escHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function previewHTML(items) {
+  const rows = items.slice(0, 10).map(it =>
+    `<tr><td>${escHtml(it.name)}</td><td>${it.price}</td><td>${it.qty !== undefined ? it.qty : '—'}</td></tr>`).join('');
+  return `<table><thead><tr><th>الاسم</th><th>السعر</th><th>الكمية</th></tr></thead><tbody>${rows}</tbody></table>` +
+    (items.length > 10 ? `<p class="hint">…و ${items.length - 10} منتج كمان</p>` : '');
+}
+let pendingImport = null;
+function showImportError(msg) {
+  $('importSummary').textContent = '';
+  $('importPreview').innerHTML = '';
+  const el = $('importError');
+  el.textContent = '❌ ' + msg;
+  el.style.display = 'block';
+  $('confirmImportBtn').style.display = 'none';
+  $('importModal').style.display = 'flex';
+}
+function applyImport(items) {
+  let added = 0, updated = 0;
+  items.forEach(it => {
+    const ex = db.products.find(p => p.name.trim().toLowerCase() === it.name.toLowerCase());
+    if (ex) {
+      ex.price = it.price;
+      if (it.qty !== undefined) ex.stock = it.qty;
+      if (it.category) ex.category = it.category;
+      if (it.barcode !== undefined) ex.barcode = it.barcode;
+      updated++;
+    } else {
+      db.products.push({
+        id: Date.now() + added, name: it.name, price: it.price,
+        stock: it.qty !== undefined ? it.qty : 0,
+        barcode: it.barcode || '', category: it.category || 'عام'
+      });
+      added++;
+    }
+  });
+  saveDB(); renderAll();
+  return { added, updated };
+}
+function downloadTemplate() {
+  const csv = '\uFEFF' + 'الاسم,السعر,الكمية,الفئة,الباركود\nأرز 5 كجم,180,24,بقالة,6221001\nسكر 1 كجم,35,40,بقالة,6221002\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'نموذج-منتجات.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('importFileBtn').addEventListener('click', () => $('importFileInput').click());
+$('downloadTemplateBtn').addEventListener('click', downloadTemplate);
+$('importFileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const rows = await readImportFile(file);
+    const res = rowsToItems(rows);
+    if (res.error === 'missing-columns') {
+      showImportError('الأعمدة مش واضحة — الملف لازم يحتوي على عمود "الاسم" وعمود "السعر". الأعمدة المتاحة: الاسم / name، السعر / price، الكمية / quantity، الفئة أو التصنيف / category، الباركود / barcode، الوصف / description.');
+      return;
+    }
+    if (!res.valid.length) {
+      showImportError('مفيش صفوف صالحة في الملف — تأكد إن كل صف فيه اسم وسعر صحيح.');
+      return;
+    }
+    pendingImport = res.valid;
+    $('importSummary').textContent = `✅ ${res.valid.length} صف صالح` + (res.skipped ? ` • ⏭️ ${res.skipped} صف اتخطى (من غير اسم أو سعر)` : '');
+    $('importPreview').innerHTML = previewHTML(res.valid);
+    $('importError').style.display = 'none';
+    $('confirmImportBtn').style.display = '';
+    $('importModal').style.display = 'flex';
+  } catch (err) {
+    showImportError(err.message === 'cdn' || err.message === 'timeout'
+      ? 'تعذر تحميل مكتبة الإكسيل — تحقق من الإنترنت وحاول تاني، أو جرّب ملف CSV.'
+      : (err.message || 'حصل خطأ أثناء قراءة الملف'));
+  }
+});
+$('confirmImportBtn').addEventListener('click', () => {
+  if (!pendingImport) return;
+  const r = applyImport(pendingImport);
+  pendingImport = null;
+  $('importModal').style.display = 'none';
+  alert(`✅ تم الاستيراد: ${r.added} منتج جديد • ${r.updated} منتج اتحدث`);
+});
+$('cancelImportBtn').addEventListener('click', () => { pendingImport = null; $('importModal').style.display = 'none'; });
+
 // ---------- رسم الكل ----------
 function renderAll() {
   renderStats(); renderProductGrid(); renderCart(); renderProducts(); renderInventory(); renderSales();

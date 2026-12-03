@@ -88,6 +88,16 @@
       </div>
       <p class="hint" id="editHint" style="display:none">✏️ بتعدل منتج — <button class="link-btn" id="cancelEditBtn">إلغاء التعديل</button></p>
     </div>
+    <div class="card import-box">
+      <h2>📥 استيراد من إكسيل</h2>
+      <p class="hint">عندك قائمة منتجات في إكسيل من سيستمك القديم؟ استوردها هنا — المنتج اللي اسمه موجود هيتحدث سعره وكميته، والجديد هيتضاف. الموجود مبيتمسحش.</p>
+      <div class="import-actions">
+        <button class="btn-primary" id="importFileBtn">📂 اختيار ملف إكسيل / CSV</button>
+        <button class="btn-ghost" id="downloadTemplateBtn">⬇️ تحميل نموذج إكسيل</button>
+        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none">
+      </div>
+      <p class="hint">الأعمدة المطلوبة: الاسم، السعر — واختياري: الكمية، الفئة، الباركود.</p>
+    </div>
     <div class="card">
       <div class="list-head">
         <h2>📦 كل المنتجات (<span id="productsCount">0</span>)</h2>
@@ -137,6 +147,20 @@
       <button class="btn-primary" id="printReceiptBtn">🖨️ طباعة</button>
       <button class="btn-primary" id="waReceiptBtn">💬 واتساب</button>
       <button class="btn-ghost" id="closeReceiptBtn">بيع جديد</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة معاينة الاستيراد -->
+<div id="importModal" class="modal" style="display:none">
+  <div class="modal-box">
+    <h2>📥 معاينة الاستيراد</h2>
+    <p id="importSummary" class="hint"></p>
+    <div id="importPreview" class="import-preview"></div>
+    <p id="importError" style="display:none;color:#b3261e;font-size:14px"></p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="confirmImportBtn">✅ تأكيد الاستيراد</button>
+      <button class="btn-ghost" id="cancelImportBtn">إلغاء</button>
     </div>
   </div>
 </div>
