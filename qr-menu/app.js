@@ -40,7 +40,9 @@ const STATUS = {
   "done":      {label:"✔️ تم التسليم",   cls:"done",      next:null,        nextLabel:null}
 };
 
-const LS = {menu:"qrmenu_menu_v1", orders:"qrmenu_orders_v1", cart:"qrmenu_cart_v1", table:"qrmenu_table_v1"};
+const LS = {menu:"qrmenu_menu_v1", orders:"qrmenu_orders_v1", cart:"qrmenu_cart_v1", table:"qrmenu_table_v1", whatsapp:"qrmenu_whatsapp_v1"};
+
+let restaurantWhatsApp = load(LS.whatsapp, ""); // رقم واتساب المطعم لاستقبال الطلبات (بصيغة دولية من غير +، مثال: 201xxxxxxxxx)
 
 let menu = load(LS.menu, null) || structuredClone(DEFAULT_MENU);
 let orders = load(LS.orders, []);
@@ -58,6 +60,35 @@ function saveAll(){ save(LS.menu, menu); save(LS.orders, orders); save(LS.cart, 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => n.toLocaleString("ar-EG") + " ج.م";
 const todayStr = () => new Date().toISOString().slice(0,10);
+
+/* ---------- واتساب المطعم ---------- */
+function normalizeWhatsApp(raw){
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "20" + d.slice(1); // رقم مصري يبدأ بـ 01 → 201
+  return d;
+}
+function buildOrderWhatsAppText(order){
+  const lines = [`طلب جديد 🍽️ مطعم وكافيه الدار`, `ترابيزة ${order.table} • طلب #${order.num}`, ``];
+  order.items.forEach(i => lines.push(`• ${i.name} × ${i.qty} — ${i.price * i.qty} ج.م`));
+  lines.push(``, `الإجمالي: ${order.total} ج.م`);
+  if (order.notes) lines.push(`ملاحظات: ${order.notes}`);
+  return lines.join("\n");
+}
+function sendOrderWhatsApp(order){
+  const num = normalizeWhatsApp(restaurantWhatsApp);
+  if (!num) return false;
+  const url = "https://wa.me/" + num + "?text=" + encodeURIComponent(buildOrderWhatsAppText(order));
+  window.open(url, "_blank");
+  return true;
+}
+function saveWhatsAppNumber(){
+  const v = normalizeWhatsApp($("#whatsappInput").value);
+  restaurantWhatsApp = v;
+  save(LS.whatsapp, v);
+  $("#whatsappStatus").textContent = v ? `✅ متسجل: ${v} — الطلبات هتوصل للمطعم على واتساب` : "⚠️ الرقم فاضي — الطلبات هتتسجل على الجهاز بس";
+  toast(v ? "✅ رقم واتساب المطعم اتسجل" : "رقم واتساب المطعم اتمسح");
+}
 
 /* ---------- QR ---------- */
 function initQR(){
@@ -189,7 +220,11 @@ function placeOrder(){
   cart = {};
   $("#orderNotes").value = "";
   saveAll(); renderMenu(); renderCart(); renderAdmin(); closeDrawer();
-  toast(`🎉 طلبك اتبعت للمطبخ — ترابيزة ${table} • ${fmt(order.total)}`);
+  if (sendOrderWhatsApp(order)){
+    toast(`🎉 طلبك اتبعت للمطعم على واتساب — ترابيزة ${table} • ${fmt(order.total)}`);
+  } else {
+    toast(`🎉 طلبك اتسجل — حط رقم واتساب المطعم من لوحة المطعم عشان الطلبات توصله`);
+  }
 }
 
 /* ---------- لوحة المطعم ---------- */
@@ -268,6 +303,10 @@ function deleteItem(id){
 function showAdmin(){
   $("#customerView").style.display = "none";
   $("#adminView").style.display = "block";
+  $("#whatsappInput").value = restaurantWhatsApp;
+  $("#whatsappStatus").textContent = restaurantWhatsApp
+    ? `✅ متسجل: ${restaurantWhatsApp} — الطلبات هتوصل للمطعم على واتساب`
+    : "⚠️ لسه متسجلش رقم — الطلبات بتتسجل على الجهاز بس";
   renderAdmin();
   window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -315,6 +354,7 @@ function init(){
   $("#adminToggleBtn").onclick = showAdmin;
   $("#backToMenuBtn").onclick = showCustomer;
   $("#resetBtn").onclick = resetDemo;
+  $("#saveWhatsAppBtn").onclick = saveWhatsAppNumber;
 
   $("#addItemForm").addEventListener("submit", e => {
     e.preventDefault();

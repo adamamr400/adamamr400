@@ -166,6 +166,12 @@ main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
   background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px;
 }
 .add-form input,.add-form select{padding:11px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.wa-box{
+  display:flex;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:14px;box-shadow:var(--shadow);margin-bottom:8px;
+}
+.wa-box input{flex:1;min-width:200px;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.wa-hint{font-size:13px;color:var(--muted);margin:0 0 14px}
 .menu-manage{display:flex;flex-direction:column;gap:10px}
 .mrow{
   display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
