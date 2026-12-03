@@ -81,7 +81,32 @@
     <button type="submit" class="btn btn-gold">➕ إضافة صنف</button>
   </form>
   <div id="menuManage" class="menu-manage"></div>
+
+  <h3 class="section-title">📥 استيراد من إكسيل</h3>
+  <div class="import-box">
+    <p>عندك منيو في إكسيل من سيستمك القديم؟ استورده هنا — الصنف اللي اسمه موجود هيتحدث سعره، والجديد هيتضاف. الموجود مبيتمسحش.</p>
+    <div class="import-actions">
+      <button class="btn btn-gold" id="importFileBtn">📂 اختيار ملف إكسيل / CSV</button>
+      <button class="btn btn-ghost" id="downloadTemplateBtn">⬇️ تحميل نموذج إكسيل</button>
+      <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none">
+    </div>
+    <p class="import-hint">الأعمدة المطلوبة: الاسم، السعر — واختياري: التصنيف، الوصف.</p>
+  </div>
 </main>
+
+<!-- نافذة معاينة الاستيراد -->
+<div id="importModal" class="modal" style="display:none">
+  <div class="modal-box">
+    <h2>📥 معاينة الاستيراد</h2>
+    <p id="importSummary" class="import-hint"></p>
+    <div id="importPreview" class="import-preview"></div>
+    <p id="importError" style="display:none;color:#B3261E;font-size:14px"></p>
+    <div class="modal-actions">
+      <button class="btn btn-gold" id="confirmImportBtn">✅ تأكيد الاستيراد</button>
+      <button class="btn btn-ghost" id="cancelImportBtn">إلغاء</button>
+    </div>
+  </div>
+</div>
 
 <!-- ============ السلة ============ -->
 <button class="cart-fab" id="cartFab">🛒 السلة <span class="cart-count" id="cartCount">0</span> • <span id="cartTotal">0</span> ج.م</button>
