@@ -45,6 +45,8 @@ const LS = {menu:"qrmenu_menu_v1", orders:"qrmenu_orders_v1", cart:"qrmenu_cart_
 let restaurantWhatsApp = load(LS.whatsapp, ""); // رقم واتساب المطعم لاستقبال الطلبات (بصيغة دولية من غير +، مثال: 201xxxxxxxxx)
 
 let menu = load(LS.menu, null) || structuredClone(DEFAULT_MENU);
+// أعد بناء أزرار التصنيفات من الأصناف المحفوظة، عشان التصنيفات اللي جت من الاستيراد تفضل ظاهرة بعد إعادة تحميل الصفحة
+menu.forEach(m => { if (m.category && !CATS.includes(m.category)) CATS.push(m.category); });
 let orders = load(LS.orders, []);
 let cart = load(LS.cart, {}); // {itemId: qty}
 let activeCat = "الكل";
