@@ -58,6 +58,7 @@ const state = {
   manifest: null, tajweed: null, tajweedLoaded: false,
   reciter: store.get('qta_reciter', 'husary'),
   currentSurah: 1, currentAyah: 1,
+  readerSurah: 1, // السورة المعروضة فعليًا في القارئ (قد تختلف عن سورة التشغيل أثناء الانتقال التلقائي)
   testMode: false,
   fontSize: store.get('qta_fontSize', 30),
   night: store.get('qta_night', false),
@@ -223,8 +224,14 @@ async function fetchPrayers(force) {
   if (!force && cached && cached.date === todayKey() && cached.timings) {
     prayerData = cached; return true;
   }
+  // مهلة 8 ثوانٍ لكل محاولة — بعض الشبكات تعلّق الطلب بلا رد (Aladhan يعلّق من شبكات معينة)
+  const withTimeout = (url, ms) => {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), ms);
+    return fetch(url, { signal: c.signal }).finally(() => clearTimeout(t));
+  };
   try {
-    const r = await fetch('https://api.aladhan.org/v1/timingsByCity?city=Alexandria&country=Egypt&method=5');
+    const r = await withTimeout('https://api.aladhan.org/v1/timingsByCity?city=Alexandria&country=Egypt&method=5', 8000);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     prayerData = {
@@ -235,7 +242,27 @@ async function fetchPrayers(force) {
     };
     store.set('qta_prayer_cache', prayerData);
     return true;
-  } catch (e) {
+  } catch (e) { /* جرّب المصدر البديل */ }
+  try {
+    const r2 = await withTimeout('https://qurangallery.com/prayer/api/times?lat=31.2001&lng=29.9187', 8000);
+    if (!r2.ok) throw new Error('HTTP ' + r2.status);
+    const j2 = await r2.json();
+    const toLocal = iso => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false });
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const t = {};
+    (j2.times || []).forEach(x => { t[cap(x.name)] = toLocal(x.time); });
+    if (!t.Fajr || !t.Maghrib) throw new Error('incomplete times');
+    let hijri = '';
+    try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e3) { hijri = ''; }
+    prayerData = {
+      date: todayKey(),
+      timings: t,
+      hijri,
+      greg: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    };
+    store.set('qta_prayer_cache', prayerData);
+    return true;
+  } catch (e2) {
     if (cached && cached.timings) { prayerData = cached; return true; }
     prayerData = null; return false;
   }
@@ -431,6 +458,7 @@ function renderAyahInner(s, a) {
 }
 function openReader(surah, ayah) {
   state.currentSurah = surah;
+  state.readerSurah = surah;
   state.currentAyah = ayah || 1;
   const meta = surahMeta(surah);
   const ayahs = surahAyahs(surah);
@@ -490,10 +518,12 @@ function markRead(surah, ayah) {
   renderHome();
 }
 function updateReaderProgress() {
-  const meta = surahMeta(state.currentSurah);
-  const prog = getProgress()[state.currentSurah];
+  const s = state.readerSurah || state.currentSurah;
+  const meta = surahMeta(s);
+  const prog = getProgress()[s];
   const pct = prog ? prog.pct : 0;
-  $('#readerProgress').textContent = `تقدّمك في هذه السورة: ${arDigits(pct)}٪ — آخر آية قرأتها: ${arDigits(prog ? prog.lastAyah : state.currentAyah)} من ${arDigits(meta.numberOfAyahs)}`;
+  const last = prog ? prog.lastAyah : (s === state.currentSurah ? state.currentAyah : 0);
+  $('#readerProgress').textContent = `تقدّمك في هذه السورة: ${arDigits(pct)}٪ — آخر آية قرأتها: ${arDigits(last)} من ${arDigits(meta.numberOfAyahs)}`;
 }
 function onAyahTap(surah, ayah, el) {
   state.currentSurah = surah; state.currentAyah = ayah;
@@ -615,8 +645,9 @@ function nextAvailableSurah(r, from, dir) {
   return null;
 }
 function highlightAyah() {
+  const shown = state.readerSurah || state.currentSurah;
   $$('#mushaf .ayah').forEach(el => el.classList.toggle('playing',
-    +el.dataset.ayah === state.currentAyah && state.player.mode === 'ayah'));
+    shown === state.currentSurah && +el.dataset.ayah === state.currentAyah && state.player.mode === 'ayah'));
 }
 function updatePlayerMeta() {
   const meta = surahMeta(state.currentSurah);
