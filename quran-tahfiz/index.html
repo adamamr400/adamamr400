@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f2040">
+<title>تحفيظ القرآن الكريم</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== شاشة البداية (Splash) ===== -->
+<div id="splash" class="splash">
+  <div class="splash-bg" id="splashBg"></div>
+  <div class="splash-overlay"></div>
+  <div class="splash-content">
+    <div class="splash-ornament">✦</div>
+    <div class="splash-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <h1 class="splash-title">تحفيظ القرآن الكريم</h1>
+    <div class="splash-subtitle">احفظ • رتّل • راجع — مع نخبة من القُرّاء</div>
+    <div class="splash-divider"><span></span>◆<span></span></div>
+    <div class="splash-credit">من تطوير وبرمجة AMR RAMADAN © 2026</div>
+  </div>
+  <div class="splash-loader"><span></span></div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="app" class="app" hidden>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <span class="topbar-logo">۞</span>
+      <div>
+        <div class="topbar-name">تحفيظ القرآن الكريم</div>
+        <div class="topbar-sub" id="topbarSub">رحلتك مع كتاب الله</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="nightToggleTop" title="الوضع الليلي" aria-label="الوضع الليلي">🌙</button>
+  </header>
+
+  <main id="main">
+    <!-- ===== الرئيسية ===== -->
+    <section class="view active" id="view-home">
+      <div class="hero" id="heroBox">
+        <div class="hero-overlay"></div>
+        <div class="hero-text">
+          <div class="hero-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <h2 class="hero-title">تحفيظ القرآن الكريم</h2>
+          <p class="hero-sub">خيركم من تعلّم القرآن وعلّمه</p>
+        </div>
+      </div>
+
+      <div class="card continue-card" id="continueCard">
+        <div class="continue-icon">📖</div>
+        <div class="continue-body">
+          <div class="continue-label">أكمل من حيث توقفت</div>
+          <div class="continue-text" id="continueText">ابدأ رحلتك مع أول سورة</div>
+          <div class="continue-progress"><span id="continueBar"></span></div>
+        </div>
+        <button class="btn-gold" id="continueBtn">متابعة ←</button>
+      </div>
+
+      <div class="card prayer-mini" id="prayerMini">
+        <div class="prayer-mini-head">
+          <span class="prayer-mini-title">🕌 مواقيت الصلاة — الإسكندرية</span>
+          <button class="link-btn" data-goto="adhan">التفاصيل ←</button>
+        </div>
+        <div class="prayer-mini-next" id="prayerMiniNext">جارٍ تحميل المواقيت…</div>
+        <div class="prayer-mini-times" id="prayerMiniTimes"></div>
+      </div>
+
+      <h3 class="section-title">روابط سريعة</h3>
+      <div class="quick-grid">
+        <button class="quick-card" data-goto="tahfiz"><span class="quick-ico">📖</span><span>السور</span><small>114 سورة</small></button>
+        <button class="quick-card" data-goto="adhan"><span class="quick-ico">🕌</span><span>الأذان</span><small>مواقيت الصلاة</small></button>
+        <button class="quick-card" data-goto="adhkar"><span class="quick-ico">🤲</span><span>الأذكار</span><small>صباح ومساء</small></button>
+        <button class="quick-card" data-goto="duas"><span class="quick-ico">✦</span><span>الأدعية</span><small>42 دعاءً</small></button>
+      </div>
+
+      <h3 class="section-title">القُرّاء</h3>
+      <div class="reciters-home" id="recitersHome"></div>
+
+      <div class="card about-card">
+        <div class="about-title">عن التطبيق</div>
+        <p class="about-text">تطبيق تحفيظ القرآن الكريم يساعدك على الحفظ والمراجعة: استمع آيةً آيةً مع التكرار، اختبر نفسك بإخفاء الآيات، وتابع تقدّمك في كل سورة، مع مواقيت الصلاة والأذان والأذكار والأدعية في مكان واحد.</p>
+        <div class="about-credit">من تطوير وبرمجة AMR RAMADAN © 2026</div>
+      </div>
+    </section>
+
+    <!-- ===== تحفيظ / قائمة السور ===== -->
+    <section class="view" id="view-tahfiz">
+      <div class="page-head" id="tahfizHead">
+        <div class="page-head-overlay"></div>
+        <h2>سور القرآن الكريم</h2>
+        <p>اختر سورة لتبدأ الحفظ والتلاوة</p>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="surahSearch" placeholder="ابحث عن سورة… (مثال: البقرة)" aria-label="ابحث عن سورة">
+      </div>
+      <div class="reciter-row" id="reciterRow"></div>
+      <div class="surah-note" id="reciterNote"></div>
+      <div id="surahList" class="surah-list"></div>
+      <div class="empty-state" id="surahEmpty" hidden>لا توجد سورة بهذا الاسم</div>
+    </section>
+
+    <!-- ===== القارئ (المصحف) ===== -->
+    <section class="view" id="view-reader">
+      <div class="reader-toolbar">
+        <button class="btn-ghost" id="readerBack">→ السور</button>
+        <div class="reader-tools">
+          <button class="tool-btn" id="fontMinus" title="تصغير الخط">أ−</button>
+          <button class="tool-btn" id="fontPlus" title="تكبير الخط">أ+</button>
+          <button class="tool-btn" id="testToggle" title="اختبر نفسك">👁 اختبر نفسك</button>
+          <button class="tool-btn" id="nightToggleReader" title="الوضع الليلي">🌙</button>
+        </div>
+      </div>
+      <div class="reader-surah-head" id="readerSurahHead"></div>
+      <div class="reader-actions">
+        <button class="btn-gold" id="playSurahBtn">▶ تشغيل السورة</button>
+        <button class="btn-outline" id="repeatSurahBtn">↻ تكرار السورة</button>
+      </div>
+      <div class="mushaf" id="mushaf"></div>
+      <div class="reader-progress" id="readerProgress"></div>
+    </section>
+
+    <!-- ===== الأذان / مواقيت الصلاة ===== -->
+    <section class="view" id="view-adhan">
+      <div class="page-head adhan-head" id="adhanHead">
+        <div class="page-head-overlay"></div>
+        <h2>مواقيت الصلاة</h2>
+        <p>الإسكندرية — مصر</p>
+      </div>
+      <div class="card adhan-card">
+        <div class="adhan-next-label">الصلاة القادمة</div>
+        <div class="adhan-next-name" id="nextPrayerName">—</div>
+        <div class="adhan-countdown" id="countdown">--:--:--</div>
+        <div class="adhan-date" id="hijriDate"></div>
+        <div class="adhan-actions">
+          <button class="btn-gold" id="playAdhanBtn">🔊 استمع للأذان</button>
+          <button class="btn-outline" id="stopAdhanBtn">إيقاف</button>
+        </div>
+        <label class="toggle-row">
+          <span>الأذان التلقائي عند دخول وقت الصلاة</span>
+          <input type="checkbox" id="autoAdhanToggle">
+          <span class="toggle-ui"></span>
+        </label>
+        <div class="hint" id="adhanHint">ملاحظة: قد يمنع المتصفح التشغيل التلقائي للصوت قبل أن تتفاعل مع الصفحة أولًا.</div>
+      </div>
+      <div class="prayer-list" id="prayerList"></div>
+      <div class="error-box" id="prayerError" hidden>تعذّر تحميل مواقيت الصلاة — تحقّق من الإنترنت وحاول مجددًا. <button class="link-btn" id="prayerRetry">إعادة المحاولة</button></div>
+    </section>
+
+    <!-- ===== الأذكار ===== -->
+    <section class="view" id="view-adhkar">
+      <div class="page-head" id="adhkarHead">
+        <div class="page-head-overlay"></div>
+        <h2>الأذكار</h2>
+        <p>أذكار الصباح والمساء وبعد الصلاة</p>
+      </div>
+      <div class="tabs" id="adhkarTabs">
+        <button class="tab active" data-tab="morning">أذكار الصباح</button>
+        <button class="tab" data-tab="evening">أذكار المساء</button>
+        <button class="tab" data-tab="afterPrayer">بعد الصلاة</button>
+      </div>
+      <div class="adhkar-audio card" id="adhkarAudioCard">
+        <div class="adhkar-audio-info">
+          <span class="adhkar-audio-ico">🎧</span>
+          <div><div class="adhkar-audio-title" id="adhkarAudioTitle">أذكار الصباح — مشاري العفاسي</div>
+          <div class="adhkar-audio-sub">استمع للأذكار كاملة صوتيًا</div></div>
+        </div>
+        <button class="btn-gold" id="adhkarAudioBtn">▶ تشغيل</button>
+      </div>
+      <div id="adhkarList" class="adhkar-list"></div>
+    </section>
+
+    <!-- ===== الأدعية ===== -->
+    <section class="view" id="view-duas">
+      <div class="page-head" id="duasHead">
+        <div class="page-head-overlay"></div>
+        <h2>الأدعية</h2>
+        <p>أدعية من القرآن الكريم والسنة</p>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="duaSearch" placeholder="ابحث في الأدعية…" aria-label="ابحث في الأدعية">
+      </div>
+      <div id="duaList" class="dua-list"></div>
+    </section>
+  </main>
+
+  <!-- ===== المشغّل المصغّر ===== -->
+  <div id="miniPlayer" class="mini-player" hidden>
+    <img id="miniImg" class="mini-img" src="" alt="">
+    <div class="mini-info" id="miniInfo">
+      <div class="mini-surah" id="miniSurah">—</div>
+      <div class="mini-reciter" id="miniReciter">—</div>
+    </div>
+    <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <button class="mini-play" id="miniPlayBtn" aria-label="تشغيل / إيقاف">▶</button>
+  </div>
+
+  <!-- ===== التنقل السفلي ===== -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-nav="home"><span class="nav-ico">🏠</span><span>الرئيسية</span></button>
+    <button class="nav-btn" data-nav="tahfiz"><span class="nav-ico">📖</span><span>تحفيظ</span></button>
+    <button class="nav-btn" data-nav="adhan"><span class="nav-ico">🕌</span><span>الأذان</span></button>
+    <button class="nav-btn" data-nav="adhkar"><span class="nav-ico">🤲</span><span>الأذكار</span></button>
+    <button class="nav-btn" data-nav="duas"><span class="nav-ico">✦</span><span>الأدعية</span></button>
+  </nav>
+</div>
+
+<!-- ===== المشغّل الكامل ===== -->
+<div id="fullPlayer" class="full-player" hidden>
+  <div class="fp-bg" id="fpBg"></div>
+  <div class="fp-overlay"></div>
+  <div class="fp-content">
+    <button class="fp-close" id="fpClose" aria-label="إغلاق">✕</button>
+    <div class="fp-art-wrap">
+      <svg class="fp-ring" viewBox="0 0 220 220">
+        <circle class="fp-ring-bg" cx="110" cy="110" r="100"></circle>
+        <circle class="fp-ring-fg" id="fpRing" cx="110" cy="110" r="100"></circle>
+      </svg>
+      <img id="fpImg" class="fp-art" src="" alt="صورة السورة">
+      <div class="fp-ayah-badge" id="fpAyahBadge">١</div>
+    </div>
+    <div class="fp-surah" id="fpSurah">—</div>
+    <div class="fp-reciter" id="fpReciter">—</div>
+    <div class="fp-note" id="fpNote" hidden></div>
+    <div class="fp-seek">
+      <span id="fpCur">0:00</span>
+      <input type="range" id="fpSeek" min="0" max="100" value="0" step="0.1" aria-label="شريط التقدم">
+      <span id="fpDur">0:00</span>
+    </div>
+    <div class="fp-controls">
+      <button class="fp-btn" id="fpPrev" title="الآية السابقة">⏮</button>
+      <button class="fp-btn" id="fpBack10" title="رجوع 10 ثوانٍ">↺ 10</button>
+      <button class="fp-btn fp-play" id="fpPlay" aria-label="تشغيل / إيقاف">▶</button>
+      <button class="fp-btn" id="fpFwd10" title="تقديم 10 ثوانٍ">10 ↻</button>
+      <button class="fp-btn" id="fpNext" title="الآية التالية">⏭</button>
+    </div>
+    <div class="fp-options">
+      <button class="fp-chip" id="fpSpeed">1x</button>
+      <button class="fp-chip" id="fpRepeat">↻ إيقاف التكرار</button>
+      <button class="fp-chip" id="fpRepeatCount">تكرار الآية: 3×</button>
+      <button class="fp-chip" id="fpSleep">⏱ نوم: إيقاف</button>
+    </div>
+    <div class="fp-volume">
+      <button class="fp-btn small" id="fpMute" title="كتم الصوت">🔊</button>
+      <input type="range" id="fpVol" min="0" max="100" value="90" aria-label="مستوى الصوت">
+    </div>
+    <div class="fp-reciters" id="fpReciters"></div>
+  </div>
+</div>
+
+<!-- صوتيات -->
+<!-- ===== قائمة إجراءات الآية ===== -->
+<div id="actionSheetOverlay" class="sheet-overlay" hidden>
+  <div class="action-sheet" role="dialog" aria-label="خيارات الآية">
+    <div class="sheet-handle"></div>
+    <div class="action-ayah-ref" id="actionAyahRef">سورة — آية —</div>
+    <div class="action-ayah-text" id="actionAyahText"></div>
+    <button class="action-item" id="actPlay">▶&nbsp; تشغيل الآية</button>
+    <button class="action-item" id="actRepeat">↻&nbsp; تكرار الآية</button>
+    <button class="action-item gold" id="actTafsir">📖&nbsp; التفسير</button>
+    <button class="action-item" id="actCopy">📋&nbsp; نسخ الآية</button>
+    <button class="action-item close" id="actClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- ===== لوحة التفسير ===== -->
+<div id="tafsirOverlay" class="sheet-overlay" hidden>
+  <div class="tafsir-sheet" role="dialog" aria-label="تفسير الآية">
+    <div class="sheet-handle"></div>
+    <div class="tafsir-head">
+      <div>
+        <div class="tafsir-title">تفسير الآية</div>
+        <div class="tafsir-ref" id="tafsirRef">—</div>
+      </div>
+      <button class="icon-btn dark" id="tafsirClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="tafsir-ayah" id="tafsirAyahText"></div>
+    <div class="tafsir-tabs">
+      <button class="tafsir-tab active" data-edition="ar.muyassar">التفسير الميسر</button>
+      <button class="tafsir-tab" data-edition="ar.jalalayn">تفسير الجلالين</button>
+    </div>
+    <div class="tafsir-source" id="tafsirSource">المصدر: التفسير الميسر</div>
+    <div class="tafsir-body" id="tafsirBody"><div class="tafsir-loading">جارٍ تحميل التفسير…</div></div>
+    <button class="btn-gold tafsir-retry" id="tafsirRetry" hidden>إعادة المحاولة</button>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<audio id="extraAudio" preload="metadata"></audio>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="images-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
