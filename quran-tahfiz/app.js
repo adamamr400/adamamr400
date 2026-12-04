@@ -50,11 +50,14 @@ const ADHKAR_AUDIO = {
   evening: 'https://archive.org/download/all_dou3a/Adhkar_Massa_Afessi.mp3',
 };
 const KHATM_AUDIO = 'https://archive.org/download/Do3a-Khatm-quran_mp3/03-duaKhatmulQuran2012BySheikhSudais1433.mp3';
+const SALAWAT_AUDIO = 'https://quran.elbatal-eg.com/salawat/1125.MP3'; // الصلاة على النبي مكررة (تسجيل طويل 3.5 ساعات) — مصدر خارجي
 const SURAH_ONLY_NOTE = 'هذا الشيخ متاح تشغيل السورة كاملة فقط — تكرار الآية غير متاح';
 
 /* ---------- الحالة ---------- */
 const state = {
   quran: null, surahs: [], adhkar: null, duas: [],
+  stories: [], salawat: [], audioDuas: [],
+  currentStory: null,
   manifest: null, tajweed: null, tajweedLoaded: false,
   reciter: store.get('qta_reciter', 'husary'),
   currentSurah: 1, currentAyah: 1,
@@ -95,6 +98,10 @@ async function loadAll() {
       '<button onclick="location.reload()" style="background:#c9a227;border:none;padding:12px 24px;border-radius:999px;font-weight:bold;font-size:16px">إعادة المحاولة</button></div>';
     throw e;
   }
+  // الأقسام الجديدة (اختيارية — فشلُها لا يوقف التطبيق)
+  for (const [key, path] of [['stories', 'data/stories.json'], ['salawat', 'data/salawat.json'], ['audioDuas', 'data/audio-duas.json']]) {
+    try { state[key] = await loadJSON(path); } catch (e) { state[key] = []; }
+  }
   // manifest (اختياري — فشلُه لا يوقف التطبيق)
   try { state.manifest = await loadJSON('images/manifest.json'); } catch (e) { state.manifest = null; }
   // بيانات التجويد (اختياري — تُضاف لاحقًا من الباحث)
@@ -125,6 +132,15 @@ function reciterImg(id) {
   if (state.manifest && state.manifest.reciters && state.manifest.reciters[id]) return imgUrl(state.manifest.reciters[id]);
   return null;
 }
+function bgUrl(name) { return imgUrl(name); }
+/* خلفية الصورة لكل قسم — صورة حقيقية من المكتبة، لا لون سادة */
+function applySectionBackground(name) {
+  const el = $('#viewBgInner');
+  if (!el) return;
+  const m = state.manifest;
+  const file = (m && m.backgrounds && m.backgrounds[name]) || (m && m.hero);
+  el.style.backgroundImage = file ? `url(${bgUrl(file)})` : '';
+}
 function playerImg() { return reciterImg(state.reciter) || surahImg(state.currentSurah); }
 function applyManifestImages() {
   const m = state.manifest;
@@ -135,6 +151,11 @@ function applyManifestImages() {
       $('#adhkarHead').style.backgroundImage = `url(${imgUrl(m.adhkar.morning)})`;
       $('#tahfizHead').style.backgroundImage = `url(${imgUrl(m.hero)})`;
       $('#duasHead').style.backgroundImage = `url(${imgUrl((m.duas && m.duas[0]) || m.hero)})`;
+    }
+    if (m.heads) {
+      if (m.heads.stories) $('#storiesHead').style.backgroundImage = `url(${bgUrl(m.heads.stories)})`;
+      if (m.heads.salawat) $('#salawatHead').style.backgroundImage = `url(${bgUrl(m.heads.salawat)})`;
+      if (m.heads.audioDuas) $('#audioDuasHead').style.backgroundImage = `url(${bgUrl(m.heads.audioDuas)})`;
     }
   } else {
     $('#splashBg').style.background = 'linear-gradient(160deg,#0f2040,#1d3f73)';
@@ -155,18 +176,27 @@ function initSplash() {
 }
 
 /* ---------- التنقل ---------- */
-const VIEW_TITLES = { home: 'رحلتك مع كتاب الله', tahfiz: 'سور القرآن الكريم', adhan: 'مواقيت الصلاة', adhkar: 'الأذكار', duas: 'الأدعية' };
+const VIEW_TITLES = { home: 'رحلتك مع كتاب الله', tahfiz: 'سور القرآن الكريم', adhan: 'مواقيت الصلاة', adhkar: 'الأذكار', duas: 'الأدعية', stories: 'قصص الأنبياء', salawat: 'الصلاة على النبي ﷺ', audioDuas: 'أدعية صوتية' };
 function showView(name) {
+  if (name !== 'stories') stopStoryVideo();
   $$('.view').forEach(v => v.classList.remove('active'));
   const el = $('#view-' + name);
-  if (el) el.classList.add('active');
+  if (el) {
+    el.classList.add('active');
+    el.classList.add('animate-in');
+    setTimeout(() => el.classList.remove('animate-in'), 700);
+  }
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
   $('#topbarSub').textContent = VIEW_TITLES[name] || '';
   window.scrollTo({ top: 0 });
+  applySectionBackground(name);
   if (name === 'adhan') renderPrayerView();
   if (name === 'adhkar') renderAdhkar();
   if (name === 'duas') renderDuas();
   if (name === 'home') renderHome();
+  if (name === 'stories') renderStories();
+  if (name === 'salawat') renderSalawat();
+  if (name === 'audioDuas') renderAudioDuas();
 }
 function initNav() {
   $$('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.nav)));
@@ -945,6 +975,140 @@ function renderDuas() {
   }));
 }
 
+/* ---------- قصص الأنبياء (فيديو من يوتيوب — تضمين رسمي فقط، بلا تحميل) ---------- */
+function renderStories() {
+  const list = state.stories || [];
+  $('#storyList').innerHTML = list.length ? list.map((st, i) => {
+    const thumb = `https://i.ytimg.com/vi/${st.videoId}/hqdefault.jpg`;
+    return `<button class="story-card${state.currentStory === i ? ' active' : ''}" data-story="${i}">
+      <span class="story-thumb"><img src="${thumb}" alt="قصة سيدنا ${st.prophet}" loading="lazy"><span class="story-play">▶</span></span>
+      <span class="story-info">
+        <span class="story-prophet">قصة سيدنا ${st.prophet}</span>
+        <span class="story-title">${st.title}</span>
+        <span class="story-ep">الحلقة ${arDigits(st.episode)} من 29 — الشيخ نبيل العوضي</span>
+      </span>
+    </button>`;
+  }).join('') : '<div class="empty-state">لا توجد قصص بعد</div>';
+  $$('#storyList .story-card').forEach(b => b.addEventListener('click', () => playStory(+b.dataset.story)));
+}
+function playStory(i) {
+  const st = state.stories[i]; if (!st) return;
+  state.currentStory = i;
+  $('#storyPlayer').hidden = false;
+  $('#storyFrame').src = 'https://www.youtube-nocookie.com/embed/' + st.videoId + '?rel=0';
+  $('#storyPlayerTitle').textContent = st.title;
+  $('#storyWatchLink').href = 'https://www.youtube.com/watch?v=' + st.videoId;
+  $('#storyPlayer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $$('#storyList .story-card').forEach((b, j) => b.classList.toggle('active', j === i));
+}
+function stopStoryVideo() {
+  const f = $('#storyFrame');
+  if (f && f.src) f.src = '';
+  const p = $('#storyPlayer');
+  if (p) p.hidden = true;
+}
+
+/* ---------- الصلاة على النبي ﷺ ---------- */
+function salawatCount() { return store.get('qta_salawat_count', 0); }
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || 'تم النسخ');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('تعذّر النسخ'); }
+  ta.remove();
+}
+async function shareText(text, title) {
+  if (navigator.share) {
+    try { await navigator.share({ title: title || 'الصلاة على النبي ﷺ', text }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  copyText(text, 'تم النسخ — شاركه من أي تطبيق');
+}
+function renderSalawat() {
+  $('#salawatCountNum').textContent = arDigits(salawatCount());
+  $('#salawatAudioBtn').textContent = (!extraAudio.paused && extraAudio.dataset.kind === 'salawat') ? '⏸ إيقاف' : '▶ تشغيل';
+  const list = state.salawat || [];
+  $('#salawatList').innerHTML = list.length ? list.map((s, i) => `
+    <div class="salawat-card">
+      <div class="salawat-title">${s.title}</div>
+      <div class="salawat-text">${s.text}</div>
+      <div class="salawat-source">المصدر: ${s.source}</div>
+      ${s.use ? `<div class="salawat-use">${s.use}</div>` : ''}
+      <div class="salawat-actions">
+        <button class="btn-gold salawat-copy" data-copy="${i}">📋 نسخ</button>
+        <button class="btn-outline salawat-share" data-share="${i}">↗ مشاركة</button>
+      </div>
+    </div>`).join('') : '<div class="empty-state">لا توجد صيغ بعد</div>';
+  $$('#salawatList [data-copy]').forEach(b => b.addEventListener('click', () => copyText(state.salawat[+b.dataset.copy].text, 'تم نسخ الصيغة')));
+  $$('#salawatList [data-share]').forEach(b => b.addEventListener('click', () => shareText(state.salawat[+b.dataset.share].text, state.salawat[+b.dataset.share].title)));
+}
+function initSalawat() {
+  $('#salawatTapBtn').addEventListener('click', () => {
+    const n = salawatCount() + 1;
+    store.set('qta_salawat_count', n);
+    $('#salawatCountNum').textContent = arDigits(n);
+  });
+  $('#salawatReset').addEventListener('click', () => {
+    store.set('qta_salawat_count', 0);
+    $('#salawatCountNum').textContent = arDigits(0);
+    toast('تمت إعادة العدّ');
+  });
+  $('#salawatAudioBtn').addEventListener('click', async () => {
+    if (!extraAudio.paused && extraAudio.dataset.kind === 'salawat') { extraAudio.pause(); renderSalawat(); return; }
+    audio.pause();
+    extraAudio.dataset.kind = 'salawat';
+    extraAudio.src = SALAWAT_AUDIO;
+    try { await extraAudio.play(); toast('يُشغَّل الآن: الصلاة على النبي مكررة'); }
+    catch (e) { toast('تعذّر تشغيل الصوت — تحقّق من الإنترنت'); }
+    renderSalawat();
+  });
+  extraAudio.addEventListener('pause', () => { const v = $('#view-salawat'); if (v && v.classList.contains('active')) renderSalawat(); });
+}
+
+/* ---------- أدعية صوتية ---------- */
+function renderAudioDuas() {
+  const list = state.audioDuas || [];
+  let html = '', lastGroup = '';
+  list.forEach((d, i) => {
+    if (d.group !== lastGroup) { html += `<h3 class="section-title adua-group">${d.group}</h3>`; lastGroup = d.group; }
+    const playing = !extraAudio.paused && extraAudio.dataset.kind === 'adua:' + i;
+    html += `<div class="adua-card">
+      <div class="adua-ico">🎧</div>
+      <div class="adua-info">
+        <div class="adua-title">${d.title}</div>
+        <div class="adua-meta">${d.reciter} • المدة ${d.duration}${d.note ? ' • ' + d.note : ''}</div>
+      </div>
+      <button class="btn-gold adua-play" data-adua="${i}" aria-label="تشغيل">${playing ? '⏸' : '▶'}</button>
+    </div>`;
+  });
+  $('#audioDuaList').innerHTML = html || '<div class="empty-state">لا توجد أدعية صوتية بعد</div>';
+  $$('#audioDuaList [data-adua]').forEach(b => b.addEventListener('click', () => toggleAudioDua(+b.dataset.adua)));
+}
+function toggleAudioDua(i) {
+  const d = state.audioDuas[i]; if (!d) return;
+  const kind = 'adua:' + i;
+  if (!extraAudio.paused && extraAudio.dataset.kind === kind) { extraAudio.pause(); renderAudioDuas(); return; }
+  audio.pause();
+  extraAudio.dataset.kind = kind;
+  extraAudio.src = d.url;
+  extraAudio.play().then(() => { toast('يُشغَّل الآن: ' + d.title); renderAudioDuas(); })
+    .catch(() => toast('تعذّر تشغيل الصوت — تحقّق من الإنترنت'));
+}
+function initAudioDuas() {
+  const rerender = () => { const v = $('#view-audioDuas'); if (v && v.classList.contains('active')) renderAudioDuas(); };
+  extraAudio.addEventListener('pause', rerender);
+  extraAudio.addEventListener('ended', rerender);
+  extraAudio.addEventListener('error', () => {
+    if (extraAudio.dataset.kind && extraAudio.dataset.kind.startsWith('adua:')) toast('تعذّر تشغيل الصوت — تحقّق من الإنترنت');
+  });
+}
+
 /* ---------- أدوات القارئ + الأذان ---------- */
 function initReaderTools() {
   $('#readerBack').addEventListener('click', () => { showView('tahfiz'); renderSurahList($('#surahSearch').value || ''); });
@@ -983,6 +1147,7 @@ function initAdhanUI() {
 async function init() {
   await loadAll();
   applyManifestImages();
+  applySectionBackground('home');
   applyFontSize();
   applyNight();
   initSplash();
@@ -993,6 +1158,8 @@ async function init() {
   initTafsir();
   initAdhkar();
   initAdhanUI();
+  initSalawat();
+  initAudioDuas();
   renderReciterRow();
   renderSurahList('');
   renderHome();

@@ -26,6 +26,8 @@
 
 <!-- ===== التطبيق ===== -->
 <div id="app" class="app" hidden>
+  <!-- خلفية الصورة لكل قسم (تتغير مع القسم) -->
+  <div id="viewBg" class="view-bg" aria-hidden="true"><div class="view-bg-inner" id="viewBgInner"></div></div>
 
   <!-- الشريط العلوي -->
   <header class="topbar">
@@ -76,6 +78,9 @@
         <button class="quick-card" data-goto="adhan"><span class="quick-ico">🕌</span><span>الأذان</span><small>مواقيت الصلاة</small></button>
         <button class="quick-card" data-goto="adhkar"><span class="quick-ico">🤲</span><span>الأذكار</span><small>صباح ومساء</small></button>
         <button class="quick-card" data-goto="duas"><span class="quick-ico">✦</span><span>الأدعية</span><small>42 دعاءً</small></button>
+        <button class="quick-card" data-goto="stories"><span class="quick-ico">🎬</span><span>قصص الأنبياء</span><small>فيديو — 13 قصة</small></button>
+        <button class="quick-card" data-goto="salawat"><span class="quick-ico">ﷺ</span><span>الصلاة على النبي</span><small>11 صيغة</small></button>
+        <button class="quick-card" data-goto="audioDuas"><span class="quick-ico">🎧</span><span>أدعية صوتية</span><small>دعاء الأنبياء وغيره</small></button>
       </div>
 
       <h3 class="section-title">القُرّاء</h3>
@@ -186,6 +191,57 @@
       </div>
       <div id="duaList" class="dua-list"></div>
     </section>
+
+    <!-- ===== قصص الأنبياء (فيديو) ===== -->
+    <section class="view" id="view-stories">
+      <div class="page-head" id="storiesHead">
+        <div class="page-head-overlay"></div>
+        <h2>قصص الأنبياء</h2>
+        <p>شاهد قصص الأنبياء عليهم السلام — فيديو</p>
+      </div>
+      <div class="stories-note card">سلسلة «قصص الأنبياء» للشيخ نبيل العوضي — تُعرض من يوتيوب مباشرة (يحتاج إنترنت).</div>
+      <div class="story-player" id="storyPlayer" hidden>
+        <div class="story-frame"><iframe id="storyFrame" title="قصة النبي" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        <div class="story-player-title" id="storyPlayerTitle">—</div>
+        <a class="link-btn story-watch" id="storyWatchLink" href="#" target="_blank" rel="noopener">شاهد على يوتيوب ←</a>
+      </div>
+      <div id="storyList" class="story-list"></div>
+    </section>
+
+    <!-- ===== الصلاة على النبي ﷺ ===== -->
+    <section class="view" id="view-salawat">
+      <div class="page-head" id="salawatHead">
+        <div class="page-head-overlay"></div>
+        <h2>الصلاة على النبي ﷺ</h2>
+        <p>صيغ الصلاة عليه من السنة وكلام العلماء</p>
+      </div>
+      <div class="card salawat-counter">
+        <div class="salawat-count-num" id="salawatCountNum">٠</div>
+        <div class="salawat-count-label">مرة صليتَ على النبي ﷺ</div>
+        <button class="btn-gold salawat-tap" id="salawatTapBtn">ﷺ صَلِّ على النبي</button>
+        <button class="link-btn" id="salawatReset">إعادة العدّ ↺</button>
+      </div>
+      <div class="card salawat-audio">
+        <div class="salawat-audio-info">
+          <span class="adhkar-audio-ico">🎧</span>
+          <div><div class="adhkar-audio-title">الصلاة على النبي مكررة — مشاري العفاسي</div>
+          <div class="adhkar-audio-sub">تسجيل طويل متكرر (3.5 ساعات) — من موقع خارجي</div></div>
+        </div>
+        <button class="btn-gold" id="salawatAudioBtn">▶ تشغيل</button>
+      </div>
+      <div id="salawatList" class="salawat-list"></div>
+    </section>
+
+    <!-- ===== أدعية صوتية ===== -->
+    <section class="view" id="view-audioDuas">
+      <div class="page-head" id="audioDuasHead">
+        <div class="page-head-overlay"></div>
+        <h2>أدعية صوتية</h2>
+        <p>دعاء الأنبياء لصلاح الجمل وأدعية خاشعة تمس القلب</p>
+      </div>
+      <div class="audio-duas-note card">استمع للدعاء كاملًا صوتيًا — اضغط ▶ على أي دعاء. التسجيلات من أرشيف archive.org.</div>
+      <div id="audioDuaList" class="adua-list"></div>
+    </section>
   </main>
 
   <!-- ===== المشغّل المصغّر ===== -->
@@ -206,6 +262,9 @@
     <button class="nav-btn" data-nav="adhan"><span class="nav-ico">🕌</span><span>الأذان</span></button>
     <button class="nav-btn" data-nav="adhkar"><span class="nav-ico">🤲</span><span>الأذكار</span></button>
     <button class="nav-btn" data-nav="duas"><span class="nav-ico">✦</span><span>الأدعية</span></button>
+    <button class="nav-btn" data-nav="stories"><span class="nav-ico">🎬</span><span>قصص الأنبياء</span></button>
+    <button class="nav-btn" data-nav="salawat"><span class="nav-ico">ﷺ</span><span>الصلاة</span></button>
+    <button class="nav-btn" data-nav="audioDuas"><span class="nav-ico">🎧</span><span>أدعية صوتية</span></button>
   </nav>
 </div>
 

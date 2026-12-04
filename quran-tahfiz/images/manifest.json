@@ -31,5 +31,21 @@
   "reciters": {
     "husary": "reciter-husary.jpg",
     "alafasy": "reciter-alafasy.jpg"
+  },
+  "heads": {
+    "stories": "still-04.jpg",
+    "salawat": "still-08.jpg",
+    "audioDuas": "still-10.jpg"
+  },
+  "backgrounds": {
+    "home": "hero-2.jpg",
+    "tahfiz": "still-01.jpg",
+    "reader": "still-13.jpg",
+    "adhan": "still-16.jpg",
+    "adhkar": "still-07.jpg",
+    "duas": "still-05.jpg",
+    "stories": "still-06.jpg",
+    "salawat": "still-11.jpg",
+    "audioDuas": "still-18.jpg"
   }
 }

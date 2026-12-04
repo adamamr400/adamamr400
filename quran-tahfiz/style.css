@@ -19,7 +19,7 @@
   --quran-size:30px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{font-family:'Scheherazade New','Amiri Quran',serif;background:#e9e2cf;color:var(--ink);min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input{font-family:inherit}
@@ -45,7 +45,13 @@ img{display:block;max-width:100%}
 @keyframes load{0%{transform:translateX(160%)}100%{transform:translateX(-320%)}}
 
 /* ===== هيكل التطبيق ===== */
-.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 40px rgba(0,0,0,.25);padding-bottom:150px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:transparent;position:relative;box-shadow:0 0 40px rgba(0,0,0,.25);padding-bottom:150px}
+main{position:relative;z-index:1}
+/* خلفية صورة لكل قسم — صورة حقيقية (لا لون سادة)، مع زوم بطيء */
+.view-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.view-bg-inner{position:absolute;inset:-6%;background-size:cover;background-position:center;opacity:.5;animation:kenburns 32s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+body.night .view-bg-inner{opacity:.28}
 .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,var(--navy),var(--navy-3));color:#fff;box-shadow:0 4px 16px rgba(15,32,64,.35)}
 .topbar-title{display:flex;align-items:center;gap:10px}
 .topbar-logo{font-size:30px;color:var(--gold-2)}
@@ -55,8 +61,12 @@ img{display:block;max-width:100%}
 .icon-btn:active{background:rgba(255,255,255,.3)}
 main{padding:0 0 8px}
 
-.view{display:none;animation:fade .3s ease}
-.view.active{display:block}
+.view{display:none}
+.view.active{display:block;animation:viewIn .38s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* ظهور تدريجي للبطاقات عند دخول القسم */
+.view.animate-in .surah-card,.view.animate-in .dua-card,.view.animate-in .adhkar-card,.view.animate-in .story-card,.view.animate-in .salawat-card,.view.animate-in .adua-card,.view.animate-in .quick-card,.view.animate-in .reciter-home-card,.view.animate-in .prayer-row,.view.animate-in .card{animation:cardIn .45s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ===== الرئيسية ===== */
@@ -277,6 +287,56 @@ body.night .reader-surah-head .rs-basmala{color:var(--gold-soft)}
 .dua-audio{margin-top:10px}
 .dua-audio .btn-gold{font-size:14px;padding:8px 16px}
 
+/* ===== قصص الأنبياء ===== */
+.stories-note,.audio-duas-note{margin:14px 14px 0;font-size:15px;line-height:1.9;color:var(--muted)}
+.story-player{margin:14px 14px 0;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;animation:cardIn .4s ease both}
+.story-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.story-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.story-player-title{font-weight:bold;color:var(--navy);font-size:16px;margin-top:10px;line-height:1.7}
+.story-watch{display:inline-block;margin-top:6px}
+.story-list{padding:12px 14px 0;display:flex;flex-direction:column;gap:12px}
+.story-card{display:flex;gap:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;text-align:start;width:100%;align-items:center;border:2px solid transparent}
+.story-card.active{border-color:var(--gold-2)}
+.story-thumb{position:relative;flex:0 0 128px;width:128px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--navy)}
+.story-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.story-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.story-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.story-prophet{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:19px;color:var(--navy)}
+.story-title{font-size:14px;color:var(--ink);line-height:1.7}
+.story-ep{font-size:12.5px;color:var(--muted)}
+
+/* ===== الصلاة على النبي ﷺ ===== */
+.salawat-counter{text-align:center;background:linear-gradient(135deg,#fffdf6,#fdf3d0)}
+.salawat-count-num{font-size:56px;font-weight:bold;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.salawat-count-label{color:var(--muted);font-size:15px;margin-top:2px}
+.salawat-tap{margin-top:14px;font-size:18px;padding:12px 26px}
+.salawat-audio{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.salawat-list{padding:12px 14px 0;display:flex;flex-direction:column;gap:12px}
+.salawat-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;border-top:4px solid var(--gold-2)}
+.salawat-title{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:21px;color:var(--navy)}
+.salawat-text{font-family:'Amiri Quran',serif;font-size:24px;line-height:2.1;text-align:justify;color:var(--ink);margin-top:6px}
+.salawat-source{font-size:13px;color:var(--amber);margin-top:6px}
+.salawat-use{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.8}
+.salawat-actions{display:flex;gap:10px;margin-top:12px}
+.salawat-actions .btn-gold,.salawat-actions .btn-outline{font-size:14px;padding:8px 16px}
+
+/* ===== أدعية صوتية ===== */
+.adua-list{padding:4px 14px 0;display:flex;flex-direction:column;gap:12px}
+.adua-group{margin-top:8px}
+.adua-card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px}
+.adua-ico{font-size:26px;flex:0 0 auto}
+.adua-info{flex:1;min-width:0}
+.adua-title{font-weight:bold;font-size:17px;color:var(--navy)}
+.adua-meta{font-size:13.5px;color:var(--muted);margin-top:2px}
+.adua-play{flex:0 0 auto;width:48px;height:48px;border-radius:50%;padding:0;font-size:17px}
+
+/* ===== احترام تفضيل تقليل الحركة ===== */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .view-bg-inner{animation:none}
+}
+
 /* ===== المشغّل المصغّر ===== */
 .mini-player{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px));z-index:60;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#0f2040,#1d3f73);color:#fff;border:1px solid rgba(212,175,55,.6);border-radius:16px;padding:8px 12px;box-shadow:0 -4px 24px rgba(0,0,0,.35);cursor:pointer}
 .mini-img{width:46px;height:46px;border-radius:12px;object-fit:cover;border:2px solid var(--gold-2)}
@@ -292,8 +352,9 @@ body.night .reader-surah-head .rs-basmala{color:var(--gold-soft)}
 @keyframes wave{0%,100%{height:6px}50%{height:24px}}
 
 /* ===== التنقل السفلي ===== */
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);z-index:70;display:flex;background:#fff;border-top:2px solid var(--gold-2);box-shadow:0 -4px 18px rgba(15,32,64,.18);padding-bottom:env(safe-area-inset-bottom)}
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:12.5px;color:#7a8296}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);z-index:70;display:flex;background:#fff;border-top:2px solid var(--gold-2);box-shadow:0 -4px 18px rgba(15,32,64,.18);padding-bottom:env(safe-area-inset-bottom);overflow-x:auto;scrollbar-width:none}
+.bottom-nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:0 0 auto;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:12.5px;color:#7a8296}
 .nav-btn .nav-ico{font-size:21px}
 .nav-btn.active{color:var(--navy);font-weight:bold}
 .nav-btn.active .nav-ico{filter:drop-shadow(0 0 6px rgba(212,175,55,.8))}
