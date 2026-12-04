@@ -80,10 +80,19 @@ const audio = $('#audio');
 const extraAudio = $('#extraAudio');
 
 /* ---------- تحميل البيانات ---------- */
-async function loadJSON(path) {
-  const r = await fetch(path);
-  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + path);
-  return r.json();
+async function loadJSON(path, tries = 3) {
+  let lastErr = null;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(path);
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + path);
+      return await r.json();
+    } catch (e) {
+      lastErr = e;
+      if (i < tries - 1) await new Promise(res => setTimeout(res, 800));
+    }
+  }
+  throw lastErr;
 }
 async function loadAll() {
   try {
@@ -1146,14 +1155,14 @@ function renderRadios() {
   const now = $('#radioNow');
   if (playing && cur) {
     now.hidden = false;
-    $('#radioNowImg').src = imgUrl(cur.img);
+    $('#radioNowImg').src = 'images/' + cur.img;
     $('#radioNowName').textContent = cur.name;
     $('#radioNowDesc').textContent = cur.desc;
   } else now.hidden = true;
   $('#radioList').innerHTML = list.length ? list.map((r, i) => {
     const isPlaying = playing && cur === r;
     return `<div class="radio-card${isPlaying ? ' playing' : ''}">
-      <span class="radio-thumb"><img src="${imgUrl(r.img)}" alt="${r.name}" loading="lazy"><span class="radio-live">● مباشر</span></span>
+      <span class="radio-thumb"><img src="images/${r.img}" alt="${r.name}" loading="lazy"><span class="radio-live">● مباشر</span></span>
       <span class="radio-info">
         <span class="radio-name">${r.name}</span>
         <span class="radio-desc">${r.desc}</span>
