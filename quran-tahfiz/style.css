@@ -323,7 +323,12 @@ body.night .reader-surah-head .rs-basmala{color:var(--gold-soft)}
 /* ===== أدعية صوتية ===== */
 .adua-list{padding:4px 14px 0;display:flex;flex-direction:column;gap:12px}
 .adua-group{margin-top:8px}
-.adua-card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px}
+.adua-card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;flex-wrap:wrap}
+.adua-card.playing{border:1px solid var(--gold)}
+.adua-progress{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin-top:2px}
+.adua-cur,.adua-dur{font-size:12px;color:var(--muted);min-width:36px;text-align:center}
+.adua-bar{flex:1;height:6px;border-radius:3px;background:rgba(15,32,64,.14);cursor:pointer;overflow:hidden}
+.adua-fill{height:100%;width:0%;border-radius:3px;background:var(--gold)}
 .adua-ico{font-size:26px;flex:0 0 auto}
 .adua-info{flex:1;min-width:0}
 .adua-title{font-weight:bold;font-size:17px;color:var(--navy)}

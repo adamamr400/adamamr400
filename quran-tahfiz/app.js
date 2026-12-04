@@ -1078,17 +1078,25 @@ function renderAudioDuas() {
   list.forEach((d, i) => {
     if (d.group !== lastGroup) { html += `<h3 class="section-title adua-group">${d.group}</h3>`; lastGroup = d.group; }
     const playing = !extraAudio.paused && extraAudio.dataset.kind === 'adua:' + i;
-    html += `<div class="adua-card">
+    const cur = playing ? fmtTime(extraAudio.currentTime || 0) : '0:00';
+    const pct = playing && isFinite(extraAudio.duration) && extraAudio.duration > 0 ? (extraAudio.currentTime / extraAudio.duration) * 100 : 0;
+    html += `<div class="adua-card${playing ? ' playing' : ''}">
       <div class="adua-ico">🎧</div>
       <div class="adua-info">
         <div class="adua-title">${d.title}</div>
         <div class="adua-meta">${d.reciter} • المدة ${d.duration}${d.note ? ' • ' + d.note : ''}</div>
       </div>
       <button class="btn-gold adua-play" data-adua="${i}" aria-label="تشغيل">${playing ? '⏸' : '▶'}</button>
+      ${playing ? `<div class="adua-progress"><span class="adua-cur">${cur}</span><div class="adua-bar" data-adua-seek="${i}"><div class="adua-fill" style="width:${pct}%"></div></div><span class="adua-dur">${d.duration}</span></div>` : ''}
     </div>`;
   });
   $('#audioDuaList').innerHTML = html || '<div class="empty-state">لا توجد أدعية صوتية بعد</div>';
   $$('#audioDuaList [data-adua]').forEach(b => b.addEventListener('click', () => toggleAudioDua(+b.dataset.adua)));
+  $$('#audioDuaList [data-adua-seek]').forEach(bar => bar.addEventListener('click', e => {
+    const r = bar.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    if (isFinite(extraAudio.duration) && extraAudio.duration > 0) extraAudio.currentTime = f * extraAudio.duration;
+  }));
 }
 function toggleAudioDua(i) {
   const d = state.audioDuas[i]; if (!d) return;
@@ -1104,6 +1112,17 @@ function initAudioDuas() {
   const rerender = () => { const v = $('#view-audioDuas'); if (v && v.classList.contains('active')) renderAudioDuas(); };
   extraAudio.addEventListener('pause', rerender);
   extraAudio.addEventListener('ended', rerender);
+  // شريط تقدّم حي للدعاء الجاري — يحدَّث في مكانه دون إعادة رسم القائمة
+  const updateProgress = () => {
+    if (!extraAudio.dataset.kind || !extraAudio.dataset.kind.startsWith('adua:')) return;
+    const cur = document.querySelector('.adua-cur');
+    const fill = document.querySelector('.adua-fill');
+    if (!cur || !fill) return;
+    cur.textContent = fmtTime(extraAudio.currentTime || 0);
+    if (isFinite(extraAudio.duration) && extraAudio.duration > 0) fill.style.width = ((extraAudio.currentTime / extraAudio.duration) * 100) + '%';
+  };
+  extraAudio.addEventListener('timeupdate', updateProgress);
+  extraAudio.addEventListener('loadedmetadata', updateProgress);
   extraAudio.addEventListener('error', () => {
     if (extraAudio.dataset.kind && extraAudio.dataset.kind.startsWith('adua:')) toast('تعذّر تشغيل الصوت — تحقّق من الإنترنت');
   });
