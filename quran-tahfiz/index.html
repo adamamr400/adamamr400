@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f2040">
 <title>تحفيظ القرآن الكريم</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -81,6 +81,7 @@
         <button class="quick-card" data-goto="stories"><span class="quick-ico">🎬</span><span>قصص الأنبياء</span><small>فيديو — 13 قصة</small></button>
         <button class="quick-card" data-goto="salawat"><span class="quick-ico">ﷺ</span><span>الصلاة على النبي</span><small>11 صيغة</small></button>
         <button class="quick-card" data-goto="audioDuas"><span class="quick-ico">🎧</span><span>أدعية صوتية</span><small>دعاء الأنبياء وغيره</small></button>
+        <button class="quick-card" data-goto="radio"><span class="quick-ico">📻</span><span>إذاعات القرآن</span><small>بث مباشر — 11 إذاعة</small></button>
       </div>
 
       <h3 class="section-title">القُرّاء</h3>
@@ -242,6 +243,27 @@
       <div class="audio-duas-note card">استمع للدعاء كاملًا صوتيًا — اضغط ▶ على أي دعاء. التسجيلات من أرشيف archive.org.</div>
       <div id="audioDuaList" class="adua-list"></div>
     </section>
+
+    <!-- ===== إذاعات القرآن الكريم (بث مباشر) ===== -->
+    <section class="view" id="view-radio">
+      <div class="page-head" id="radioHead">
+        <div class="page-head-overlay"></div>
+        <h2>إذاعات القرآن الكريم</h2>
+        <p>بث مباشر لإذاعات القرآن — اختر إذاعة واستمع</p>
+      </div>
+      <div class="radio-now card" id="radioNow" hidden>
+        <img id="radioNowImg" class="radio-now-img" src="" alt="">
+        <div class="radio-now-info">
+          <div class="radio-now-label"><span class="live-dot"></span> يُبث الآن مباشرة</div>
+          <div class="radio-now-name" id="radioNowName">—</div>
+          <div class="radio-now-desc" id="radioNowDesc">—</div>
+        </div>
+        <div class="wave playing" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="btn-gold radio-now-stop" id="radioStopBtn">⏸ إيقاف</button>
+      </div>
+      <div class="radio-note card">استمع لأي إذاعة مباشرة — اضغط ▶ على أي إذاعة. البث يحتاج إنترنت، ويستمر تشغيله أثناء تصفحك لباقي الأقسام.</div>
+      <div id="radioList" class="radio-list"></div>
+    </section>
   </main>
 
   <!-- ===== المشغّل المصغّر ===== -->
@@ -265,6 +287,7 @@
     <button class="nav-btn" data-nav="stories"><span class="nav-ico">🎬</span><span>قصص الأنبياء</span></button>
     <button class="nav-btn" data-nav="salawat"><span class="nav-ico">ﷺ</span><span>الصلاة</span></button>
     <button class="nav-btn" data-nav="audioDuas"><span class="nav-ico">🎧</span><span>أدعية صوتية</span></button>
+    <button class="nav-btn" data-nav="radio"><span class="nav-ico">📻</span><span>الإذاعات</span></button>
   </nav>
 </div>
 
@@ -353,7 +376,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="images-data.js"></script>
-<script src="app.js"></script>
+<script src="images-data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
