@@ -58,6 +58,7 @@ const state = {
   quran: null, surahs: [], adhkar: null, duas: [],
   stories: [], salawat: [], audioDuas: [],
   currentStory: null,
+  radios: [],
   manifest: null, tajweed: null, tajweedLoaded: false,
   reciter: store.get('qta_reciter', 'husary'),
   currentSurah: 1, currentAyah: 1,
@@ -99,7 +100,7 @@ async function loadAll() {
     throw e;
   }
   // الأقسام الجديدة (اختيارية — فشلُها لا يوقف التطبيق)
-  for (const [key, path] of [['stories', 'data/stories.json'], ['salawat', 'data/salawat.json'], ['audioDuas', 'data/audio-duas.json']]) {
+  for (const [key, path] of [['stories', 'data/stories.json'], ['salawat', 'data/salawat.json'], ['audioDuas', 'data/audio-duas.json'], ['radios', 'data/radios.json']]) {
     try { state[key] = await loadJSON(path); } catch (e) { state[key] = []; }
   }
   // manifest (اختياري — فشلُه لا يوقف التطبيق)
@@ -156,6 +157,7 @@ function applyManifestImages() {
       if (m.heads.stories) $('#storiesHead').style.backgroundImage = `url(${bgUrl(m.heads.stories)})`;
       if (m.heads.salawat) $('#salawatHead').style.backgroundImage = `url(${bgUrl(m.heads.salawat)})`;
       if (m.heads.audioDuas) $('#audioDuasHead').style.backgroundImage = `url(${bgUrl(m.heads.audioDuas)})`;
+      if (m.heads.radio) $('#radioHead').style.backgroundImage = `url(${bgUrl(m.heads.radio)})`;
     }
   } else {
     $('#splashBg').style.background = 'linear-gradient(160deg,#0f2040,#1d3f73)';
@@ -176,7 +178,7 @@ function initSplash() {
 }
 
 /* ---------- التنقل ---------- */
-const VIEW_TITLES = { home: 'رحلتك مع كتاب الله', tahfiz: 'سور القرآن الكريم', adhan: 'مواقيت الصلاة', adhkar: 'الأذكار', duas: 'الأدعية', stories: 'قصص الأنبياء', salawat: 'الصلاة على النبي ﷺ', audioDuas: 'أدعية صوتية' };
+const VIEW_TITLES = { home: 'رحلتك مع كتاب الله', tahfiz: 'سور القرآن الكريم', adhan: 'مواقيت الصلاة', adhkar: 'الأذكار', duas: 'الأدعية', stories: 'قصص الأنبياء', salawat: 'الصلاة على النبي ﷺ', audioDuas: 'أدعية صوتية', radio: 'إذاعات القرآن الكريم' };
 function showView(name) {
   if (name !== 'stories') stopStoryVideo();
   $$('.view').forEach(v => v.classList.remove('active'));
@@ -197,6 +199,7 @@ function showView(name) {
   if (name === 'stories') renderStories();
   if (name === 'salawat') renderSalawat();
   if (name === 'audioDuas') renderAudioDuas();
+  if (name === 'radio') renderRadios();
 }
 function initNav() {
   $$('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.nav)));
@@ -704,6 +707,8 @@ function setAudioSrc(url) {
   audio.playbackRate = state.player.speed;
 }
 function playAyah(surah, ayah, autoplay = true, keepRepeat = false) {
+  // إيقاف بث الإذاعة عند بدء تلاوة السور (حتى لا يتداخل الصوتان)
+  if (extraAudio.dataset.kind && extraAudio.dataset.kind.startsWith('radio:')) extraAudio.pause();
   const r = reciter();
   state.currentSurah = surah; state.currentAyah = ayah;
   state.player.mode = r.type;
@@ -1128,6 +1133,66 @@ function initAudioDuas() {
   });
 }
 
+/* ---------- إذاعات القرآن الكريم (بث مباشر) ---------- */
+function currentRadio() {
+  if (!extraAudio.dataset.kind || !extraAudio.dataset.kind.startsWith('radio:')) return null;
+  const i = +extraAudio.dataset.kind.slice(6);
+  return state.radios[i] || null;
+}
+function renderRadios() {
+  const list = state.radios || [];
+  const cur = currentRadio();
+  const playing = cur && !extraAudio.paused;
+  const now = $('#radioNow');
+  if (playing && cur) {
+    now.hidden = false;
+    $('#radioNowImg').src = imgUrl(cur.img);
+    $('#radioNowName').textContent = cur.name;
+    $('#radioNowDesc').textContent = cur.desc;
+  } else now.hidden = true;
+  $('#radioList').innerHTML = list.length ? list.map((r, i) => {
+    const isPlaying = playing && cur === r;
+    return `<div class="radio-card${isPlaying ? ' playing' : ''}">
+      <span class="radio-thumb"><img src="${imgUrl(r.img)}" alt="${r.name}" loading="lazy"><span class="radio-live">● مباشر</span></span>
+      <span class="radio-info">
+        <span class="radio-name">${r.name}</span>
+        <span class="radio-desc">${r.desc}</span>
+        <span class="radio-tag">${r.tag}</span>
+      </span>
+      <span class="wave${isPlaying ? ' playing' : ''}" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+      <button class="btn-gold radio-play" data-radio="${i}" aria-label="تشغيل الإذاعة">${isPlaying ? '⏸' : '▶'}</button>
+    </div>`;
+  }).join('') : '<div class="empty-state">لا توجد إذاعات بعد — تحقّق من الإنترنت</div>';
+  $$('#radioList [data-radio]').forEach(b => b.addEventListener('click', () => toggleRadio(+b.dataset.radio)));
+}
+function toggleRadio(i) {
+  const r = state.radios[i]; if (!r) return;
+  const kind = 'radio:' + i;
+  if (!extraAudio.paused && extraAudio.dataset.kind === kind) { extraAudio.pause(); renderRadios(); return; }
+  audio.pause();
+  extraAudio.dataset.kind = kind;
+  extraAudio.src = r.url;
+  extraAudio.play().then(() => { toast('يُبث الآن مباشرة: ' + r.name); renderRadios(); })
+    .catch(() => toast('تعذّر تشغيل الإذاعة — تحقّق من الإنترنت'));
+}
+function stopRadio() {
+  if (extraAudio.dataset.kind && extraAudio.dataset.kind.startsWith('radio:')) {
+    extraAudio.pause();
+    renderRadios();
+  }
+}
+function initRadio() {
+  $('#radioStopBtn').addEventListener('click', () => { stopRadio(); toast('تم إيقاف البث'); });
+  const rerender = () => { const v = $('#view-radio'); if (v && v.classList.contains('active')) renderRadios(); };
+  extraAudio.addEventListener('pause', rerender);
+  extraAudio.addEventListener('error', () => {
+    if (extraAudio.dataset.kind && extraAudio.dataset.kind.startsWith('radio:')) {
+      toast('تعذّر تشغيل الإذاعة — تحقّق من الإنترنت');
+      renderRadios();
+    }
+  });
+}
+
 /* ---------- أدوات القارئ + الأذان ---------- */
 function initReaderTools() {
   $('#readerBack').addEventListener('click', () => { showView('tahfiz'); renderSurahList($('#surahSearch').value || ''); });
@@ -1179,6 +1244,7 @@ async function init() {
   initAdhanUI();
   initSalawat();
   initAudioDuas();
+  initRadio();
   renderReciterRow();
   renderSurahList('');
   renderHome();

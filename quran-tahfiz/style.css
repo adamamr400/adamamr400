@@ -65,7 +65,7 @@ main{padding:0 0 8px}
 .view.active{display:block;animation:viewIn .38s ease both}
 @keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* ظهور تدريجي للبطاقات عند دخول القسم */
-.view.animate-in .surah-card,.view.animate-in .dua-card,.view.animate-in .adhkar-card,.view.animate-in .story-card,.view.animate-in .salawat-card,.view.animate-in .adua-card,.view.animate-in .quick-card,.view.animate-in .reciter-home-card,.view.animate-in .prayer-row,.view.animate-in .card{animation:cardIn .45s ease both}
+.view.animate-in .surah-card,.view.animate-in .dua-card,.view.animate-in .adhkar-card,.view.animate-in .story-card,.view.animate-in .salawat-card,.view.animate-in .adua-card,.view.animate-in .radio-card,.view.animate-in .quick-card,.view.animate-in .reciter-home-card,.view.animate-in .prayer-row,.view.animate-in .card{animation:cardIn .45s ease both}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -334,6 +334,30 @@ body.night .reader-surah-head .rs-basmala{color:var(--gold-soft)}
 .adua-title{font-weight:bold;font-size:17px;color:var(--navy)}
 .adua-meta{font-size:13.5px;color:var(--muted);margin-top:2px}
 .adua-play{flex:0 0 auto;width:48px;height:48px;border-radius:50%;padding:0;font-size:17px}
+
+/* ===== إذاعات القرآن الكريم (بث مباشر) ===== */
+.radio-now{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0f2040,#1d4e6b);color:#fff;border:1px solid rgba(212,175,55,.6)}
+.radio-now-img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid var(--gold-2);flex:0 0 auto}
+.radio-now-info{flex:1;min-width:0}
+.radio-now-label{font-size:13px;color:var(--gold-soft);font-weight:bold;display:flex;align-items:center;gap:6px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#ff4d4d;display:inline-block;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
+.radio-now-name{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:19px;color:#fff;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-now-desc{font-size:13px;color:#cdd8ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-now-stop{flex:0 0 auto;font-size:14px;padding:8px 14px}
+.radio-note{margin:14px 14px 0;font-size:15px;line-height:1.9;color:var(--muted)}
+.radio-list{padding:12px 14px 0;display:flex;flex-direction:column;gap:12px}
+.radio-card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;text-align:start;width:100%;border:2px solid transparent}
+.radio-card.playing{border-color:var(--gold-2);box-shadow:0 6px 22px rgba(201,162,39,.35)}
+.radio-thumb{position:relative;flex:0 0 96px;width:96px;height:96px;border-radius:14px;overflow:hidden;background:var(--navy)}
+.radio-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.radio-live{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,transparent,rgba(10,22,48,.85));color:#ff8f8f;font-size:11.5px;font-weight:bold;text-align:center;padding:12px 2px 3px}
+.radio-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.radio-name{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:18px;color:var(--navy);line-height:1.5}
+.radio-desc{font-size:13.5px;color:var(--muted);line-height:1.6}
+.radio-tag{align-self:flex-start;background:var(--emerald-soft);color:var(--emerald);font-size:12px;font-weight:bold;border-radius:999px;padding:3px 10px;margin-top:3px}
+.radio-play{flex:0 0 auto;width:48px;height:48px;border-radius:50%;padding:0;font-size:17px}
+.radio-card .wave{flex:0 0 auto}
 
 /* ===== احترام تفضيل تقليل الحركة ===== */
 @media (prefers-reduced-motion: reduce){

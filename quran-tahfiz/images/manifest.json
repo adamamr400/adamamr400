@@ -35,7 +35,8 @@
   "heads": {
     "stories": "still-04.jpg",
     "salawat": "still-08.jpg",
-    "audioDuas": "still-10.jpg"
+    "audioDuas": "still-10.jpg",
+    "radio": "still-16.jpg"
   },
   "backgrounds": {
     "home": "hero-2.jpg",
@@ -46,6 +47,7 @@
     "duas": "still-05.jpg",
     "stories": "still-06.jpg",
     "salawat": "still-11.jpg",
-    "audioDuas": "still-18.jpg"
+    "audioDuas": "still-18.jpg",
+    "radio": "still-02.jpg"
   }
 }
