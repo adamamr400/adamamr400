@@ -16,19 +16,34 @@ main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px;max-widt
 @media(max-width:900px){main{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .card h2{margin:0 0 12px;font-size:19px;color:var(--gold)}
-/* isometric office */
-.office{position:relative;height:430px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#101736 0 34%,#1c2757 34% 100%)}
-.floor{position:absolute;inset:auto -10% -18% -10%;height:78%;background:repeating-linear-gradient(30deg,#232f63 0 46px,#1d2856 46px 92px),repeating-linear-gradient(-30deg,#26336a 0 46px,#1a2450 46px 92px);transform:perspective(700px) rotateX(58deg);transform-origin:top}
-.desk{position:absolute;width:118px;text-align:center;transition:.3s;cursor:pointer}
-.desk:hover{transform:translateY(-4px)}
-.person{width:44px;height:44px;margin:auto;border-radius:50% 50% 46% 46%;position:relative;animation:bob 2.6s ease-in-out infinite}
-.person:before{content:'';position:absolute;top:-14px;left:9px;width:26px;height:26px;border-radius:50%;background:#f2c79b}
-@keyframes bob{50%{transform:translateY(-3px)}}
-.table{height:26px;background:#e8ecff;border-radius:6px;transform:perspective(300px) rotateX(38deg);box-shadow:0 10px 14px #0008;position:relative}
-.table:before{content:'🖥️';position:absolute;top:-22px;right:44px;font-size:22px}
-.tag{font-size:12px;background:#000a;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:5px}
-.status{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:4px}
-.plant{position:absolute;font-size:40px}.window{position:absolute;top:26px;width:150px;height:96px;background:linear-gradient(180deg,#0d1b4d,#27408f);border:4px solid #33407c;border-radius:8px}
+/* isometric office scene */
+.office-card{grid-column:1/-1}
+.office{position:relative;border-radius:16px;overflow:hidden;background:#04060d;border:1px solid #232a52;box-shadow:inset 0 0 80px #000c,0 18px 40px #0007}
+#scene text{font-family:'Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif}
+#scene{display:block;width:100%;height:auto;min-height:340px}
+.office-top{position:absolute;top:10px;inset-inline-end:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}
+.chip{background:#0d1229e6;border:1px solid #2c3468;color:#dfe6ff;padding:5px 12px;border-radius:8px;font-size:13px}
+.chip.dim{color:#9aa6d6}.chip.live{color:#2ecc71;border-color:#1e5c3a}
+.side-menu{position:absolute;top:0;inset-inline-start:0;z-index:4;width:196px;max-height:100%;overflow:auto;background:linear-gradient(180deg,#0b0f24f2,#0d1230e8);border-inline-end:1px solid #2c3468;padding:52px 8px 12px;display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(4px)}
+.menu-item{display:flex;align-items:center;gap:9px;background:transparent;color:#c6cfF5;border:0;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;text-align:start;cursor:pointer;transition:.18s}
+.menu-item:hover{background:#1c2450;color:#fff;transform:translateX(-2px)}
+.menu-item.active{background:linear-gradient(90deg,#2b3573,#1c2450);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.activity-log{position:absolute;bottom:12px;inset-inline-end:14px;z-index:3;background:#070b1ccc;border:1px solid #232a52;border-radius:10px;padding:8px 12px;font-size:12px;color:#aeb9e8;line-height:1.9;max-width:280px}
+.activity-log b{color:#dfe6ff}
+.emp-node{cursor:pointer;transition:filter .2s}
+.emp-node:hover{filter:brightness(1.14) drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.emp-node .sel-ring{opacity:0;transition:opacity .2s}
+.emp-node.selected .sel-ring{opacity:1}
+.person-g{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-2.6px)}}
+.lamp-glow{animation:glowPulse 3.6s ease-in-out infinite}
+@keyframes glowPulse{50%{opacity:.45}}
+.screen-code{animation:screenFlicker 5s ease-in-out infinite}
+@keyframes screenFlicker{0%,100%{opacity:1}48%{opacity:.82}52%{opacity:.95}}
+.plant-g{animation:sway 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{50%{transform:rotate(1.1deg)}}
+@media(max-width:760px){.side-menu{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.menu-item{padding:7px 9px;font-size:13px}.activity-log{display:none}#scene{min-height:260px}}
+@media(prefers-reduced-motion:reduce){.person-g,.lamp-glow,.screen-code,.plant-g{animation:none}}
 button{background:var(--gold);border:0;color:#191200;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer}
 button.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
 input,select,textarea{width:100%;background:#0e1430;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;margin:5px 0 10px}
@@ -60,25 +75,106 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 <span class="badge" id="modeBadge">الوضع التجريبي</span>
 </header>
 <main>
-<section class="card"><h2>🏢 المكتب الافتراضي</h2>
-<div class="office" id="office"><div class="floor"></div>
-<div class="window" style="right:40px"></div><div class="window" style="left:40px"></div>
-<span class="plant" style="bottom:18px;right:22px">🪴</span><span class="plant" style="bottom:18px;left:22px">🌿</span>
+<section class="card office-card" id="officeCard"><h2>🏢 المكتب الافتراضي <small>— دوس على أي موظف تكلمه</small></h2>
+<div class="office" id="office">
+
+<svg id="scene" viewBox="0 0 1240 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="مكتب افتراضي أيزومتريك">
+<defs>
+ <linearGradient id="wallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262b47"/><stop offset="1" stop-color="#1a1e35"/></linearGradient>
+ <linearGradient id="wallR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30365a"/><stop offset="1" stop-color="#20243f"/></linearGradient>
+ <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f66"/><stop offset="1" stop-color="#33374c"/></linearGradient>
+ <linearGradient id="carpetG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#333a75"/><stop offset="1" stop-color="#252b5c"/></linearGradient>
+ <linearGradient id="cityG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a63"/><stop offset="1" stop-color="#3b2a63"/></linearGradient>
+ <linearGradient id="screenG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16305e"/><stop offset="1" stop-color="#0d1c3f"/></linearGradient>
+ <radialGradient id="warmGlow"><stop offset="0" stop-color="#ffd97a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd97a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="coolGlow"><stop offset="0" stop-color="#7aa2ff" stop-opacity=".35"/><stop offset="1" stop-color="#7aa2ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vign" cx=".5" cy=".42" r=".85"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+ <clipPath id="floorClip"><polygon points="0,528 620,368 1240,528 1240,800 0,800"/></clipPath>
+ <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="1240" height="800" fill="#04060d"/>
+<!-- ceiling light pools -->
+<ellipse cx="330" cy="86" rx="240" ry="52" fill="url(#warmGlow)"/>
+<ellipse cx="880" cy="86" rx="240" ry="52" fill="url(#warmGlow)"/>
+<g stroke="#3a4066" stroke-width="3"><line x1="330" y1="0" x2="330" y2="58"/><line x1="880" y1="0" x2="880" y2="58"/></g>
+<g fill="#ffe9b0"><ellipse cx="330" cy="66" rx="46" ry="9"/><ellipse cx="880" cy="66" rx="46" ry="9"/></g>
+<!-- walls -->
+<polygon points="0,222 620,128 620,368 0,528" fill="url(#wallL)"/>
+<polygon points="620,128 1240,222 1240,528 620,368" fill="url(#wallR)"/>
+<line x1="620" y1="128" x2="620" y2="368" stroke="#141830" stroke-width="4"/>
+<!-- neon brand sign on left wall -->
+<g transform="translate(300,238) skewY(-8.6)">
+ <rect x="-118" y="-30" width="236" height="58" rx="12" fill="#0d1128" stroke="#f5b301" stroke-opacity=".55"/>
+ <text text-anchor="middle" y="9" font-size="27" font-weight="800" fill="#f5b301" letter-spacing="3">HAYBA CODE</text>
+</g>
+<!-- bookshelf -->
+<g transform="translate(88,300) skewY(-8.6)">
+ <ellipse cx="70" cy="152" rx="86" ry="12" fill="#000" opacity=".4"/>
+ <rect x="0" y="0" width="140" height="150" rx="5" fill="#141830"/>
+ <rect x="5" y="5" width="130" height="140" fill="#1d2242"/>
+ <rect x="8" y="28" width="9" height="28" rx="1.5" fill="#1abc9c" opacity=".92"/><rect x="19" y="30" width="12" height="26" rx="1.5" fill="#f5b301" opacity=".92"/><rect x="33" y="29" width="11" height="27" rx="1.5" fill="#fd79a8" opacity=".92"/><rect x="46" y="30" width="11" height="26" rx="1.5" fill="#ecf0f1" opacity=".92"/><rect x="59" y="30" width="8" height="26" rx="1.5" fill="#f5b301" opacity=".92"/><rect x="69" y="24" width="10" height="32" rx="1.5" fill="#f5b301" opacity=".92"/><rect x="81" y="29" width="8" height="27" rx="1.5" fill="#ecf0f1" opacity=".92"/><rect x="91" y="30" width="10" height="26" rx="1.5" fill="#5dade2" opacity=".92"/><rect x="103" y="27" width="7" height="29" rx="1.5" fill="#5dade2" opacity=".92"/><rect x="112" y="21" width="7" height="35" rx="1.5" fill="#5dade2" opacity=".92"/><rect x="8" y="76" width="10" height="26" rx="1.5" fill="#3498db" opacity=".92"/><rect x="20" y="68" width="7" height="34" rx="1.5" fill="#2ecc71" opacity=".92"/><rect x="29" y="70" width="9" height="32" rx="1.5" fill="#2ecc71" opacity=".92"/><rect x="40" y="75" width="11" height="27" rx="1.5" fill="#5dade2" opacity=".92"/><rect x="53" y="68" width="9" height="34" rx="1.5" fill="#2ecc71" opacity=".92"/><rect x="64" y="67" width="7" height="35" rx="1.5" fill="#5dade2" opacity=".92"/><rect x="73" y="73" width="12" height="29" rx="1.5" fill="#fd79a8" opacity=".92"/><rect x="87" y="68" width="7" height="34" rx="1.5" fill="#f5b301" opacity=".92"/><rect x="96" y="76" width="11" height="26" rx="1.5" fill="#5dade2" opacity=".92"/><rect x="109" y="69" width="8" height="33" rx="1.5" fill="#ecf0f1" opacity=".92"/><rect x="8" y="110" width="10" height="38" rx="1.5" fill="#fd79a8" opacity=".92"/><rect x="20" y="113" width="10" height="35" rx="1.5" fill="#e67e22" opacity=".92"/><rect x="32" y="118" width="9" height="30" rx="1.5" fill="#3498db" opacity=".92"/><rect x="43" y="111" width="8" height="37" rx="1.5" fill="#3498db" opacity=".92"/><rect x="53" y="113" width="7" height="35" rx="1.5" fill="#9b59b6" opacity=".92"/><rect x="62" y="115" width="11" height="33" rx="1.5" fill="#fd79a8" opacity=".92"/><rect x="75" y="115" width="12" height="33" rx="1.5" fill="#9b59b6" opacity=".92"/><rect x="89" y="121" width="11" height="27" rx="1.5" fill="#f5b301" opacity=".92"/><rect x="102" y="116" width="11" height="32" rx="1.5" fill="#2ecc71" opacity=".92"/><rect x="115" y="120" width="9" height="28" rx="1.5" fill="#e67e22" opacity=".92"/>
+ <g fill="#0f1330"><rect x="0" y="52" width="140" height="6"/><rect x="0" y="98" width="140" height="6"/><rect x="0" y="144" width="140" height="6"/></g>
+</g>
+<g class="plant-g" transform="translate(268,428) scale(0.8)"><ellipse cx="0" cy="26" rx="30" ry="7" fill="#000" opacity=".35"/><path d="M-17,0 L17,0 L12,26 L-12,26 Z" fill="#d8dbe6"/><path d="M-17,0 L17,0 L15,8 L-15,8 Z" fill="#aab0c4"/><rect x="-3" y="-26" width="6" height="28" rx="3" fill="#5d4a36"/><ellipse cx="-16" cy="-34" rx="17" ry="14" fill="#2e7d4f"/><ellipse cx="14" cy="-40" rx="19" ry="16" fill="#35965e"/><ellipse cx="0" cy="-56" rx="21" ry="17" fill="#3fae6a"/><ellipse cx="-24" cy="-18" rx="13" ry="11" fill="#2a6e46"/><ellipse cx="24" cy="-20" rx="14" ry="11" fill="#2e7d4f"/><ellipse cx="0" cy="-30" rx="16" ry="13" fill="#46bd74"/></g>
+<!-- city screens on right wall -->
+<g transform="translate(712,196) skewY(8.6)">
+ <rect x="-6" y="-6" width="162" height="104" rx="7" fill="#0a0e24"/>
+ <rect width="150" height="92" rx="4" fill="url(#cityG)"/><rect x="4" y="60" width="18" height="32" fill="#0a1030"/><rect x="7" y="81" width="3" height="4" fill="#ffd97a" opacity="0.79"/><rect x="11" y="74" width="3" height="4" fill="#ffd97a" opacity="0.85"/><rect x="15" y="79" width="3" height="4" fill="#ffd97a" opacity="0.79"/><rect x="13" y="66" width="3" height="4" fill="#ffd97a" opacity="0.92"/><rect x="10" y="79" width="3" height="4" fill="#ffd97a" opacity="0.85"/><rect x="7" y="65" width="3" height="4" fill="#ffd97a" opacity="0.87"/><rect x="10" y="84" width="3" height="4" fill="#ffd97a" opacity="0.79"/><rect x="16" y="78" width="3" height="4" fill="#ffd97a" opacity="0.64"/><rect x="12" y="75" width="3" height="4" fill="#ffd97a" opacity="0.51"/><rect x="25" y="40" width="19" height="52" fill="#0a1030"/><rect x="36" y="51" width="3" height="4" fill="#ffd97a" opacity="0.75"/><rect x="30" y="62" width="3" height="4" fill="#ffd97a" opacity="0.56"/><rect x="30" y="69" width="3" height="4" fill="#ffd97a" opacity="0.70"/><rect x="34" y="49" width="3" height="4" fill="#ffd97a" opacity="0.58"/><rect x="33" y="79" width="3" height="4" fill="#ffd97a" opacity="0.64"/><rect x="47" y="35" width="14" height="57" fill="#0a1030"/><rect x="53" y="84" width="3" height="4" fill="#ffd97a" opacity="0.71"/><rect x="54" y="82" width="3" height="4" fill="#ffd97a" opacity="0.94"/><rect x="52" y="48" width="3" height="4" fill="#ffd97a" opacity="0.54"/><rect x="51" y="53" width="3" height="4" fill="#ffd97a" opacity="0.83"/><rect x="49" y="70" width="3" height="4" fill="#ffd97a" opacity="0.92"/><rect x="51" y="55" width="3" height="4" fill="#ffd97a" opacity="0.64"/><rect x="51" y="65" width="3" height="4" fill="#ffd97a" opacity="0.77"/><rect x="54" y="47" width="3" height="4" fill="#ffd97a" opacity="0.85"/><rect x="49" y="68" width="3" height="4" fill="#ffd97a" opacity="0.95"/><rect x="55" y="64" width="3" height="4" fill="#ffd97a" opacity="0.70"/><rect x="64" y="32" width="13" height="60" fill="#0a1030"/><rect x="69" y="39" width="3" height="4" fill="#ffd97a" opacity="0.60"/><rect x="67" y="64" width="3" height="4" fill="#ffd97a" opacity="0.58"/><rect x="68" y="74" width="3" height="4" fill="#ffd97a" opacity="0.53"/><rect x="66" y="72" width="3" height="4" fill="#ffd97a" opacity="0.58"/><rect x="66" y="59" width="3" height="4" fill="#ffd97a" opacity="0.81"/><rect x="66" y="49" width="3" height="4" fill="#ffd97a" opacity="0.81"/><rect x="67" y="76" width="3" height="4" fill="#ffd97a" opacity="0.63"/><rect x="68" y="74" width="3" height="4" fill="#ffd97a" opacity="0.68"/><rect x="66" y="43" width="3" height="4" fill="#ffd97a" opacity="0.92"/><rect x="80" y="32" width="19" height="60" fill="#0a1030"/><rect x="86" y="41" width="3" height="4" fill="#ffd97a" opacity="0.57"/><rect x="93" y="57" width="3" height="4" fill="#ffd97a" opacity="0.87"/><rect x="89" y="80" width="3" height="4" fill="#ffd97a" opacity="0.58"/><rect x="82" y="49" width="3" height="4" fill="#ffd97a" opacity="0.98"/><rect x="90" y="59" width="3" height="4" fill="#ffd97a" opacity="0.57"/><rect x="90" y="37" width="3" height="4" fill="#ffd97a" opacity="0.88"/><rect x="86" y="77" width="3" height="4" fill="#ffd97a" opacity="0.93"/><rect x="102" y="46" width="23" height="46" fill="#0a1030"/><rect x="115" y="60" width="3" height="4" fill="#ffd97a" opacity="0.68"/><rect x="111" y="84" width="3" height="4" fill="#ffd97a" opacity="0.77"/><rect x="120" y="71" width="3" height="4" fill="#ffd97a" opacity="0.82"/><rect x="110" y="65" width="3" height="4" fill="#ffd97a" opacity="0.91"/><rect x="111" y="62" width="3" height="4" fill="#ffd97a" opacity="0.76"/><rect x="115" y="51" width="3" height="4" fill="#ffd97a" opacity="0.99"/><rect x="112" y="80" width="3" height="4" fill="#ffd97a" opacity="0.63"/><rect x="115" y="78" width="3" height="4" fill="#ffd97a" opacity="0.90"/><rect x="128" y="40" width="23" height="52" fill="#0a1030"/><rect x="132" y="58" width="3" height="4" fill="#ffd97a" opacity="0.55"/><rect x="145" y="56" width="3" height="4" fill="#ffd97a" opacity="0.67"/><rect x="145" y="83" width="3" height="4" fill="#ffd97a" opacity="0.99"/><rect x="130" y="74" width="3" height="4" fill="#ffd97a" opacity="0.95"/><rect x="141" y="49" width="3" height="4" fill="#ffd97a" opacity="0.92"/><rect x="133" y="68" width="3" height="4" fill="#ffd97a" opacity="0.89"/><circle cx="126" cy="18" r="7" fill="#f4f1de" opacity=".9"/>
+</g>
+<g transform="translate(892,224) skewY(8.6) scale(.92)">
+ <rect x="-6" y="-6" width="162" height="104" rx="7" fill="#0a0e24"/>
+ <rect width="150" height="92" rx="4" fill="url(#cityG)"/><rect x="4" y="50" width="24" height="42" fill="#0a1030"/><rect x="11" y="67" width="3" height="4" fill="#ffd97a" opacity="0.89"/><rect x="16" y="56" width="3" height="4" fill="#ffd97a" opacity="0.90"/><rect x="18" y="68" width="3" height="4" fill="#ffd97a" opacity="0.70"/><rect x="8" y="77" width="3" height="4" fill="#ffd97a" opacity="0.58"/><rect x="10" y="54" width="3" height="4" fill="#ffd97a" opacity="0.58"/><rect x="20" y="79" width="3" height="4" fill="#ffd97a" opacity="0.83"/><rect x="21" y="75" width="3" height="4" fill="#ffd97a" opacity="0.97"/><rect x="31" y="27" width="14" height="65" fill="#0a1030"/><rect x="35" y="32" width="3" height="4" fill="#ffd97a" opacity="0.51"/><rect x="34" y="64" width="3" height="4" fill="#ffd97a" opacity="0.87"/><rect x="35" y="58" width="3" height="4" fill="#ffd97a" opacity="0.99"/><rect x="36" y="83" width="3" height="4" fill="#ffd97a" opacity="0.94"/><rect x="33" y="47" width="3" height="4" fill="#ffd97a" opacity="0.61"/><rect x="36" y="79" width="3" height="4" fill="#ffd97a" opacity="0.79"/><rect x="37" y="65" width="3" height="4" fill="#ffd97a" opacity="0.71"/><rect x="35" y="34" width="3" height="4" fill="#ffd97a" opacity="0.96"/><rect x="48" y="33" width="17" height="59" fill="#0a1030"/><rect x="59" y="70" width="3" height="4" fill="#ffd97a" opacity="0.71"/><rect x="58" y="45" width="3" height="4" fill="#ffd97a" opacity="0.77"/><rect x="58" y="69" width="3" height="4" fill="#ffd97a" opacity="0.51"/><rect x="57" y="48" width="3" height="4" fill="#ffd97a" opacity="0.80"/><rect x="52" y="48" width="3" height="4" fill="#ffd97a" opacity="0.57"/><rect x="59" y="83" width="3" height="4" fill="#ffd97a" opacity="0.56"/><rect x="50" y="57" width="3" height="4" fill="#ffd97a" opacity="0.84"/><rect x="58" y="72" width="3" height="4" fill="#ffd97a" opacity="0.74"/><rect x="51" y="72" width="3" height="4" fill="#ffd97a" opacity="0.53"/><rect x="68" y="45" width="15" height="47" fill="#0a1030"/><rect x="71" y="81" width="3" height="4" fill="#ffd97a" opacity="0.73"/><rect x="70" y="53" width="3" height="4" fill="#ffd97a" opacity="0.72"/><rect x="78" y="81" width="3" height="4" fill="#ffd97a" opacity="0.60"/><rect x="74" y="77" width="3" height="4" fill="#ffd97a" opacity="0.75"/><rect x="86" y="32" width="24" height="60" fill="#0a1030"/><rect x="95" y="80" width="3" height="4" fill="#ffd97a" opacity="0.76"/><rect x="96" y="71" width="3" height="4" fill="#ffd97a" opacity="0.95"/><rect x="94" y="64" width="3" height="4" fill="#ffd97a" opacity="0.57"/><rect x="91" y="61" width="3" height="4" fill="#ffd97a" opacity="0.72"/><rect x="90" y="78" width="3" height="4" fill="#ffd97a" opacity="0.62"/><rect x="90" y="49" width="3" height="4" fill="#ffd97a" opacity="0.83"/><rect x="91" y="45" width="3" height="4" fill="#ffd97a" opacity="0.97"/><rect x="99" y="45" width="3" height="4" fill="#ffd97a" opacity="0.63"/><rect x="113" y="33" width="14" height="59" fill="#0a1030"/><rect x="116" y="62" width="3" height="4" fill="#ffd97a" opacity="0.94"/><rect x="117" y="79" width="3" height="4" fill="#ffd97a" opacity="0.92"/><rect x="117" y="82" width="3" height="4" fill="#ffd97a" opacity="0.72"/><rect x="121" y="58" width="3" height="4" fill="#ffd97a" opacity="0.71"/><rect x="120" y="57" width="3" height="4" fill="#ffd97a" opacity="0.55"/><rect x="130" y="61" width="17" height="31" fill="#0a1030"/><rect x="140" y="79" width="3" height="4" fill="#ffd97a" opacity="0.72"/><rect x="132" y="77" width="3" height="4" fill="#ffd97a" opacity="0.67"/><rect x="141" y="74" width="3" height="4" fill="#ffd97a" opacity="0.76"/><rect x="133" y="68" width="3" height="4" fill="#ffd97a" opacity="0.99"/><rect x="135" y="68" width="3" height="4" fill="#ffd97a" opacity="0.54"/><rect x="136" y="66" width="3" height="4" fill="#ffd97a" opacity="0.95"/><circle cx="126" cy="18" r="7" fill="#f4f1de" opacity=".9"/>
+</g>
+<ellipse cx="820" cy="300" rx="210" ry="70" fill="url(#coolGlow)"/>
+<!-- floor -->
+<polygon points="0,528 620,368 1240,528 1240,800 0,800" fill="url(#floorG)"/>
+<g clip-path="url(#floorClip)" stroke="#262b42" stroke-width="2.5" opacity=".85"><line x1="344" y1="368" x2="-88" y2="800"/><line x1="390" y1="368" x2="30" y2="800"/><line x1="436" y1="368" x2="148" y2="800"/><line x1="482" y1="368" x2="266" y2="800"/><line x1="528" y1="368" x2="384" y2="800"/><line x1="574" y1="368" x2="502" y2="800"/><line x1="620" y1="368" x2="620" y2="800"/><line x1="666" y1="368" x2="738" y2="800"/><line x1="712" y1="368" x2="856" y2="800"/><line x1="758" y1="368" x2="974" y2="800"/><line x1="804" y1="368" x2="1092" y2="800"/><line x1="850" y1="368" x2="1210" y2="800"/><line x1="896" y1="368" x2="1328" y2="800"/><line x1="942" y1="368" x2="1446" y2="800"/><line x1="988" y1="368" x2="1564" y2="800"/><line x1="1034" y1="368" x2="1682" y2="800"/><line x1="1080" y1="368" x2="1800" y2="800"/><line x1="1126" y1="368" x2="1918" y2="800"/><line x1="1172" y1="368" x2="2036" y2="800"/><line x1="1218" y1="368" x2="2154" y2="800"/><polyline points="0,478 620,368 1240,478" fill="none"/><polyline points="0,536 620,426 1240,536" fill="none"/><polyline points="0,606 620,496 1240,606" fill="none"/><polyline points="0,690 620,580 1240,690" fill="none"/><polyline points="0,786 620,676 1240,786" fill="none"/></g>
+<polygon points="150,572 620,448 1090,572 950,800 300,800" fill="url(#carpetG)"/>
+<polygon points="150,572 620,448 1090,572 950,800 300,800" fill="none" stroke="#454e94" stroke-width="3"/>
+<ellipse cx="330" cy="560" rx="300" ry="90" fill="url(#warmGlow)" opacity=".5"/>
+<ellipse cx="760" cy="640" rx="320" ry="100" fill="url(#warmGlow)" opacity=".45"/>
+<g stroke="#ffffff" stroke-opacity=".05" stroke-width="3">
+ <line x1="120" y1="206" x2="120" y2="492"/><line x1="380" y1="166" x2="380" y2="428"/>
+ <line x1="860" y1="166" x2="860" y2="428"/><line x1="1100" y1="202" x2="1100" y2="486"/>
+</g>
+<!-- round meeting table -->
+<g transform="translate(986,548) scale(.88)">
+ <ellipse cx="0" cy="34" rx="96" ry="20" fill="#000" opacity=".4"/>
+ <ellipse cx="0" cy="0" rx="98" ry="34" fill="#e9ecf7"/>
+ <ellipse cx="0" cy="-3" rx="98" ry="34" fill="#f7f9ff"/>
+ <ellipse cx="0" cy="-3" rx="40" ry="15" fill="#2e7d4f"/>
+ <ellipse cx="-12" cy="-10" rx="17" ry="12" fill="#3fae6a"/><ellipse cx="14" cy="-12" rx="15" ry="11" fill="#35965e"/>
+ <path d="M-14,26 L14,26 L8,52 L-8,52 Z" fill="#c9cede"/>
+</g>
+<g class="plant-g" transform="translate(66,586) scale(1.05)"><ellipse cx="0" cy="26" rx="30" ry="7" fill="#000" opacity=".35"/><path d="M-17,0 L17,0 L12,26 L-12,26 Z" fill="#d8dbe6"/><path d="M-17,0 L17,0 L15,8 L-15,8 Z" fill="#aab0c4"/><rect x="-3" y="-26" width="6" height="28" rx="3" fill="#5d4a36"/><ellipse cx="-16" cy="-34" rx="17" ry="14" fill="#2e7d4f"/><ellipse cx="14" cy="-40" rx="19" ry="16" fill="#35965e"/><ellipse cx="0" cy="-56" rx="21" ry="17" fill="#3fae6a"/><ellipse cx="-24" cy="-18" rx="13" ry="11" fill="#2a6e46"/><ellipse cx="24" cy="-20" rx="14" ry="11" fill="#2e7d4f"/><ellipse cx="0" cy="-30" rx="16" ry="13" fill="#46bd74"/></g>
+<g id="desks"></g>
+<!-- glass partition around manager office -->
+<g pointer-events="none">
+ <polygon points="622,620 962,706 962,800 622,800" fill="#9fc4ff" opacity=".07"/>
+ <polyline points="622,620 962,706 962,800" fill="none" stroke="#0c0f22" stroke-width="7"/>
+ <polyline points="648,612 986,700" fill="none" stroke="#8fb7ff" stroke-opacity=".5" stroke-width="2"/>
+</g>
+<g class="plant-g" transform="translate(1146,742) scale(1.7)"><ellipse cx="0" cy="26" rx="30" ry="7" fill="#000" opacity=".35"/><path d="M-17,0 L17,0 L12,26 L-12,26 Z" fill="#d8dbe6"/><path d="M-17,0 L17,0 L15,8 L-15,8 Z" fill="#aab0c4"/><rect x="-3" y="-26" width="6" height="28" rx="3" fill="#5d4a36"/><ellipse cx="-16" cy="-34" rx="17" ry="14" fill="#2e7d4f"/><ellipse cx="14" cy="-40" rx="19" ry="16" fill="#35965e"/><ellipse cx="0" cy="-56" rx="21" ry="17" fill="#3fae6a"/><ellipse cx="-24" cy="-18" rx="13" ry="11" fill="#2a6e46"/><ellipse cx="24" cy="-20" rx="14" ry="11" fill="#2e7d4f"/><ellipse cx="0" cy="-30" rx="16" ry="13" fill="#46bd74"/></g>
+<rect width="1240" height="800" fill="url(#vign)" pointer-events="none"/>
+</svg>
+<div class="office-top"><span class="chip">▦ القاعة</span><span class="chip dim">شركتي الذكية · فريق هيبة كود</span><span class="chip live">● مشغّلة</span></div>
+<nav class="side-menu" aria-label="قائمة الشركة"><button class="menu-item active" onclick="menuAction('home',this)"><span>🏢</span>نظام الشركة</button><button class="menu-item" onclick="menuAction('meeting',this)"><span>🤝</span>اجتماع</button><button class="menu-item" onclick="menuAction('manager',this)"><span>👔</span>مكتب المدير</button><button class="menu-item" onclick="menuAction('chat',this)"><span>💬</span>محادثات</button><button class="menu-item" onclick="menuAction('tasks',this)"><span>📋</span>المهام</button><button class="menu-item" onclick="menuAction('social',this)"><span>📱</span>استوديو السوشيال</button><button class="menu-item" onclick="menuAction('hire',this)"><span>➕</span>وظّف</button><button class="menu-item" onclick="menuAction('candidates',this)"><span>🧑‍💼</span>مرشحين</button><button class="menu-item" onclick="menuAction('decisions',this)"><span>⚖️</span>قرارات</button><button class="menu-item" onclick="menuAction('reports',this)"><span>📊</span>تقارير</button><button class="menu-item" onclick="menuAction('platforms',this)"><span>🌐</span>منصات</button><button class="menu-item" onclick="menuAction('skills',this)"><span>🎓</span>المهارات</button></nav>
+<div class="activity-log" id="activityLog"></div>
 </div>
 <div class="stats" style="margin-top:12px">
 <div class="stat"><b id="stEmp">0</b>موظف</div><div class="stat"><b id="stTask">0</b>مهمة</div>
 <div class="stat"><b id="stDone">0</b>منجزة</div><div class="stat"><b id="stMeet">0</b>اجتماع</div></div>
 </section>
-<aside class="card"><h2>👥 فريق الشركة</h2><div id="team"></div>
+<aside class="card" id="hireCard"><h2>👥 فريق الشركة</h2><div id="team"></div>
 <h2 style="margin-top:18px">➕ توظيف موظف جديد</h2>
 <input id="newName" placeholder="اسم الموظف">
 <select id="newRole"><option>مدير</option><option>مصمم</option><option>مبرمج</option><option>مسوّق</option><option>كاتب محتوى</option><option>خدمة عملاء</option></select>
 <button onclick="addEmp()">توظيف</button></aside>
-<section class="card"><h2>📋 المهام</h2>
+<section class="card" id="tasksCard"><h2>📋 المهام</h2>
 <div class="row"><input id="taskTitle" placeholder="عنوان المهمة"><select id="taskEmp"></select></div>
 <button onclick="addTask()">إسناد المهمة</button>
 <div id="tasks" style="margin-top:12px"></div></section>
-<aside class="card"><h2>💬 كلم موظفك</h2>
+<aside class="card" id="chatCard"><h2>💬 كلم موظفك</h2>
 <select id="chatEmp"></select>
 <div class="chat" id="chat"></div>
 <div class="row" style="margin-top:10px"><input id="chatIn" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()"><button style="flex:0 0 90px" onclick="sendChat()">إرسال</button></div>
@@ -118,7 +214,100 @@ function trialCheck(){
 trialCheck();setInterval(trialCheck,6e4);
 
 const COLORS=['#e63946','#f5b301','#2ecc71','#3498db','#9b59b6','#e67e22','#1abc9c','#fd79a8'];
-const SPOTS=[[8,52],[30,44],[52,52],[74,44],[16,70],[40,64],[64,70],[84,62],[26,84],[56,84]];
+
+/* ===== isometric office scene (original SVG artwork) ===== */
+const SKINS=['#f2c79b','#e0ac7e','#c98a5e','#f6d3ae','#a9714b','#eec39f'];
+const HAIRS=['#2b2118','#17130f','#5a3d22','#c9a24d','#3a2a1c','#222'];
+const SPOTS=[[300,418,.78],[520,398,.78],[740,418,.78],[205,524,.92],[438,502,.92],[668,524,.92],[882,502,.9],[118,648,1],[302,650,1.06],[558,634,1.06],[782,700,1.24]];
+const MGR_SPOT=SPOTS.length-1;
+let selectedEmp=null;
+function deskSVG(x,y,s,e,idx){
+ const occ=!!e, col=occ?e.color:'#8a90a8', skin=SKINS[idx%SKINS.length], hair=HAIRS[idx%HAIRS.length];
+ const delay=(idx%7)*0.45;
+ const person=occ?`<g class="person-g" style="animation-delay:${delay}s">
+   <path d="M-30,-6 Q-32,-46 0,-48 Q32,-46 30,-6 L26,8 L-26,8 Z" fill="${col}"/>
+   <path d="M-30,-6 Q-32,-46 0,-48 L0,8 L-26,8 Z" fill="#000" opacity=".14"/>
+   <path d="M-26,-18 Q-44,-4 -34,6 L-20,2 Q-24,-8 -20,-16 Z" fill="${col}"/>
+   <path d="M26,-18 Q42,-6 34,5 L20,2 Q24,-8 20,-16 Z" fill="${col}"/>
+   <circle cx="-33" cy="7" r="6" fill="${skin}"/><circle cx="33" cy="6" r="6" fill="${skin}"/>
+   <circle cx="0" cy="-66" r="19" fill="${skin}"/>
+   <path d="M-19,-68 Q-18,-88 0,-88 Q18,-88 19,-68 Q10,-78 0,-78 Q-12,-78 -19,-68Z" fill="${hair}"/>
+   <circle cx="-6.5" cy="-64" r="1.8" fill="#26221e"/><circle cx="6.5" cy="-64" r="1.8" fill="#26221e"/>
+   <path d="M-5,-55 Q0,-51.5 5,-55" stroke="#8a5a3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>`:'';
+ const chair=occ?`<g><rect x="-27" y="-52" width="54" height="58" rx="14" fill="#22263f"/><rect x="-27" y="-52" width="54" height="58" rx="14" fill="none" stroke="#39406e" stroke-width="2"/></g>`:'';
+ const tag=occ
+  ?`<g transform="translate(0,58)"><rect x="-72" y="-13" width="144" height="26" rx="13" fill="#070b1ce8" stroke="#39406e"/><circle cx="58" cy="0" r="4.5" fill="#2ecc71"/><text text-anchor="middle" y="5" font-size="14.5" font-weight="700" fill="#eef1ff">${e.name} · ${e.role}</text></g>`
+  :`<g transform="translate(0,58)" opacity=".75"><rect x="-66" y="-12" width="132" height="24" rx="12" fill="#070b1cc9" stroke="#2c3468"/><text text-anchor="middle" y="4.5" font-size="13" fill="#9aa6d6">مكتب جاهز للتوظيف</text></g>`;
+ return `<g class="emp-node${occ&&selectedEmp==e.id?' selected':''}" transform="translate(${x},${y}) scale(${s})" ${occ?`data-emp="${e.id}" tabindex="0" role="button" aria-label="${e.name} ${e.role}"`:''}>
+  <ellipse class="sel-ring" opacity="0" cx="0" cy="34" rx="102" ry="26" fill="none" stroke="#f5b301" stroke-width="3.5" stroke-dasharray="7 6"/>
+  <ellipse cx="4" cy="36" rx="92" ry="21" fill="#000" opacity=".42"/>
+  <g transform="translate(0,-18)">${chair}${person}</g>
+  <polygon points="-78,10 0,-14 84,2 6,30" fill="#f4f6fc"/>
+  <polygon points="-78,10 6,30 6,44 -78,24" fill="#2a2f4a"/>
+  <polygon points="6,30 84,2 84,16 6,44" fill="#1d2138"/>
+  <polygon points="-70,24 -56,27 -56,46 -70,43" fill="#141830"/>
+  <polygon points="66,12 78,8 78,30 66,34" fill="#141830"/>
+  <g transform="translate(-38,-18)">
+    <polygon points="-30,-34 26,-42 26,2 -30,8" fill="#0a0d1e"/>
+    <polygon class="screen-code" points="-26,-30 22,-37 22,-2 -26,4" fill="url(#screenG)"/>
+    <g class="screen-code" opacity=".9">
+      <rect x="-21" y="-27" width="26" height="3.4" rx="1.7" fill="#5dade2" transform="skewY(-7)"/>
+      <rect x="-16" y="-19" width="34" height="3.4" rx="1.7" fill="#2ecc71" transform="skewY(-7)"/>
+      <rect x="-21" y="-11" width="20" height="3.4" rx="1.7" fill="#f5b301" transform="skewY(-7)"/>
+      <rect x="-14" y="-3" width="28" height="3.4" rx="1.7" fill="#fd79a8" transform="skewY(-7)"/>
+    </g>
+    <polygon points="-6,7 8,5 12,14 -12,15" fill="#141830"/>
+  </g>
+  <polygon points="-16,12 30,4 40,12 -6,21" fill="#d5daec"/>
+  <g stroke="#9aa3c4" stroke-width="1.6"><line x1="-10" y1="13" x2="30" y2="6"/><line x1="-6" y1="17" x2="34" y2="10"/></g>
+  <ellipse cx="52" cy="10" rx="7" ry="4.5" fill="#39406e"/>
+  <g transform="translate(64,-4)">
+    <circle class="lamp-glow" cx="0" cy="-26" r="30" fill="url(#warmGlow)"/>
+    <line x1="0" y1="8" x2="-4" y2="-20" stroke="#22263f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-16,-20 L8,-24 L3,-34 L-11,-32 Z" fill="#f5b301"/>
+    <circle cx="-4" cy="-22" r="4" fill="#ffe9b0"/>
+  </g>
+  <g transform="translate(38,16)"><rect x="-6" y="-9" width="12" height="11" rx="2.5" fill="${occ?col:'#8a90a8'}"/><path d="M6,-6 Q13,-4 6,0" stroke="${occ?col:'#8a90a8'}" stroke-width="2.6" fill="none"/></g>
+  <polygon points="-62,14 -38,8 -32,15 -56,21" fill="#fff" opacity=".92"/>
+  ${tag}
+ </g>`;
+}
+function renderDesks(){
+ const mgr=db.emps.find(e=>e.role=='مدير'), rest=db.emps.filter(e=>e!==mgr);
+ const placed=new Map(); let ri=0;
+ SPOTS.forEach((sp,i)=>{ placed.set(i, i===MGR_SPOT? (mgr||rest[ri++]) : rest[ri++]); });
+ $('desks').innerHTML=SPOTS.map((sp,i)=>deskSVG(sp[0],sp[1],sp[2],placed.get(i),i)).join('');
+ document.querySelectorAll('.emp-node[data-emp]').forEach(n=>{
+  const pick=()=>selectEmp(+n.dataset.emp,true);
+  n.addEventListener('click',pick);
+  n.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick()}});
+ });
+ const vacant=SPOTS.length-Math.min(db.emps.length,SPOTS.length);
+ $('activityLog').innerHTML='<b>آخر حركة في الشركة</b><br>'+(vacant>0
+   ?Array.from({length:Math.min(vacant,4)},()=>`• وضعنا المكاتب — ${vacant} مكتب جاهز للتوظيف`).join('<br>')
+   :'• الفريق كامل — كل المكاتب مشغولة 🎉');
+}
+function selectEmp(id,focus){
+ selectedEmp=id; $('chatEmp').value=id; renderDesks();
+ if(focus)$('chatIn').focus();
+}
+function menuAction(a,btn){
+ document.querySelectorAll('.menu-item').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ const go=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+ if(a=='home')go('officeCard');
+ else if(a=='meeting'){go('chatCard');meeting()}
+ else if(a=='manager'){const m=db.emps.find(e=>e.role=='مدير')||db.emps[0];if(m)selectEmp(m.id,true);go('chatCard')}
+ else if(a=='chat')go('chatCard');
+ else if(a=='tasks')go('tasksCard');
+ else if(a=='hire'){go('hireCard');setTimeout(()=>$('newName').focus(),450)}
+ else{
+  const names={social:'استوديو السوشيال',candidates:'المرشحين',decisions:'القرارات',reports:'التقارير',platforms:'المنصات',skills:'المهارات'};
+  go('chatCard');addMsg('them',`قسم «${names[a]||a}» جاي في التحديث الجاي إن شاء الله 🚀 دلوقتي تقدر تدير فريقك ومهامك واجتماعاتك من هنا.`);
+ }
+}
+
 let db=JSON.parse(localStorage.getItem('smartHQ')||'null')||{meetings:0,
 emps:[['سارة','مدير'],['كريم','مصمم'],['يوسف','مبرمج'],['نور','مسوّق'],['ليلى','كاتب محتوى'],['عمر','خدمة عملاء']].map((e,i)=>({id:i+1,name:e[0],role:e[1],color:COLORS[i]})),
 tasks:[{id:1,title:'تصميم هوية بصرية للشركة',emp:2,st:'جارية'},{id:2,title:'خطة تسويق الشهر',emp:4,st:'جديدة'}]};
@@ -126,12 +315,8 @@ const $=id=>document.getElementById(id);
 const save=()=>localStorage.setItem('smartHQ',JSON.stringify(db));
 const emp=id=>db.emps.find(e=>e.id==id);
 function render(){
- document.querySelectorAll('.desk').forEach(d=>d.remove());
- db.emps.forEach((e,i)=>{const s=SPOTS[i%SPOTS.length];const d=document.createElement('div');d.className='desk';
-  d.style.right=s[0]+'%';d.style.top=s[1]+'%';d.title=e.name+' — '+e.role;
-  d.innerHTML=`<div class="person" style="background:${e.color}"></div><div class="table"></div><span class="tag"><span class="status" style="background:var(--ok)"></span>${e.name} · ${e.role}</span>`;
-  d.onclick=()=>{$('chatEmp').value=e.id;$('chatIn').focus()};$('office').appendChild(d)});
- $('team').innerHTML=db.emps.map(e=>`<div class="emp" onclick="document.getElementById('chatEmp').value=${e.id}"><span><span class="status" style="background:${e.color}"></span><b>${e.name}</b> <small>${e.role}</small></span><span class="pill">${db.tasks.filter(t=>t.emp==e.id&&t.st!='منجزة').length} مهمة</span></div>`).join('');
+ renderDesks();
+ $('team').innerHTML=db.emps.map(e=>`<div class="emp" onclick="selectEmp(${e.id},true)"><span><span class="status" style="background:${e.color}"></span><b>${e.name}</b> <small>${e.role}</small></span><span class="pill">${db.tasks.filter(t=>t.emp==e.id&&t.st!='منجزة').length} مهمة</span></div>`).join('');
  const opts=db.emps.map(e=>`<option value="${e.id}">${e.name} — ${e.role}</option>`).join('');
  $('taskEmp').innerHTML=opts;$('chatEmp').innerHTML=opts;
  $('tasks').innerHTML=db.tasks.slice().reverse().map(t=>`<div class="task"><b>${t.title}</b><br><small>المسؤول: ${emp(t.emp)?.name||'—'}</small>
