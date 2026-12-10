@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شركتي الذكية | Smart Company HQ — HAYBA CODE</title>
+<meta name="description" content="مكتب افتراضي عربي بفريق موظفين ذكاء اصطناعي: مهام، اجتماعات، وإدارة شركة كاملة من المتصفح.">
+<style>
+:root{--bg:#0b1020;--panel:#141b33;--panel2:#1b2447;--gold:#f5b301;--red:#e63946;--txt:#f2f4ff;--mut:#9aa6d6;--ok:#2ecc71;--line:#2a3560}
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#24306b,transparent),var(--bg);color:var(--txt)}
+header{display:flex;gap:16px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header img{width:74px;height:74px;object-fit:cover;border-radius:50%;border:3px solid var(--gold)}
+h1{margin:0;font-size:26px}h1 span{color:var(--gold)}.sub{color:var(--mut);margin-top:4px}
+.badge{background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 12px;font-size:19px;color:var(--gold)}
+/* isometric office scene */
+.office-card{grid-column:1/-1}
+.office{position:relative;border-radius:16px;overflow:hidden;background:#04060d;border:1px solid #232a52;box-shadow:inset 0 0 80px #000c,0 18px 40px #0007}
+#scene text{font-family:'Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif}
+#scene{display:block;width:100%;height:auto;min-height:340px}
+.office-top{position:absolute;top:10px;inset-inline-end:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}
+.chip{background:#0d1229e6;border:1px solid #2c3468;color:#dfe6ff;padding:5px 12px;border-radius:8px;font-size:13px}
+.chip.dim{color:#9aa6d6}.chip.live{color:#2ecc71;border-color:#1e5c3a}
+.side-menu{position:absolute;top:0;inset-inline-start:0;z-index:4;width:196px;max-height:100%;overflow:auto;background:linear-gradient(180deg,#0b0f24f2,#0d1230e8);border-inline-end:1px solid #2c3468;padding:52px 8px 12px;display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(4px)}
+.menu-item{display:flex;align-items:center;gap:9px;background:transparent;color:#c6cfF5;border:0;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;text-align:start;cursor:pointer;transition:.18s}
+.menu-item:hover{background:#1c2450;color:#fff;transform:translateX(-2px)}
+.menu-item.active{background:linear-gradient(90deg,#2b3573,#1c2450);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.activity-log{position:absolute;bottom:12px;inset-inline-end:14px;z-index:3;background:#070b1ccc;border:1px solid #232a52;border-radius:10px;padding:8px 12px;font-size:12px;color:#aeb9e8;line-height:1.9;max-width:280px}
+.activity-log b{color:#dfe6ff}
+.scene-wrap{position:relative;line-height:0}
+.scene-wrap img{width:100%;height:auto;display:block}
+#hotspots{position:absolute;inset:0}
+.emp-pin{position:absolute;transform:translate(-50%,-170%);background:#070b1cd9;border:1px solid #39406e99;color:#eef1ff;border-radius:999px;padding:1px 8px 1px 6px;font-size:11px;backdrop-filter:blur(3px);font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px #000a;transition:.18s;line-height:1.5}
+.emp-pin:hover{transform:translate(-50%,-185%) scale(1.08);border-color:var(--gold)}
+.emp-pin .dot{width:4px;height:4px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.emp-pin.selected{border-color:var(--gold);box-shadow:0 0 0 2px #f5b30188,0 6px 18px #000c}
+.emp-pin.vacant{opacity:.72;font-weight:600;color:#9aa6d6;cursor:default}
+.emp-pin.vacant .dot{background:#8a90a8;box-shadow:none}
+@media(max-width:760px){.emp-pin{font-size:9px;padding:1px 6px}}
+/* ===== live scene animation overlay ===== */
+#hotspots{z-index:2}
+#motion{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.emp-motion{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;will-change:transform;animation:empBob 2.6s ease-in-out infinite alternate}
+@keyframes empBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes selPulse{0%{opacity:.95;scale:.55}70%{opacity:.25}100%{opacity:0;scale:1.35}}
+@keyframes tw{0%,100%{opacity:.1;transform:scale(.5)}50%{opacity:1;transform:scale(1.7)}}
+.screen-glow{position:absolute;width:52px;height:32px;border-radius:4px;background:radial-gradient(ellipse,#bfe3ff55,transparent 70%);transform:translate(-50%,-50%);animation:scr 2.2s ease-in-out infinite}
+@keyframes scr{0%,100%{opacity:.25}50%{opacity:.95}}
+@media(prefers-reduced-motion:reduce){.emp-motion{animation:none!important}}
+
+
+.emp-node{cursor:pointer;transition:filter .2s}
+.emp-node:hover{filter:brightness(1.14) drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.emp-node .sel-ring{opacity:0;transition:opacity .2s}
+.emp-node.selected .sel-ring{opacity:1}
+.person-g{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-2.6px)}}
+.lamp-glow{animation:glowPulse 3.6s ease-in-out infinite}
+@keyframes glowPulse{50%{opacity:.45}}
+.screen-code{animation:screenFlicker 5s ease-in-out infinite}
+@keyframes screenFlicker{0%,100%{opacity:1}48%{opacity:.82}52%{opacity:.95}}
+.plant-g{animation:sway 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{50%{transform:rotate(1.1deg)}}
+@media(max-width:760px){.side-menu{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.menu-item{padding:7px 9px;font-size:13px}.activity-log{display:none}#scene{min-height:260px}}
+@media(prefers-reduced-motion:reduce){.person-g,.lamp-glow,.screen-code,.plant-g{animation:none}}
+button{background:var(--gold);border:0;color:#191200;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer}
+button.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+input,select,textarea{width:100%;background:#0e1430;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;margin:5px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.emp{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.task{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pill{font-size:12px;padding:2px 9px;border-radius:999px;background:#0e1430;border:1px solid var(--line)}
+.chat{height:260px;overflow:auto;background:#0e1430;border:1px solid var(--line);border-radius:12px;padding:12px}
+.msg{margin:8px 0;padding:9px 12px;border-radius:12px;max-width:88%;line-height:1.7;white-space:pre-wrap}
+.me{background:#2b3a7d;margin-inline-start:auto}.them{background:var(--panel2)}
+small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);border-top:1px solid var(--line)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;text-align:center;background:var(--panel2);border-radius:12px;padding:12px}.stat b{font-size:24px;color:var(--gold);display:block}
+.trial{background:#3a2c00;border:1px solid var(--gold);color:#ffe08a}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.plan.hot{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.plan .price{font-size:34px;font-weight:800;color:var(--gold)}
+.plan a{display:inline-block;margin-top:10px;background:#25d366;color:#062b16;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:10px}
+#expired{position:fixed;inset:0;background:rgba(5,8,20,.94);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#expired .box{background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:26px;max-width:640px;width:100%;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<img id="haybaImg" alt="HAYBA CODE هيبة كود" alt="HAYBA CODE هيبة كود">
+<div style="flex:1"><h1>شركتي الذكية <span>| Smart Company HQ</span></h1>
+<div class="sub">مكتب افتراضي بفريق موظفين ذكاء اصطناعي — من تطوير <b>Amr Ramadan</b> · HAYBA CODE | هيبة كود</div></div>
+<span class="badge trial" id="trialBadge">⏳ تجربة مجانية: 7 أيام</span>
+<span class="badge" id="modeBadge">الوضع التجريبي</span>
+</header>
+<main>
+<section class="card office-card" id="officeCard"><h2>🏢 المكتب الافتراضي <small>— دوس على أي موظف تكلمه</small></h2>
+<div class="office" id="office">
+
+<div class="scene-wrap"><img id="sceneImg" alt="مكتب افتراضي أيزومتريك بفريق موظفين ذكاء اصطناعي"><div id="motion" aria-hidden="true"></div><div id="hotspots"></div></div>
+<div class="office-top"><span class="chip">▦ القاعة</span><span class="chip dim">شركتي الذكية · فريق هيبة كود</span><span class="chip live">● مشغّلة</span></div>
+<nav class="side-menu" aria-label="قائمة الشركة"><button class="menu-item active" onclick="menuAction('home',this)"><span>🏢</span>نظام الشركة</button><button class="menu-item" onclick="menuAction('meeting',this)"><span>🤝</span>اجتماع</button><button class="menu-item" onclick="menuAction('manager',this)"><span>👔</span>مكتب المدير</button><button class="menu-item" onclick="menuAction('chat',this)"><span>💬</span>محادثات</button><button class="menu-item" onclick="menuAction('tasks',this)"><span>📋</span>المهام</button><button class="menu-item" onclick="menuAction('social',this)"><span>📱</span>استوديو السوشيال</button><button class="menu-item" onclick="menuAction('hire',this)"><span>➕</span>وظّف</button><button class="menu-item" onclick="menuAction('candidates',this)"><span>🧑‍💼</span>مرشحين</button><button class="menu-item" onclick="menuAction('decisions',this)"><span>⚖️</span>قرارات</button><button class="menu-item" onclick="menuAction('reports',this)"><span>📊</span>تقارير</button><button class="menu-item" onclick="menuAction('platforms',this)"><span>🌐</span>منصات</button><button class="menu-item" onclick="menuAction('skills',this)"><span>🎓</span>المهارات</button></nav>
+<div class="activity-log" id="activityLog"></div>
+</div>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><b id="stEmp">0</b>موظف</div><div class="stat"><b id="stTask">0</b>مهمة</div>
+<div class="stat"><b id="stDone">0</b>منجزة</div><div class="stat"><b id="stMeet">0</b>اجتماع</div></div>
+</section>
+<aside class="card" id="hireCard"><h2>👥 فريق الشركة</h2><div id="team"></div>
+<h2 style="margin-top:18px">➕ توظيف موظف جديد</h2>
+<input id="newName" placeholder="اسم الموظف">
+<select id="newRole"><option>مدير</option><option>مصمم</option><option>مبرمج</option><option>مسوّق</option><option>كاتب محتوى</option><option>خدمة عملاء</option></select>
+<button onclick="addEmp()">توظيف</button></aside>
+<section class="card" id="tasksCard"><h2>📋 المهام</h2>
+<div class="row"><input id="taskTitle" placeholder="عنوان المهمة"><select id="taskEmp"></select></div>
+<button onclick="addTask()">إسناد المهمة</button>
+<div id="tasks" style="margin-top:12px"></div></section>
+<aside class="card" id="chatCard"><h2>💬 كلم موظفك</h2>
+<select id="chatEmp"></select>
+<div class="chat" id="chat"></div>
+<div class="row" style="margin-top:10px"><input id="chatIn" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()"><button style="flex:0 0 90px" onclick="sendChat()">إرسال</button></div>
+<button class="ghost" onclick="meeting()">🤝 اجتماع فريق</button></aside>
+<section class="card"><h2>🔑 مفتاح Gemini (اختياري)</h2>
+<p><small>حط مفتاحك الخاص عشان الموظفين يردوا بذكاء حقيقي. المفتاح بيتحفظ في متصفحك بس (localStorage) ومبيتبعتش لأي حد غير Google. من غير مفتاح، الشركة شغالة بوضع تجريبي.</small></p>
+<div class="row"><input id="apiKey" type="password" placeholder="AIza..."><button style="flex:0 0 110px" onclick="saveKey()">حفظ</button>
+<button class="ghost" style="flex:0 0 110px" onclick="clearKey()">مسح</button></div></section>
+<section class="card" style="grid-column:1/-1"><h2>💰 الأسعار والاشتراك</h2>
+<p><small>جرّب شركتي الذكية مجانًا لمدة <b>7 أيام</b> من أول فتح. بعد انتهاء التجربة اختار الباقة المناسبة واشترك من واتساب <b dir="ltr">01222831901</b>.</small></p>
+<div class="plans">
+<div class="plan"><h3>الباقة الشهرية</h3><div class="price">300 جنيه</div><small>في الشهر</small><br><a href="https://wa.me/201222831901?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%20%D9%87%D9%8A%D8%A8%D8%A9%20%D9%83%D9%88%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%B4%D8%B1%D9%83%D8%AA%D9%8A%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%A9%20%E2%80%94%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%8A%D8%A9%20300%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">اشترك واتساب 💬</a></div>
+<div class="plan hot"><h3>الباقة السنوية ⭐</h3><div class="price">3,000 جنيه</div><small>في السنة — وفّر 600 جنيه</small><br><a href="https://wa.me/201222831901?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%20%D9%87%D9%8A%D8%A8%D8%A9%20%D9%83%D9%88%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%B4%D8%B1%D9%83%D8%AA%D9%8A%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%A9%20%E2%80%94%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9%203%2C000%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">اشترك واتساب 💬</a></div>
+</div></section>
+</main>
+<footer>© 2026 HAYBA CODE | هيبة كود — AMR. جميع الحقوق محفوظة.<br><small>الكود منشور للعرض والتعلم فقط.</small></footer>
+<div id="expired"><div class="box"><h2 style="color:var(--gold)">⏰ انتهت الفترة التجريبية</h2>
+<p>خلصت تجربتك المجانية (7 أيام) في <b>شركتي الذكية</b>. اشترك وكمل شغل شركتك من غير ما تضيع بياناتك.</p>
+<div class="plans">
+<div class="plan"><h3>شهري</h3><div class="price">300 جنيه</div><small>في الشهر</small><br><a href="https://wa.me/201222831901?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%20%D9%87%D9%8A%D8%A8%D8%A9%20%D9%83%D9%88%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%B4%D8%B1%D9%83%D8%AA%D9%8A%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%A9%20%E2%80%94%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%8A%D8%A9%20300%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">اشترك واتساب 💬</a></div>
+<div class="plan hot"><h3>سنوي ⭐</h3><div class="price">3,000 جنيه</div><small>في السنة — وفّر 600 جنيه</small><br><a href="https://wa.me/201222831901?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%20%D9%87%D9%8A%D8%A8%D8%A9%20%D9%83%D9%88%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%B4%D8%B1%D9%83%D8%AA%D9%8A%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%A9%20%E2%80%94%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9%203%2C000%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">اشترك واتساب 💬</a></div>
+</div>
+<p><small>للاشتراك أو الاستفسار واتساب: <b dir="ltr">01222831901</b> · HAYBA CODE | هيبة كود</small></p>
+</div></div>
+<script src="assets/images.js?v=20261210-v2fresh"></script>
+<script>document.getElementById("haybaImg").src=window.HAYBA_IMG;document.getElementById("sceneImg").src=window.SCENE_IMG;</script>
+<script>
+/* الفترة التجريبية: 7 أيام من أول فتح */
+const TRIAL_DAYS=7,DAY_MS=864e5;
+let trialStart=+localStorage.getItem('smartHQtrialStart')||0;
+if(!trialStart){trialStart=Date.now();localStorage.setItem('smartHQtrialStart',trialStart)}
+function trialCheck(){
+ const left=trialStart+TRIAL_DAYS*DAY_MS-Date.now();
+ const b=document.getElementById('trialBadge');
+ if(left<=0){b.textContent='⏰ انتهت التجربة المجانية';document.getElementById('expired').style.display='flex';return false}
+ const d=Math.ceil(left/DAY_MS);
+ b.textContent='⏳ تجربة مجانية: باقي '+d+(d==1?' يوم':' أيام');
+ return true}
+trialCheck();setInterval(trialCheck,6e4);
+
+const COLORS=['#e63946','#f5b301','#2ecc71','#3498db','#9b59b6','#e67e22','#1abc9c','#fd79a8'];
+
+/* ===== isometric office scene (original SVG artwork) ===== */
+const SKINS=['#f2c79b','#e0ac7e','#c98a5e','#f6d3ae','#a9714b','#eec39f'];
+const HAIRS=['#2b2118','#17130f','#5a3d22','#c9a24d','#3a2a1c','#222'];
+const SPOTS=[[16,50.6],[26,47.8],[39,45.8],[66,48.3],[77,55.2],[48.5,43.8],[56,50.8],[33,56.8],[44,54.3],[53,63.8],[64,60.8],[25.5,71.3],[55,82.8]];
+const MGR_SPOT=SPOTS.length-1;
+let selectedEmp=null;
+/* حركة القاعدين نفسهم: نسخ مقصوصة من المشهد حوالين كل موظف قاعد بتتحرك حركة خفيفة */
+(function(){
+ const m=document.getElementById('motion'); if(!m||!window.SCENE_IMG)return;
+ m.innerHTML=SPOTS.map((sp,i)=>`<span class="emp-motion" style="background-image:url(${window.SCENE_IMG});clip-path:ellipse(4.6% 2.9% at ${sp[0]}% ${sp[1]+1.2}%);animation-delay:${(i%7)*0.37}s;animation-duration:${2.2+(i%5)*0.35}s"></span>`).join('');
+})();
+function renderDesks(){
+ const mgr=db.emps.find(e=>e.role=='مدير'), rest=db.emps.filter(e=>e!==mgr);
+ const placed=new Map(); let ri=0;
+ SPOTS.forEach((sp,i)=>{ placed.set(i, i===MGR_SPOT? (mgr||rest[ri++]) : rest[ri++]); });
+ $('hotspots').innerHTML=SPOTS.map((sp,i)=>{
+  const e=placed.get(i);
+  return e
+   ?`<button class="emp-pin${selectedEmp==e.id?' selected':''}" style="left:${sp[0]}%;top:${sp[1]}%" data-emp="${e.id}" aria-label="${e.name} ${e.role}"><span class="dot"></span>${e.name} · ${e.role}</button>`
+   :`<span class="emp-pin vacant" style="left:${sp[0]}%;top:${sp[1]}%"><span class="dot"></span>جاهز للتوظيف</span>`;
+ }).join('');
+ document.querySelectorAll('.emp-pin[data-emp]').forEach(n=>{
+  n.addEventListener('click',()=>selectEmp(+n.dataset.emp,true));
+ });
+ const vacant=SPOTS.length-Math.min(db.emps.length,SPOTS.length);
+ $('activityLog').innerHTML='<b>آخر حركة في الشركة</b><br>'+(vacant>0
+   ?Array.from({length:Math.min(vacant,4)},()=>`• وضعنا المكاتب — ${vacant} مكتب جاهز للتوظيف`).join('<br>')
+   :'• الفريق كامل — كل المكاتب مشغولة 🎉');
+}
+
+function selectEmp(id,focus){
+ selectedEmp=id; $('chatEmp').value=id; renderDesks();
+ if(focus)$('chatIn').focus();
+}
+function menuAction(a,btn){
+ document.querySelectorAll('.menu-item').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ const go=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+ if(a=='home')go('officeCard');
+ else if(a=='meeting'){go('chatCard');meeting()}
+ else if(a=='manager'){const m=db.emps.find(e=>e.role=='مدير')||db.emps[0];if(m)selectEmp(m.id,true);go('chatCard')}
+ else if(a=='chat')go('chatCard');
+ else if(a=='tasks')go('tasksCard');
+ else if(a=='hire'){go('hireCard');setTimeout(()=>$('newName').focus(),450)}
+ else{
+  const names={social:'استوديو السوشيال',candidates:'المرشحين',decisions:'القرارات',reports:'التقارير',platforms:'المنصات',skills:'المهارات'};
+  go('chatCard');addMsg('them',`قسم «${names[a]||a}» جاي في التحديث الجاي إن شاء الله 🚀 دلوقتي تقدر تدير فريقك ومهامك واجتماعاتك من هنا.`);
+ }
+}
+
+let db=JSON.parse(localStorage.getItem('smartHQ')||'null')||{meetings:0,
+emps:[['سارة','مدير'],['كريم','مصمم'],['يوسف','مبرمج'],['نور','مسوّق'],['ليلى','كاتب محتوى'],['عمر','خدمة عملاء']].map((e,i)=>({id:i+1,name:e[0],role:e[1],color:COLORS[i]})),
+tasks:[{id:1,title:'تصميم هوية بصرية للشركة',emp:2,st:'جارية'},{id:2,title:'خطة تسويق الشهر',emp:4,st:'جديدة'}]};
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem('smartHQ',JSON.stringify(db));
+const emp=id=>db.emps.find(e=>e.id==id);
+function render(){
+ renderDesks();
+ $('team').innerHTML=db.emps.map(e=>`<div class="emp" onclick="selectEmp(${e.id},true)"><span><span class="status" style="background:${e.color}"></span><b>${e.name}</b> <small>${e.role}</small></span><span class="pill">${db.tasks.filter(t=>t.emp==e.id&&t.st!='منجزة').length} مهمة</span></div>`).join('');
+ const opts=db.emps.map(e=>`<option value="${e.id}">${e.name} — ${e.role}</option>`).join('');
+ $('taskEmp').innerHTML=opts;$('chatEmp').innerHTML=opts;
+ $('tasks').innerHTML=db.tasks.slice().reverse().map(t=>`<div class="task"><b>${t.title}</b><br><small>المسؤول: ${emp(t.emp)?.name||'—'}</small>
+ <span class="pill">${t.st}</span> <button class="ghost" style="padding:4px 10px" onclick="cycle(${t.id})">تغيير الحالة</button></div>`).join('')||'<small>لا مهام بعد</small>';
+ $('stEmp').textContent=db.emps.length;$('stTask').textContent=db.tasks.length;
+ $('stDone').textContent=db.tasks.filter(t=>t.st=='منجزة').length;$('stMeet').textContent=db.meetings;
+ $('modeBadge').textContent=localStorage.getItem('smartHQkey')?'متصل بـ Gemini ✓':'الوضع التجريبي';save();}
+function addEmp(){const n=$('newName').value.trim();if(!n)return alert('اكتب اسم الموظف');
+ db.emps.push({id:Date.now(),name:n,role:$('newRole').value,color:COLORS[db.emps.length%COLORS.length]});$('newName').value='';render();
+ addMsg('them',`أهلًا بيك في الشركة يا ${n}! 🎉`)}
+function addTask(){const t=$('taskTitle').value.trim();if(!t)return alert('اكتب عنوان المهمة');
+ const e=emp($('taskEmp').value);db.tasks.push({id:Date.now(),title:t,emp:e.id,st:'جديدة'});$('taskTitle').value='';render();
+ addMsg('them',`${e.name}: استلمت مهمة «${t}» وبدأت فيها 💪`)}
+function cycle(id){const t=db.tasks.find(x=>x.id==id);t.st=t.st=='جديدة'?'جارية':t.st=='جارية'?'منجزة':'جديدة';render();
+ if(t.st=='منجزة')addMsg('them',`${emp(t.emp)?.name}: خلصت «${t.title}» ✅`)}
+function addMsg(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=1e6}
+const DEMO={'مدير':'تمام، هوزع الشغل على الفريق وأتابع التنفيذ خطوة بخطوة.','مصمم':'هجهز لك تصميم يشد العين بهوية قوية وألوان متناسقة.','مبرمج':'هبنيها بكود نضيف وسريع، وهختبرها قبل التسليم.','مسوّق':'هنعمل خطة محتوى توصل للناس الصح وتزوّد المبيعات.','كاتب محتوى':'هكتب لك كلام يلمس القلب ويخلي الناس تتفاعل.','خدمة عملاء':'هرد على العملاء بسرعة وذوق ونحل أي مشكلة.'};
+async function aiReply(e,prompt){
+ const key=localStorage.getItem('smartHQkey');
+ if(!key)return `${e.name} (${e.role}): ${DEMO[e.role]||'تمام، شغال عليها.'}`;
+ try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+  {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`أنت ${e.name}، ${e.role} في شركة عربية اسمها شركتي الذكية. رد بالعربي باختصار واحترافية على مديرك: ${prompt}`}]}]})});
+  const j=await r.json();return `${e.name}: `+(j.candidates?.[0]?.content?.parts?.[0]?.text||'حصلت مشكلة في الرد، جرب تاني.')}
+ catch(_){return `${e.name}: مش قادر أوصل للذكاء الاصطناعي دلوقتي، اتأكد من المفتاح والنت.`}}
+async function sendChat(){const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';addMsg('me',v);
+ const e=emp($('chatEmp').value);addMsg('them',await aiReply(e,v))}
+async function meeting(){db.meetings++;render();addMsg('them','🤝 بدأ اجتماع الفريق...');
+ for(const e of db.emps.slice(0,4)){addMsg('them',await aiReply(e,'قول في سطر واحد هتعمل إيه النهاردة في شغلك.'))}
+ addMsg('them','✅ خلص الاجتماع. بالتوفيق يا فريق!')}
+function saveKey(){const k=$('apiKey').value.trim();if(!k)return;localStorage.setItem('smartHQkey',k);$('apiKey').value='';render();alert('اتحفظ المفتاح في متصفحك بس ✓')}
+function clearKey(){localStorage.removeItem('smartHQkey');render()}
+render();addMsg('them','أهلًا بيك في شركتك الذكية 🏢 اسند مهمة، كلم أي موظف، أو ابدأ اجتماع فريق.');
+</script>
+</body>
+</html>
