@@ -133,6 +133,12 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 <div class="chat" id="chat"></div>
 <div class="row" style="margin-top:10px"><input id="chatIn" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()"><button style="flex:0 0 90px" onclick="sendChat()">إرسال</button></div>
 <button class="ghost" onclick="meeting()">🤝 اجتماع فريق</button></aside>
+<section class="card" id="designCard" style="grid-column:1/-1"><h2>🎨 استوديو التصميم Nano Banana 3 🍌 — المصمم بيستخرج تصميمات فعلية</h2>
+<div class="row"><input id="designPrompt" placeholder="اوصف التصميم: بوستر قهوة، لوجو، بوست سوشيال...">
+<select id="designStyle"><option value="professional social media poster, bold Arabic-style typography space, vibrant colors">بوست سوشيال</option><option value="minimal logo design, flat vector, clean background">لوجو</option><option value="cinematic product advertisement photo, dramatic lighting">إعلان منتج</option><option value="luxury brand identity design, gold and navy">هوية فاخرة</option></select></div>
+<button onclick="makeDesign()">🎨 استخرج التصميم دلوقتي</button>
+<p><small>بمفتاح Gemini بيولّد بـ Nano Banana 3 🍌 (أقوى نموذج صور، وبديل سريع لو مش متاح على حسابك)، ومن غير مفتاح بيجرّب خدمة مجانية. المعاينة والتنزيل فورًا.</small></p>
+<div id="designOut" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px"></div></section>
 <section class="card" id="keyCard"><h2>🔑 شغّل الموظفين بجد — مفتاح Gemini المجاني</h2>
 <p><small>بخطوة واحدة الموظفين هيشتغلوا بذكاء حقيقي: ردود، تنفيذ مهام، واجتماعات حقيقية. المفتاح بيتحفظ في متصفحك بس (localStorage) ومبيتبعتش لأي حد غير Google.</small></p>
 <div class="steps">
@@ -328,7 +334,7 @@ async function runTask(id){
   const out=await gemini(`أنت ${e.name} (${e.role}) في «شركتي الذكية». ${PERSONA[e.role]||''} نفّذ المهمة واكتب النتيجة جاهزة للاستخدام مباشرة بالعربي، مختصرة ومنظمة.
 المهمة: ${t.title}`,900,p.stream(`▶️ ${e.name} بينفّذ...
 `));
-  t.result=out;t.st='منجزة';t.doneAt=new Date().toLocaleString('ar-EG');render();
+  t.result=out;t.st='منجزة';if(e.role=='مصمم'){$('designPrompt').value=t.title;makeDesign()}t.doneAt=new Date().toLocaleString('ar-EG');render();
   p.done(`✅ ${e.name} خلّص «${t.title}» — النتيجة جاهزة في قسم المهام للنسخ والتنزيل.`);
  }catch(err){
   t.st='جديدة';render();
@@ -339,7 +345,7 @@ function copyResult(id){const t=db.tasks.find(x=>x.id==id);if(!t?.result)return;
  navigator.clipboard.writeText(t.result).then(()=>alert('اتنسخت النتيجة ✓')).catch(()=>alert('انسخها يدويًا من المربع'))}
 function downloadResult(id){const t=db.tasks.find(x=>x.id==id);if(!t?.result)return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t.title+'\n'+'='.repeat(30)+'\n\n'+t.result],{type:'text/plain;charset=utf-8'}));
- a.download=t.title.replace(/[^\w\u0600-\u06FF -]/g,'')+'.txt';a.click();URL.revokeObjectURL(a.href)}
+ const ext={'مبرمج':'.html','كاتب محتوى':'.md','مسوّق':'.md'}[emp(t.emp)?.role]||'.txt';a.download=t.title.replace(/[^\w\u0600-\u06FF -]/g,'')+ext;a.click();URL.revokeObjectURL(a.href)}
 async function meeting(){
  db.meetings++;render();
  const topic=prompt('موضوع الاجتماع؟','خطة شغل الأسبوع ده');if(topic===null)return;
@@ -359,6 +365,45 @@ async function meeting(){
  addMsg('them','✅ خلص الاجتماع. القرارات والمهام تتسند من قسم المهام.');
 }
 function setKeyStatus(cls,txt){const el=$('keyStatus');el.className='key-status '+cls;el.textContent=txt}
+
+async function geminiImage(prompt){
+ const key=localStorage.getItem('smartHQkey');if(!key)throw new Error('NO_KEY');
+ for(const model of ['gemini-3-pro-image-preview','gemini-2.5-flash-image']){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),60000);
+  try{
+   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
+     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:['IMAGE']}})});
+   clearTimeout(timer);
+   const j=await r.json().catch(()=>({}));
+   const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData);
+   if(r.ok&&part)return 'data:'+(part.inlineData.mimeType||'image/png')+';base64,'+part.inlineData.data;
+   if(!/not found|not supported|no longer|404/i.test(j.error?.message||''))throw new Error(j.error?.message||('HTTP '+r.status));
+  }catch(e){clearTimeout(timer);if(e.name=='AbortError')throw new Error('TIMEOUT');if(!/not found|not supported|no longer/i.test(e.message))throw e}
+ }
+ throw new Error('EMPTY');
+}
+async function makeDesign(){
+ const v=$('designPrompt').value.trim();if(!v)return alert('اوصف التصميم الأول');
+ const designer=db.emps.find(e=>e.role=='مصمم')||db.emps[0];
+ const prompt=v+', '+$('designStyle').value+', high quality, vertical composition';
+ const box=document.createElement('div');box.innerHTML='<p>🎨 '+designer.name+' بيستخرج التصميم... ⏳ <span>0</span>ث</p>';
+ $('designOut').prepend(box);const t0=Date.now();
+ const iv=setInterval(()=>{const el=box.querySelector('span');if(el)el.textContent=Math.round((Date.now()-t0)/1000)},500);
+ try{
+  let src;
+  try{src=await geminiImage(prompt)}
+  catch(e){
+   if(e.message!='NO_KEY'&&e.message!='EMPTY')throw e;
+   src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=864&height=1080&nologo=true&seed='+Date.now()%100000;
+   await new Promise((res,rej)=>{const im=new Image();im.onload=res;im.onerror=()=>rej(new Error('NETWORK'));im.src=src});
+  }
+  clearInterval(iv);
+  const secs=Math.round((Date.now()-t0)/1000);
+  box.innerHTML=`<img src="${src}" style="width:100%;border-radius:12px" alt="تصميم"><p><small>✅ ${designer.name} خلّص في ${secs} ثانية</small></p><a href="${src}" download="hayba-design.png"><button>⬇️ تنزيل التصميم</button></a>`;
+  addMsg('them',`🎨 ${designer.name}: التصميم جاهز في استوديو التصميم، نزّله من هناك.`);
+ }catch(e){clearInterval(iv);box.innerHTML='<p>⚠️ '+keyErrText(e)+'</p>'}
+}
 async function saveKey(){
  const k=$('apiKey').value.trim();
  if(!k){setKeyStatus('err','الصق المفتاح الأول في الخانة.');return}
