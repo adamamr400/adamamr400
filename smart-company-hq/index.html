@@ -41,15 +41,15 @@ main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px;max-widt
 .emp-pin.vacant .dot{background:#8a90a8;box-shadow:none}
 @media(max-width:760px){.emp-pin{font-size:9px;padding:1px 6px}}
 /* ===== live scene animation overlay ===== */
-#fx{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 #hotspots{z-index:2}
-.sel-pulse{position:absolute;width:44px;height:44px;border:2px solid #f5b301;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:selPulse 1.8s ease-out infinite;box-shadow:0 0 18px #f5b30188}
+#motion{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.emp-motion{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;will-change:transform;animation:empBob 2.6s ease-in-out infinite alternate}
+@keyframes empBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 @keyframes selPulse{0%{opacity:.95;scale:.55}70%{opacity:.25}100%{opacity:0;scale:1.35}}
-.twinkle{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px #ffd76a99;animation:tw 1.6s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.1;transform:scale(.5)}50%{opacity:1;transform:scale(1.7)}}
 .screen-glow{position:absolute;width:52px;height:32px;border-radius:4px;background:radial-gradient(ellipse,#bfe3ff55,transparent 70%);transform:translate(-50%,-50%);animation:scr 2.2s ease-in-out infinite}
 @keyframes scr{0%,100%{opacity:.25}50%{opacity:.95}}
-@media(prefers-reduced-motion:reduce){#fx *,.scene-wrap{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.emp-motion{animation:none!important}}
 
 
 .emp-node{cursor:pointer;transition:filter .2s}
@@ -100,7 +100,7 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 <section class="card office-card" id="officeCard"><h2>🏢 المكتب الافتراضي <small>— دوس على أي موظف تكلمه</small></h2>
 <div class="office" id="office">
 
-<div class="scene-wrap"><img id="sceneImg" alt="مكتب افتراضي أيزومتريك بفريق موظفين ذكاء اصطناعي"><div id="fx" aria-hidden="true"></div><div id="hotspots"></div></div>
+<div class="scene-wrap"><img id="sceneImg" alt="مكتب افتراضي أيزومتريك بفريق موظفين ذكاء اصطناعي"><div id="motion" aria-hidden="true"></div><div id="hotspots"></div></div>
 <div class="office-top"><span class="chip">▦ القاعة</span><span class="chip dim">شركتي الذكية · فريق هيبة كود</span><span class="chip live">● مشغّلة</span></div>
 <nav class="side-menu" aria-label="قائمة الشركة"><button class="menu-item active" onclick="menuAction('home',this)"><span>🏢</span>نظام الشركة</button><button class="menu-item" onclick="menuAction('meeting',this)"><span>🤝</span>اجتماع</button><button class="menu-item" onclick="menuAction('manager',this)"><span>👔</span>مكتب المدير</button><button class="menu-item" onclick="menuAction('chat',this)"><span>💬</span>محادثات</button><button class="menu-item" onclick="menuAction('tasks',this)"><span>📋</span>المهام</button><button class="menu-item" onclick="menuAction('social',this)"><span>📱</span>استوديو السوشيال</button><button class="menu-item" onclick="menuAction('hire',this)"><span>➕</span>وظّف</button><button class="menu-item" onclick="menuAction('candidates',this)"><span>🧑‍💼</span>مرشحين</button><button class="menu-item" onclick="menuAction('decisions',this)"><span>⚖️</span>قرارات</button><button class="menu-item" onclick="menuAction('reports',this)"><span>📊</span>تقارير</button><button class="menu-item" onclick="menuAction('platforms',this)"><span>🌐</span>منصات</button><button class="menu-item" onclick="menuAction('skills',this)"><span>🎓</span>المهارات</button></nav>
 <div class="activity-log" id="activityLog"></div>
@@ -143,7 +143,7 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 </div>
 <p><small>للاشتراك أو الاستفسار واتساب: <b dir="ltr">01222831901</b> · HAYBA CODE | هيبة كود</small></p>
 </div></div>
-<script src="assets/images.js?v=20261210-seated1"></script>
+<script src="assets/images.js?v=20261210-seated2"></script>
 <script>document.getElementById("haybaImg").src=window.HAYBA_IMG;document.getElementById("sceneImg").src=window.SCENE_IMG;</script>
 <script>
 /* الفترة التجريبية: 7 أيام من أول فتح */
@@ -167,6 +167,11 @@ const HAIRS=['#2b2118','#17130f','#5a3d22','#c9a24d','#3a2a1c','#222'];
 const SPOTS=[[16,50.6],[26,47.8],[39,45.8],[66,48.3],[77,55.2],[48.5,43.8],[56,50.8],[33,56.8],[44,54.3],[53,63.8],[64,60.8],[25.5,71.3],[55,82.8]];
 const MGR_SPOT=SPOTS.length-1;
 let selectedEmp=null;
+/* حركة القاعدين نفسهم: نسخ مقصوصة من المشهد حوالين كل موظف قاعد بتتحرك حركة خفيفة */
+(function(){
+ const m=document.getElementById('motion'); if(!m||!window.SCENE_IMG)return;
+ m.innerHTML=SPOTS.map((sp,i)=>`<span class="emp-motion" style="background-image:url(${window.SCENE_IMG});clip-path:ellipse(4.6% 2.9% at ${sp[0]}% ${sp[1]+1.2}%);animation-delay:${(i%7)*0.37}s;animation-duration:${2.2+(i%5)*0.35}s"></span>`).join('');
+})();
 function renderDesks(){
  const mgr=db.emps.find(e=>e.role=='مدير'), rest=db.emps.filter(e=>e!==mgr);
  const placed=new Map(); let ri=0;
@@ -177,8 +182,6 @@ function renderDesks(){
    ?`<button class="emp-pin${selectedEmp==e.id?' selected':''}" style="left:${sp[0]}%;top:${sp[1]}%" data-emp="${e.id}" aria-label="${e.name} ${e.role}"><span class="dot"></span>${e.name} · ${e.role}</button>`
    :`<span class="emp-pin vacant" style="left:${sp[0]}%;top:${sp[1]}%"><span class="dot"></span>جاهز للتوظيف</span>`;
  }).join('');
- const selIdx=SPOTS.findIndex((sp,i)=>placed.get(i)&&placed.get(i).id==selectedEmp);
- if(selIdx>=0)$('hotspots').insertAdjacentHTML('beforeend',`<span class="sel-pulse" style="left:${SPOTS[selIdx][0]}%;top:${SPOTS[selIdx][1]}%"></span>`);
  document.querySelectorAll('.emp-pin[data-emp]').forEach(n=>{
   n.addEventListener('click',()=>selectEmp(+n.dataset.emp,true));
  });
@@ -188,16 +191,6 @@ function renderDesks(){
    :'• الفريق كامل — كل المكاتب مشغولة 🎉');
 }
 
-/* ===== live scene FX: city twinkles + screen glow (seated staff are the employees) ===== */
-(function(){
- const fx=document.getElementById('fx'); if(!fx)return;
- let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
- let h='';
- for(let i=0;i<45;i++)h+=`<span class="twinkle" style="left:${54+rnd()*44}%;top:${1+rnd()*34}%;animation-delay:${(rnd()*2.8).toFixed(2)}s"></span>`;
- const screens=[[46,39],[62,41],[80,44],[40,45],[57,49],[78,54],[18,50],[34,55],[54,62],[8,63],[27,70],[57,83]];
- screens.forEach((sc,i)=>{h+=`<span class="screen-glow" style="left:${sc[0]}%;top:${sc[1]}%;animation-delay:${(i%5)*0.45}s"></span>`});
- fx.innerHTML=h;
-})();
 function selectEmp(id,focus){
  selectedEmp=id; $('chatEmp').value=id; renderDesks();
  if(focus)$('chatIn').focus();
