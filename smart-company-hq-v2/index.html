@@ -83,6 +83,15 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 .plan{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
 .plan.hot{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .plan .price{font-size:34px;font-weight:800;color:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media(max-width:700px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.step b{color:var(--gold)}
+.key-status{padding:10px 12px;border-radius:10px;margin-top:8px;display:none;line-height:1.7}
+.key-status.ok{display:block;background:#0e2b1a;border:1px solid #1e5c3a;color:#8ff0b3}
+.key-status.err{display:block;background:#2b0e14;border:1px solid #5c1e2a;color:#ffb3c0}
+.key-status.wait{display:block;background:#2b250e;border:1px solid #5c4d1e;color:#ffe08a}
+.result{background:#0e1430;border:1px solid var(--gold);border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap;line-height:1.8;max-height:340px;overflow:auto}
+.working{color:var(--gold);font-weight:700}
 .plan a{display:inline-block;margin-top:10px;background:#25d366;color:#062b16;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:10px}
 #expired{position:fixed;inset:0;background:rgba(5,8,20,.94);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
 #expired .box{background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:26px;max-width:640px;width:100%;text-align:center}
@@ -117,16 +126,24 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 <section class="card" id="tasksCard"><h2>📋 المهام</h2>
 <div class="row"><input id="taskTitle" placeholder="عنوان المهمة"><select id="taskEmp"></select></div>
 <button onclick="addTask()">إسناد المهمة</button>
+<p><small>بعد الإسناد دوس «▶️ نفّذ» والموظف هينتج نتيجة مكتوبة تقدر تنسخها وتنزّلها. التنفيذ الحقيقي محتاج مفتاح Gemini.</small></p>
 <div id="tasks" style="margin-top:12px"></div></section>
 <aside class="card" id="chatCard"><h2>💬 كلم موظفك</h2>
 <select id="chatEmp"></select>
 <div class="chat" id="chat"></div>
 <div class="row" style="margin-top:10px"><input id="chatIn" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()"><button style="flex:0 0 90px" onclick="sendChat()">إرسال</button></div>
 <button class="ghost" onclick="meeting()">🤝 اجتماع فريق</button></aside>
-<section class="card"><h2>🔑 مفتاح Gemini (اختياري)</h2>
-<p><small>حط مفتاحك الخاص عشان الموظفين يردوا بذكاء حقيقي. المفتاح بيتحفظ في متصفحك بس (localStorage) ومبيتبعتش لأي حد غير Google. من غير مفتاح، الشركة شغالة بوضع تجريبي.</small></p>
-<div class="row"><input id="apiKey" type="password" placeholder="AIza..."><button style="flex:0 0 110px" onclick="saveKey()">حفظ</button>
-<button class="ghost" style="flex:0 0 110px" onclick="clearKey()">مسح</button></div></section>
+<section class="card" id="keyCard"><h2>🔑 شغّل الموظفين بجد — مفتاح Gemini المجاني</h2>
+<p><small>بخطوة واحدة الموظفين هيشتغلوا بذكاء حقيقي: ردود، تنفيذ مهام، واجتماعات حقيقية. المفتاح بيتحفظ في متصفحك بس (localStorage) ومبيتبعتش لأي حد غير Google.</small></p>
+<div class="steps">
+<div class="step"><b>١</b> دوس الزر واعمل مفتاح مجاني من Google (دقيقة واحدة)<br><br><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><button type="button">إنشاء مفتاح مجاني 🔑</button></a></div>
+<div class="step"><b>٢</b> انسخ المفتاح والصقه هنا
+<input id="apiKey" type="password" placeholder="الصق المفتاح هنا (AIza...)" autocomplete="off"></div>
+<div class="step"><b>٣</b> دوس تفعيل، وهنختبر الاتصال فورًا
+<br><br><button onclick="saveKey()">تفعيل واختبار الاتصال ⚡</button>
+<button class="ghost" onclick="clearKey()">مسح المفتاح</button></div>
+</div>
+<div class="key-status" id="keyStatus"></div></section>
 <section class="card" style="grid-column:1/-1"><h2>💰 الأسعار والاشتراك</h2>
 <p><small>جرّب شركتي الذكية مجانًا لمدة <b>7 أيام</b> من أول فتح. بعد انتهاء التجربة اختار الباقة المناسبة واشترك من واتساب <b dir="ltr">01222831901</b>.</small></p>
 <div class="plans">
@@ -143,7 +160,7 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 </div>
 <p><small>للاشتراك أو الاستفسار واتساب: <b dir="ltr">01222831901</b> · HAYBA CODE | هيبة كود</small></p>
 </div></div>
-<script src="assets/images.js?v=20261210-v2fresh"></script>
+<script src="assets/images.js?v=20261210-real1"></script>
 <script>document.getElementById("haybaImg").src=window.HAYBA_IMG;document.getElementById("sceneImg").src=window.SCENE_IMG;</script>
 <script>
 /* الفترة التجريبية: 7 أيام من أول فتح */
@@ -222,8 +239,15 @@ function render(){
  $('team').innerHTML=db.emps.map(e=>`<div class="emp" onclick="selectEmp(${e.id},true)"><span><span class="status" style="background:${e.color}"></span><b>${e.name}</b> <small>${e.role}</small></span><span class="pill">${db.tasks.filter(t=>t.emp==e.id&&t.st!='منجزة').length} مهمة</span></div>`).join('');
  const opts=db.emps.map(e=>`<option value="${e.id}">${e.name} — ${e.role}</option>`).join('');
  $('taskEmp').innerHTML=opts;$('chatEmp').innerHTML=opts;
- $('tasks').innerHTML=db.tasks.slice().reverse().map(t=>`<div class="task"><b>${t.title}</b><br><small>المسؤول: ${emp(t.emp)?.name||'—'}</small>
- <span class="pill">${t.st}</span> <button class="ghost" style="padding:4px 10px" onclick="cycle(${t.id})">تغيير الحالة</button></div>`).join('')||'<small>لا مهام بعد</small>';
+ $('tasks').innerHTML=db.tasks.slice().reverse().map(t=>`<div class="task"><b>${t.title}</b><br><small>المسؤول: ${emp(t.emp)?.name||'—'} (${emp(t.emp)?.role||''})</small>
+ <span class="pill">${t.st}</span>
+ <button style="padding:4px 12px" onclick="runTask(${t.id})">▶️ نفّذ</button>
+ <button class="ghost" style="padding:4px 10px" onclick="cycle(${t.id})">تغيير الحالة</button>
+ ${t.result?`<div class="result">${t.result.replace(/</g,'&lt;')}</div>
+ <div class="row" style="margin-top:8px"><button onclick="copyResult(${t.id})">📋 نسخ النتيجة</button>
+ <button class="ghost" onclick="downloadResult(${t.id})">⬇️ تنزيل النتيجة</button></div>
+ ${t.doneAt?`<small>اتنفذت: ${t.doneAt}</small>`:''}`:''}
+ </div>`).join('')||'<small>لا مهام بعد</small>';
  $('stEmp').textContent=db.emps.length;$('stTask').textContent=db.tasks.length;
  $('stDone').textContent=db.tasks.filter(t=>t.st=='منجزة').length;$('stMeet').textContent=db.meetings;
  $('modeBadge').textContent=localStorage.getItem('smartHQkey')?'متصل بـ Gemini ✓':'الوضع التجريبي';save();}
@@ -237,20 +261,103 @@ function cycle(id){const t=db.tasks.find(x=>x.id==id);t.st=t.st=='جديدة'?'�
  if(t.st=='منجزة')addMsg('them',`${emp(t.emp)?.name}: خلصت «${t.title}» ✅`)}
 function addMsg(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=1e6}
 const DEMO={'مدير':'تمام، هوزع الشغل على الفريق وأتابع التنفيذ خطوة بخطوة.','مصمم':'هجهز لك تصميم يشد العين بهوية قوية وألوان متناسقة.','مبرمج':'هبنيها بكود نضيف وسريع، وهختبرها قبل التسليم.','مسوّق':'هنعمل خطة محتوى توصل للناس الصح وتزوّد المبيعات.','كاتب محتوى':'هكتب لك كلام يلمس القلب ويخلي الناس تتفاعل.','خدمة عملاء':'هرد على العملاء بسرعة وذوق ونحل أي مشكلة.'};
-async function aiReply(e,prompt){
+const PERSONA={
+'مدير':'أنت مدير عمليات حازم ومنظم، بتفكر في الأولويات والمواعيد وتوزيع الشغل، وردودك قصيرة وحاسمة وفيها خطوات واضحة ومسؤوليات ومواعيد.',
+'مصمم':'أنت مصمم هوية بصرية وبوستات سوشيال ميديا، ذوقك قوي وبتتكلم عن الألوان والخطوط والتكوين، وبتقترح أفكار بصرية جاهزة للتنفيذ.',
+'مبرمج':'أنت مبرمج ويب عملي، بتكتب كود نضيف وبتشرح ببساطة، وبتقترح حلول تقنية قابلة للتنفيذ فورًا مع أمثلة كود عند الحاجة.',
+'مسوّق':'أنت مسوّق رقمي مصري شاطر، بتفكر في الجمهور والمبيعات والمحتوى اللي يبيع، واقتراحاتك عملية وقابلة للقياس.',
+'كاتب محتوى':'أنت كاتب محتوى عربي مبدع، بتكتب كلام يلمس القلب بالعامية المصرية عند الطلب أو بالفصحى، وكابشنات وعناوين تشد.',
+'خدمة عملاء':'أنت مسؤول خدمة عملاء ودود وسريع، بترد بذوق واحترافية وبتقترح ردود جاهزة للعملاء وحلول للمشاكل.'};
+const MODEL='gemini-2.5-flash';
+async function gemini(prompt){
  const key=localStorage.getItem('smartHQkey');
- if(!key)return `${e.name} (${e.role}): ${DEMO[e.role]||'تمام، شغال عليها.'}`;
- try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
-  {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`أنت ${e.name}، ${e.role} في شركة عربية اسمها شركتي الذكية. رد بالعربي باختصار واحترافية على مديرك: ${prompt}`}]}]})});
-  const j=await r.json();return `${e.name}: `+(j.candidates?.[0]?.content?.parts?.[0]?.text||'حصلت مشكلة في الرد، جرب تاني.')}
- catch(_){return `${e.name}: مش قادر أوصل للذكاء الاصطناعي دلوقتي، اتأكد من المفتاح والنت.`}}
+ if(!key)throw new Error('NO_KEY');
+ let r;
+ try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+  {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});}
+ catch(_){throw new Error('NETWORK')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+ const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+ if(!txt)throw new Error('EMPTY');
+ return txt;
+}
+function keyErrText(err){
+ if(err.message=='NO_KEY')return 'لسه مفيش مفتاح Gemini. فعّله من قسم «شغّل الموظفين بجد» تحت وهشتغل بجد 🔑';
+ if(err.message=='NETWORK')return 'مش قادر أوصل لـ Google، اتأكد من النت وجرب تاني.';
+ if(/API key|api key|INVALID|PERMISSION/i.test(err.message))return 'المفتاح مش شغال أو غلط. اعمل مفتاح جديد من الزر اللي تحت والصقه تاني.';
+ if(/quota|RESOURCE_EXHAUSTED|429/i.test(err.message))return 'خلصت حصة المفتاح المجانية النهاردة، جرب بكرة أو بمفتاح تاني.';
+ return 'حصلت مشكلة: '+err.message;
+}
+async function aiReply(e,prompt,extra){
+ try{
+  return `${e.name}: `+await gemini(`أنت ${e.name}، ${e.role} في شركة عربية اسمها «شركتي الذكية» (HAYBA CODE). ${PERSONA[e.role]||''} رد بالعربي (عامية مصرية خفيفة) باحترافية ومن غير مقدمات طويلة.${extra?' '+extra:''}\n\nالمطلوب: ${prompt}`);
+ }catch(err){
+  if(err.message=='NO_KEY')return `${e.name} (${e.role}): ${DEMO[e.role]||'تمام، شغال عليها.'} (وضع تجريبي — فعّل مفتاح Gemini عشان أشتغل بجد)`;
+  return `${e.name}: ${keyErrText(err)}`;
+ }
+}
 async function sendChat(){const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';addMsg('me',v);
- const e=emp($('chatEmp').value);addMsg('them',await aiReply(e,v))}
-async function meeting(){db.meetings++;render();addMsg('them','🤝 بدأ اجتماع الفريق...');
- for(const e of db.emps.slice(0,4)){addMsg('them',await aiReply(e,'قول في سطر واحد هتعمل إيه النهاردة في شغلك.'))}
- addMsg('them','✅ خلص الاجتماع. بالتوفيق يا فريق!')}
-function saveKey(){const k=$('apiKey').value.trim();if(!k)return;localStorage.setItem('smartHQkey',k);$('apiKey').value='';render();alert('اتحفظ المفتاح في متصفحك بس ✓')}
-function clearKey(){localStorage.removeItem('smartHQkey');render()}
+ const e=emp($('chatEmp').value);addMsg('them',`${e.name} بيكتب... ✍️`);
+ const reply=await aiReply(e,v);$('chat').lastChild.textContent=reply;$('chat').scrollTop=1e6}
+async function runTask(id){
+ const t=db.tasks.find(x=>x.id==id);if(!t)return;
+ const e=emp(t.emp);t.st='جارية';render();
+ addMsg('them',`▶️ ${e.name} بدأ تنفيذ «${t.title}»...`);
+ try{
+  const out=await gemini(`أنت ${e.name}، ${e.role} في شركة عربية اسمها «شركتي الذكية» (HAYBA CODE). ${PERSONA[e.role]||''}\nنفّذ المهمة دي فعليًا واكتب النتيجة كاملة وجاهزة للاستخدام مباشرة (مش خطة ولا وعود)، بالعربي، وبتنظيم واضح بعناوين ونقط عند الحاجة.\n\nالمهمة: ${t.title}`);
+  t.result=out;t.st='منجزة';t.doneAt=new Date().toLocaleString('ar-EG');render();
+  addMsg('them',`✅ ${e.name} خلّص «${t.title}» — النتيجة جاهزة في قسم المهام للنسخ والتنزيل.`);
+ }catch(err){
+  t.st='جديدة';render();
+  addMsg('them',`⚠️ ${e.name}: ${keyErrText(err)}`);
+ }
+}
+function copyResult(id){const t=db.tasks.find(x=>x.id==id);if(!t?.result)return;
+ navigator.clipboard.writeText(t.result).then(()=>alert('اتنسخت النتيجة ✓')).catch(()=>alert('انسخها يدويًا من المربع'))}
+function downloadResult(id){const t=db.tasks.find(x=>x.id==id);if(!t?.result)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t.title+'\n'+'='.repeat(30)+'\n\n'+t.result],{type:'text/plain;charset=utf-8'}));
+ a.download=t.title.replace(/[^\w\u0600-\u06FF -]/g,'')+'.txt';a.click();URL.revokeObjectURL(a.href)}
+async function meeting(){
+ db.meetings++;render();
+ const topic=prompt('موضوع الاجتماع؟','خطة شغل الأسبوع ده');if(topic===null)return;
+ addMsg('them',`🤝 بدأ اجتماع الفريق — الموضوع: ${topic}`);
+ if(!localStorage.getItem('smartHQkey')){
+  for(const e of db.emps.slice(0,4))addMsg('them',`${e.name} (${e.role}): ${DEMO[e.role]||''}`);
+  addMsg('them','(اجتماع تجريبي — فعّل مفتاح Gemini عشان الاجتماع يبقى حوار حقيقي)');
+  return;
+ }
+ let transcript='';
+ const speakers=db.emps.slice(0,6);
+ for(const e of speakers){
+  addMsg('them',`${e.name} بيتكلم... 🎤`);
+  try{
+   const say=await gemini(`أنت ${e.name}، ${e.role} في شركة «شركتي الذكية». ${PERSONA[e.role]||''}\nده اجتماع فريق موضوعه: ${topic}.\nاللي اتقال لحد دلوقتي:\n${transcript||'(لسه محدش اتكلم، أنت أول واحد)'}\nاتكلم بصوتك في ٢-٣ جمل بالعامية المصرية: رأيك من زاوية دورك، ورد على اللي قبلك لو مناسب، واقترح خطوة عملية. من غير ما تكتب اسمك في أول الكلام.`);
+   $('chat').lastChild.textContent=`${e.name} (${e.role}): ${say}`;
+   transcript+=`${e.name} (${e.role}): ${say}\n`;
+  }catch(err){$('chat').lastChild.textContent=`${e.name}: ${keyErrText(err)}`;break}
+  $('chat').scrollTop=1e6;
+ }
+ addMsg('them','✅ خلص الاجتماع. القرارات والمهام تتسند من قسم المهام.');
+}
+function setKeyStatus(cls,txt){const el=$('keyStatus');el.className='key-status '+cls;el.textContent=txt}
+async function saveKey(){
+ const k=$('apiKey').value.trim();
+ if(!k){setKeyStatus('err','الصق المفتاح الأول في الخانة.');return}
+ localStorage.setItem('smartHQkey',k);$('apiKey').value='';
+ setKeyStatus('wait','⏳ بنختبر الاتصال بـ Gemini...');
+ try{
+  const out=await gemini('رد بكلمة واحدة بس: جاهز');
+  setKeyStatus('ok',`✅ الاتصال شغال! الموظفين بقوا بيشتغلوا بجد دلوقتي. (رد الاختبار: ${out.slice(0,40)})`);
+  render();addMsg('them','🎉 اتفعّل الذكاء الحقيقي! اسند مهمة ودوس «نفّذ» أو ابدأ اجتماع فريق.');
+ }catch(err){
+  setKeyStatus('err','❌ '+keyErrText(err));
+  if(/API key|INVALID|PERMISSION/i.test(err.message))localStorage.removeItem('smartHQkey');
+  render();
+ }
+}
+function clearKey(){localStorage.removeItem('smartHQkey');setKeyStatus('wait','اتمسح المفتاح، رجعنا للوضع التجريبي.');render()}
 render();addMsg('them','أهلًا بيك في شركتك الذكية 🏢 اسند مهمة، كلم أي موظف، أو ابدأ اجتماع فريق.');
 </script>
 </body>
