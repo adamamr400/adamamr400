@@ -268,27 +268,40 @@ const PERSONA={
 'مسوّق':'أنت مسوّق رقمي مصري شاطر، بتفكر في الجمهور والمبيعات والمحتوى اللي يبيع، واقتراحاتك عملية وقابلة للقياس.',
 'كاتب محتوى':'أنت كاتب محتوى عربي مبدع، بتكتب كلام يلمس القلب بالعامية المصرية عند الطلب أو بالفصحى، وكابشنات وعناوين تشد.',
 'خدمة عملاء':'أنت مسؤول خدمة عملاء ودود وسريع، بترد بذوق واحترافية وبتقترح ردود جاهزة للعملاء وحلول للمشاكل.'};
-const MODEL='gemini-2.5-flash';
+const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-latest'];
 async function gemini(prompt){
  const key=localStorage.getItem('smartHQkey');
  if(!key)throw new Error('NO_KEY');
- let r;
- try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-  {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-   body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});}
- catch(_){throw new Error('NETWORK')}
- const j=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
- const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
- if(!txt)throw new Error('EMPTY');
- return txt;
+ const saved=localStorage.getItem('smartHQmodel');
+ const order=saved?[saved,...MODELS.filter(m=>m!==saved)]:MODELS;
+ let lastErr=null;
+ for(const model of order){
+  let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+   {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});}
+  catch(_){throw new Error('NETWORK')}
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){
+   const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+   if(txt){localStorage.setItem('smartHQmodel',model);return txt}
+   lastErr=new Error('EMPTY');continue;
+  }
+  lastErr=new Error(j.error?.message||('HTTP '+r.status));
+  // الموديل مش متاح للحساب ده؟ جرّب البديل اللي بعده تلقائيًا
+  if(/no longer available|not found|not supported|404|is not available/i.test(lastErr.message))continue;
+  throw lastErr;
+ }
+ throw lastErr||new Error('EMPTY');
 }
 function keyErrText(err){
  if(err.message=='NO_KEY')return 'لسه مفيش مفتاح Gemini. فعّله من قسم «شغّل الموظفين بجد» تحت وهشتغل بجد 🔑';
  if(err.message=='NETWORK')return 'مش قادر أوصل لـ Google، اتأكد من النت وجرب تاني.';
  if(/API key|api key|INVALID|PERMISSION/i.test(err.message))return 'المفتاح مش شغال أو غلط. اعمل مفتاح جديد من الزر اللي تحت والصقه تاني.';
  if(/quota|RESOURCE_EXHAUSTED|429/i.test(err.message))return 'خلصت حصة المفتاح المجانية النهاردة، جرب بكرة أو بمفتاح تاني.';
- return 'حصلت مشكلة: '+err.message;
+ if(/no longer available|not found|not supported|is not available/i.test(err.message))return 'الموديلات المتاحة مش شغالة على حسابك دلوقتي، جرب تاني بعد شوية.';
+ if(err.message=='EMPTY')return 'الرد وصل فاضي، جرب تاني.';
+ return 'حصلت مشكلة بسيطة، جرب تاني بعد شوية. لو استمرت، اعمل مفتاح جديد والصقه تاني.';
 }
 async function aiReply(e,prompt,extra){
  try{
@@ -357,7 +370,7 @@ async function saveKey(){
   render();
  }
 }
-function clearKey(){localStorage.removeItem('smartHQkey');setKeyStatus('wait','اتمسح المفتاح، رجعنا للوضع التجريبي.');render()}
+function clearKey(){localStorage.removeItem('smartHQkey');localStorage.removeItem('smartHQmodel');setKeyStatus('wait','اتمسح المفتاح، رجعنا للوضع التجريبي.');render()}
 render();addMsg('them','أهلًا بيك في شركتك الذكية 🏢 اسند مهمة، كلم أي موظف، أو ابدأ اجتماع فريق.');
 </script>
 </body>
