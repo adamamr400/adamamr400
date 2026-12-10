@@ -30,40 +30,25 @@ main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px;max-widt
 .menu-item.active{background:linear-gradient(90deg,#2b3573,#1c2450);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
 .activity-log{position:absolute;bottom:12px;inset-inline-end:14px;z-index:3;background:#070b1ccc;border:1px solid #232a52;border-radius:10px;padding:8px 12px;font-size:12px;color:#aeb9e8;line-height:1.9;max-width:280px}
 .activity-log b{color:#dfe6ff}
-.scene-wrap{position:relative;line-height:0;animation:camZoom 16s ease-in-out infinite alternate;transform-origin:50% 55%;will-change:transform}
-@keyframes camZoom{from{transform:scale(1) translateY(0)}to{transform:scale(1.07) translateY(-1.2%)}}
+.scene-wrap{position:relative;line-height:0}
 .scene-wrap img{width:100%;height:auto;display:block}
 #hotspots{position:absolute;inset:0}
-.emp-pin{position:absolute;transform:translate(-50%,-100%);background:#070b1ce8;border:1px solid #39406e;color:#eef1ff;border-radius:999px;padding:3px 10px 3px 8px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px #000a;transition:.18s;line-height:1.5}
-.emp-pin:hover{transform:translate(-50%,-112%) scale(1.06);border-color:var(--gold)}
-.emp-pin .dot{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.emp-pin{position:absolute;transform:translate(-50%,-170%);background:#070b1cd9;border:1px solid #39406e99;color:#eef1ff;border-radius:999px;padding:1px 8px 1px 6px;font-size:11px;backdrop-filter:blur(3px);font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px #000a;transition:.18s;line-height:1.5}
+.emp-pin:hover{transform:translate(-50%,-185%) scale(1.08);border-color:var(--gold)}
+.emp-pin .dot{width:4px;height:4px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71}
 .emp-pin.selected{border-color:var(--gold);box-shadow:0 0 0 2px #f5b30188,0 6px 18px #000c}
 .emp-pin.vacant{opacity:.72;font-weight:600;color:#9aa6d6;cursor:default}
 .emp-pin.vacant .dot{background:#8a90a8;box-shadow:none}
-@media(max-width:760px){.emp-pin{font-size:10px;padding:2px 7px}}
+@media(max-width:760px){.emp-pin{font-size:9px;padding:1px 6px}}
 /* ===== live scene animation overlay ===== */
 #fx{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 #hotspots{z-index:2}
-.twinkle{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 14px 5px #ffd76acc;animation:tw 1.6s ease-in-out infinite}
+.sel-pulse{position:absolute;width:44px;height:44px;border:2px solid #f5b301;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:selPulse 1.8s ease-out infinite;box-shadow:0 0 18px #f5b30188}
+@keyframes selPulse{0%{opacity:.95;scale:.55}70%{opacity:.25}100%{opacity:0;scale:1.35}}
+.twinkle{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px #ffd76a99;animation:tw 1.6s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.1;transform:scale(.5)}50%{opacity:1;transform:scale(1.7)}}
-.screen-glow{position:absolute;width:64px;height:40px;border-radius:4px;background:radial-gradient(ellipse,#bfe3ff55,transparent 70%);transform:translate(-50%,-50%);animation:scr 2.2s ease-in-out infinite}
+.screen-glow{position:absolute;width:52px;height:32px;border-radius:4px;background:radial-gradient(ellipse,#bfe3ff55,transparent 70%);transform:translate(-50%,-50%);animation:scr 2.2s ease-in-out infinite}
 @keyframes scr{0%,100%{opacity:.25}50%{opacity:.95}}
-.walker{position:absolute;width:56px;z-index:2;filter:drop-shadow(0 6px 6px #000c) drop-shadow(0 0 6px #ffffff55);animation:walkBob .45s ease-in-out infinite alternate}
-.walker svg{display:block;width:100%;height:auto}
-@keyframes walkBob{from{margin-top:0;transform:rotate(-3deg)}to{margin-top:-7px;transform:rotate(3deg)}}
-.w1{animation:walkBob .45s ease-in-out infinite alternate,path1 15s linear infinite}
-.w2{animation:walkBob .5s ease-in-out infinite alternate,path2 19s linear infinite}
-.w3{animation:walkBob .4s ease-in-out infinite alternate,path3 13s linear infinite}
-@keyframes path1{0%{left:12%;top:56%}25%{left:34%;top:50%}50%{left:52%;top:55%}75%{left:34%;top:62%}100%{left:12%;top:56%}}
-@keyframes path2{0%{left:70%;top:58%}30%{left:48%;top:64%}55%{left:30%;top:74%}80%{left:52%;top:70%}100%{left:70%;top:58%}}
-@keyframes path3{0%{left:84%;top:47%}50%{left:64%;top:44%}100%{left:84%;top:47%}}
-.bubble{position:absolute;transform:translate(-50%,-130%);background:#fff;color:#16204a;font-size:16px;font-weight:800;padding:8px 14px;box-shadow:0 8px 22px #000a;border:2px solid #f5b301;border-radius:12px;white-space:nowrap;box-shadow:0 6px 16px #0008;opacity:0;transition:opacity .4s}
-.bubble:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff}
-.bubble.show{opacity:1;transform:translate(-50%,-140%) scale(1.05)}
-.w4{animation:walkBob .48s ease-in-out infinite alternate,path4 17s linear infinite}
-.w5{animation:walkBob .42s ease-in-out infinite alternate,path5 21s linear infinite}
-@keyframes path4{0%{left:20%;top:78%}50%{left:58%;top:72%}100%{left:20%;top:78%}}
-@keyframes path5{0%{left:88%;top:66%}50%{left:60%;top:60%}100%{left:88%;top:66%}}
 @media(prefers-reduced-motion:reduce){#fx *,.scene-wrap{animation:none!important}}
 
 
@@ -158,7 +143,7 @@ small{color:var(--mut)}footer{text-align:center;padding:22px;color:var(--mut);bo
 </div>
 <p><small>للاشتراك أو الاستفسار واتساب: <b dir="ltr">01222831901</b> · HAYBA CODE | هيبة كود</small></p>
 </div></div>
-<script src="assets/images.js?v=20261210-motion2"></script>
+<script src="assets/images.js?v=20261210-seated1"></script>
 <script>document.getElementById("haybaImg").src=window.HAYBA_IMG;document.getElementById("sceneImg").src=window.SCENE_IMG;</script>
 <script>
 /* الفترة التجريبية: 7 أيام من أول فتح */
@@ -179,7 +164,7 @@ const COLORS=['#e63946','#f5b301','#2ecc71','#3498db','#9b59b6','#e67e22','#1abc
 /* ===== isometric office scene (original SVG artwork) ===== */
 const SKINS=['#f2c79b','#e0ac7e','#c98a5e','#f6d3ae','#a9714b','#eec39f'];
 const HAIRS=['#2b2118','#17130f','#5a3d22','#c9a24d','#3a2a1c','#222'];
-const SPOTS=[[15,50.5],[26,47.5],[44,37.5],[60,39.5],[80,45],[38,43.5],[56,50],[77,55],[32,53.5],[53,63],[17,59.5],[25,71],[55,80.5]];
+const SPOTS=[[16,50.6],[26,47.8],[39,45.8],[66,48.3],[77,55.2],[48.5,43.8],[56,50.8],[33,56.8],[44,54.3],[53,63.8],[64,60.8],[25.5,71.3],[55,82.8]];
 const MGR_SPOT=SPOTS.length-1;
 let selectedEmp=null;
 function renderDesks(){
@@ -190,8 +175,10 @@ function renderDesks(){
   const e=placed.get(i);
   return e
    ?`<button class="emp-pin${selectedEmp==e.id?' selected':''}" style="left:${sp[0]}%;top:${sp[1]}%" data-emp="${e.id}" aria-label="${e.name} ${e.role}"><span class="dot"></span>${e.name} · ${e.role}</button>`
-   :`<span class="emp-pin vacant" style="left:${sp[0]}%;top:${sp[1]}%"><span class="dot"></span>مكتب جاهز للتوظيف</span>`;
+   :`<span class="emp-pin vacant" style="left:${sp[0]}%;top:${sp[1]}%"><span class="dot"></span>جاهز للتوظيف</span>`;
  }).join('');
+ const selIdx=SPOTS.findIndex((sp,i)=>placed.get(i)&&placed.get(i).id==selectedEmp);
+ if(selIdx>=0)$('hotspots').insertAdjacentHTML('beforeend',`<span class="sel-pulse" style="left:${SPOTS[selIdx][0]}%;top:${SPOTS[selIdx][1]}%"></span>`);
  document.querySelectorAll('.emp-pin[data-emp]').forEach(n=>{
   n.addEventListener('click',()=>selectEmp(+n.dataset.emp,true));
  });
@@ -201,27 +188,15 @@ function renderDesks(){
    :'• الفريق كامل — كل المكاتب مشغولة 🎉');
 }
 
-/* ===== live scene FX: twinkles, screen glow, walkers, speech bubbles ===== */
+/* ===== live scene FX: city twinkles + screen glow (seated staff are the employees) ===== */
 (function(){
  const fx=document.getElementById('fx'); if(!fx)return;
  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
  let h='';
- for(let i=0;i<80;i++)h+=`<span class="twinkle" style="left:${54+rnd()*44}%;top:${1+rnd()*34}%;animation-delay:${(rnd()*2.8).toFixed(2)}s"></span>`;
+ for(let i=0;i<45;i++)h+=`<span class="twinkle" style="left:${54+rnd()*44}%;top:${1+rnd()*34}%;animation-delay:${(rnd()*2.8).toFixed(2)}s"></span>`;
  const screens=[[46,39],[62,41],[80,44],[40,45],[57,49],[78,54],[18,50],[34,55],[54,62],[8,63],[27,70],[57,83]];
  screens.forEach((sc,i)=>{h+=`<span class="screen-glow" style="left:${sc[0]}%;top:${sc[1]}%;animation-delay:${(i%5)*0.45}s"></span>`});
- const person=c=>`<svg viewBox="0 0 24 40"><circle cx="12" cy="6" r="5" fill="#f2c79b"/><rect x="6" y="11" width="12" height="14" rx="5" fill="${c}"/><rect x="7" y="24" width="4" height="13" rx="2" fill="#2b3350"/><rect x="13" y="24" width="4" height="13" rx="2" fill="#2b3350"/></svg>`;
- h+=`<span class="walker w1">${person('#e63946')}</span><span class="walker w2">${person('#3498db')}</span><span class="walker w3">${person('#f5b301')}</span><span class="walker w4">${person('#2ecc71')}</span><span class="walker w5">${person('#9b59b6')}</span>`;
- h+='<span class="bubble" id="speechBubble"></span><span class="bubble" id="speechBubble2"></span>';
  fx.innerHTML=h;
- const phrases=['خلصت المهمة ✅','بجهز التصميم 🎨','اجتماع بعد شوية 🤝','الكود شغال 💻','رديت على العميل 📩','قربنا نخلص 🚀','مراجعة أخيرة 👀'];
- const bub=document.getElementById('speechBubble'); let pi=0;
- const show=()=>{const sp=SPOTS[Math.floor(Math.random()*(SPOTS.length-1))];
-  bub.style.left=sp[0]+'%'; bub.style.top=(sp[1]-3)+'%';
-  bub.textContent=phrases[pi++%phrases.length]; bub.classList.add('show');
-  setTimeout(()=>bub.classList.remove('show'),2600);};
- show(); setInterval(show,3000);
- const bub2=document.getElementById('speechBubble2'); const show2=()=>{const sp=SPOTS[Math.floor(Math.random()*(SPOTS.length-1))];bub2.style.left=sp[0]+'%';bub2.style.top=(sp[1]-3)+'%';bub2.textContent=phrases[pi++%phrases.length];bub2.classList.add('show');setTimeout(()=>bub2.classList.remove('show'),2400);};
- setTimeout(show2,1500); setInterval(show2,3600);
 })();
 function selectEmp(id,focus){
  selectedEmp=id; $('chatEmp').value=id; renderDesks();
